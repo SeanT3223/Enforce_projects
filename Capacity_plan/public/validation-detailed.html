@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultant Tickets & Tasks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            color: #2c3e50;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #dc2626;
+            padding-bottom: 0.5rem;
+        }
+
+        .summary-box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .summary-box .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table th {
+            background: #f3f4f6;
+            padding: 1rem;
+            text-align: left;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tr:hover {
+            background: #f9fafb;
+        }
+
+        tfoot {
+            background: #e5e7eb;
+            font-weight: bold;
+            border-top: 2px solid #d1d5db;
+        }
+
+        tfoot td {
+            padding: 1rem;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .priority-urgent {
+            background: #ef4444;
+            color: white;
+        }
+
+        .priority-high {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .priority-normal {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .priority-low {
+            background: #6b7280;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .error h3 {
+            color: #fca5a5;
+            margin-bottom: 0.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-card {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-card .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .export-btn {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    </style>
+    <!-- SheetJS library for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+
+        <div class="header">
+            <h1 id="page-title">Consultant Work Details</h1>
+            <p id="page-subtitle"></p>
+        </div>
+
+        <div id="loading" class="loading">
+            Loading consultant data...
+        </div>
+
+        <div id="content" style="display: none;"></div>
+
+        <div id="error" class="error" style="display: none;">
+            <h3>Error Loading Data</h3>
+            <p id="error-message"></p>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const name = urlParams.get('name');
+        const month = urlParams.get('month') || new Date().toISOString().slice(0, 7);
+        const days = urlParams.get('days') || '30'; // Get time horizon from URL, default to 30 days
+
+        // Read work filter from URL parameters
+        const workableOnlyParam = urlParams.get('workableOnly') === 'true';
+        const unworkableOnlyParam = urlParams.get('unworkableOnly') === 'true';
+
+        // Fetch and display validation data
+        async function loadConsultantData() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            const errorDiv = document.getElementById('error');
+
+            // Get work filter from URL parameters (passed from main dashboard)
+            const workableOnly = workableOnlyParam;
+            const unworkableOnly = unworkableOnlyParam;
+
+            // Get allocation type from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const allocationType = urlParams.get('allocationType') || 'proportional';
+
+            try {
+                const response = await fetch(`/api/validation/consultant?consultant=${encodeURIComponent(name)}&month=${month}&days=${days}&workableOnly=${workableOnly}&unworkableOnly=${unworkableOnly}&allocationType=${allocationType}`);
+                if (!response.ok) throw new Error(`Failed to load consultant data: ${response.statusText}`);
+
+                const data = await response.json();
+
+                // DEBUG: Log full response data
+                console.log('🔍 CONSULTANT VALIDATION PAGE - Full API Response:', data);
+                console.log('👤 Consultant:', data.consultant);
+                console.log('🎫 Open Tickets:', data.openTickets);
+                console.log('📋 Current Month Data:', data.currentMonth);
+                console.log('💰 Task Hours Breakdown:', {
+                    taskHours: data.currentMonth.taskHours,
+                    taskCount: data.currentMonth.totalTaskCount,
+                    taskDetails: data.currentMonth.taskDetails
+                });
+
+                const isProportional = data.allocationType === 'proportional';
+                const allocationLabel = isProportional ? 'PROPORTIONAL ALLOCATION' : 'ORIGINAL ALLOCATION';
+                const allocationEmoji = isProportional ? '📊' : '📝';
+                const ticketHoursLabel = isProportional
+                    ? 'Ticket Hours (Proportional - Time Horizon)'
+                    : 'Ticket Hours (All Remaining)';
+
+                document.getElementById('page-title').textContent = `👤 ${data.consultant}`;
+                const workFilterLabel = workableOnly ? 'Workable Only' : unworkableOnly ? 'Unworkable Only' : 'All Work';
+                document.getElementById('page-subtitle').textContent = `Open Tickets & Future Tasks (${days}-Day Time Horizon) - ${allocationEmoji} ${allocationLabel} - ${workFilterLabel}`;
+
+                // Use backend-calculated task hours (already proportionally allocated)
+                const totalTaskHours = (Math.round(data.currentMonth.taskHours * 100) / 100).toFixed(2);
+                const ticketHours = data.currentMonth.ticketHours.toFixed(2);
+
+                console.log('✅ DISPLAYING Task Hours:', totalTaskHours);
+                console.log('✅ DISPLAYING Ticket Hours (from main breakdown):', ticketHours);
+                console.log('✅ Total Open Ticket Hours Remaining:', data.openTickets.totalHoursRemaining);
+                console.log('✅ Allocation Type:', data.allocationType);
+
+                // Get projected hours data
+                const projectedData = data.projectedHoursData || {};
+                const pool = data.projectedHoursPool || {};
+                const utilization = data.utilizationData || {};
+                // Use projectedTicketHours if available (even if 0), fallback to ticketHours only if undefined/null
+                const projectedTicketHours = (projectedData.projectedTicketHours !== undefined && projectedData.projectedTicketHours !== null
+                    ? projectedData.projectedTicketHours
+                    : parseFloat(ticketHours)).toFixed(2);
+
+                console.log('📊 Projected Hours Data:', projectedData);
+                console.log('📊 Pool Data:', pool);
+                console.log('📊 Utilization Data:', utilization);
+
+                content.innerHTML = `
+                    <!-- CONTRACT-BASED Projected Ticket Hours Calculation Banner -->
+                    <div class="section" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e; margin-bottom: 1.5rem;">
+                        <h2 style="color: #166534; border-bottom-color: #22c55e;">🎫 ${data.consultant}'s Projected Ticket Hours (Contract-Based)</h2>
+
+                        <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin: 1rem 0; border-left: 4px solid #22c55e;">
+                            <strong style="color: #166534;">Step 1: Get Total Contracted Hours (100%)</strong>
+                            <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                                Total Monthly Contracted Hours: <strong>${(pool.contractedHoursTotal || pool.vipCapacity || 0).toLocaleString()}h</strong><br>
+                                Active VIP Clients: <strong>${pool.activeClientCount || 0}</strong><br>
+                                → <span style="color: #16a34a; font-weight: bold;">Using 100% of contracted hours (no utilization adjustment)</span>
+                            </div>
+                        </div>
+
+                        <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin: 1rem 0; border-left: 4px solid #22c55e;">
+                            <strong style="color: #166534;">Step 2: Calculate Domain Pools (Avg Hours × Ticket Count)</strong>
+                            <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                                Ticket Type Averages Loaded: <strong>${pool.ticketTypeAveragesLoaded || 0} domains</strong><br>
+                                Domain Pool = (Avg Hours per Ticket × Open Tickets) / Total Weighted × Contracted Hours<br>
+                                → <span style="color: #16a34a; font-weight: bold;">Total Pool: ${(pool.totalProjectedTicketHours || 0).toLocaleString()}h</span>
+                            </div>
+                        </div>
+
+                        <div style="background: #dcfce7; padding: 1rem; border-radius: 8px; margin: 1rem 0; border: 2px solid #22c55e;">
+                            <strong style="color: #166534;">Step 3: ${data.consultant}'s Share of the Pool (Based on Ticket Count per Domain)</strong>
+                            <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                                ${data.consultant}'s Total Tickets: <strong>${projectedData.ticketCount || 0}</strong><br>
+                                Overall Ticket Share: <strong style="color: #22c55e;">${(projectedData.ticketShare || 0).toFixed(2)}%</strong><br>
+                                <br>
+                                <strong>Per-Domain Allocation:</strong><br>
+                                <div style="margin-left: 1rem; margin-top: 0.5rem; font-size: 0.9em;">
+                                    For each domain: (Consultant's Tickets in Domain ÷ Total Tickets in Domain) × Domain Pool
+                                </div>
+                                ${projectedData.domainTicketBreakdown && Object.keys(projectedData.domainTicketBreakdown).length > 0 ? `
+                                <table style="margin-top: 0.75rem; font-size: 0.85em; background: #f0fdf4; border-radius: 6px; width: 100%;">
+                                    <thead>
+                                        <tr style="background: #dcfce7;">
+                                            <th style="padding: 0.5rem; text-align: left; color: #166534;">Domain</th>
+                                            <th style="padding: 0.5rem; text-align: center; color: #166534;">My Tickets</th>
+                                            <th style="padding: 0.5rem; text-align: center; color: #166534;">Domain Total</th>
+                                            <th style="padding: 0.5rem; text-align: center; color: #166534;">Share in Domain</th>
+                                            <th style="padding: 0.5rem; text-align: center; color: #166534;">Domain Pool</th>
+                                            <th style="padding: 0.5rem; text-align: right; color: #166534;">Allocated</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${Object.entries(projectedData.domainTicketBreakdown).map(([domain, info]) => `
+                                        <tr>
+                                            <td style="padding: 0.4rem 0.5rem; color: #166534;">${domain}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: center; color: #166534;">${info.tickets || 0}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: center; color: #9333ea; font-weight: bold;">${info.totalTickets || 0}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: center; color: #166534;">${(info.share || 0).toFixed(2)}%</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: center; color: #166534;">${(info.domainPool || 0).toFixed(2)}h</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: right; font-weight: bold; color: #16a34a;">${(info.hours || 0).toFixed(2)}h</td>
+                                        </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                                ` : ''}
+                                <br>
+                                <span style="color: #16a34a; font-weight: bold; font-size: 1.2em;">
+                                    🎫 Projected Ticket Hours = ${projectedTicketHours}h (sum of domain allocations)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid #22c55e;">
+                            <strong style="color: #166534;">💡 Contract-Based Allocation</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #166534;">
+                                Uses <strong>100% of contracted hours</strong> distributed by Avg Hours per Ticket Type × Open Ticket Count.
+                                Each consultant receives a share of each domain's pool based on <strong>how many tickets they hold in that domain</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Section -->
+                    <div class="section">
+                        <h2>📊 Work Remaining Summary</h2>
+                        <div class="summary-box" style="background: rgba(76, 175, 80, 0.2); border: 2px solid #4caf50;">
+                            <div class="info-row" style="font-size: 1.2rem;">
+                                <span style="font-weight: 600;">Projected Ticket Hours:</span>
+                                <strong style="color: #ffc107; font-size: 1.5rem;">${projectedTicketHours}h</strong>
+                            </div>
+                            <div class="info-row" style="font-size: 1.2rem;">
+                                <span style="font-weight: 600;">Task Hours in Time Horizon:</span>
+                                <strong style="color: #51cf66; font-size: 1.5rem;">${totalTaskHours}h</strong>
+                            </div>
+                            <div class="info-row" style="border-top: 2px solid #e5e7eb; padding-top: 1rem; margin-top: 1rem;">
+                                <span style="font-weight: 600;">Total Work Hours:</span>
+                                <strong style="color: #2c3e50; font-size: 1.5rem;">${(parseFloat(projectedTicketHours) + parseFloat(totalTaskHours)).toFixed(2)}h</strong>
+                            </div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="metric-card">
+                                <div class="label">Open Tickets</div>
+                                <div class="value" style="color: #ff6b6b;">${data.openTickets.count}</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="label">Projected Ticket Hours</div>
+                                <div class="value" style="color: #ffc107;">${projectedTicketHours}h</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="label">Future Tasks</div>
+                                <div class="value" style="color: #51cf66;">${data.currentMonth.totalTaskCount}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Open Tickets Section -->
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>🎫 Open Tickets (${data.openTickets.count})</h2>
+                            <button class="export-btn" onclick="exportOpenTickets()">📥 Export</button>
+                        </div>
+                        <p style="color: #4b5563; margin-bottom: 1rem;">
+                            ${isProportional
+                                ? `<strong>Note:</strong> The table below shows ALL open tickets with their full remaining hours. The allocated hours above (${ticketHours}h) represent the proportional allocation within the ${days}-day time horizon.`
+                                : `<strong>Note:</strong> Showing all remaining hours on open tickets.`}
+                        </p>
+                        ${data.openTickets.count > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ticket ID</th>
+                                    <th>Title</th>
+                                    <th>Company</th>
+                                    <th>Domain</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>ETC Date</th>
+                                    <th>Estimated</th>
+                                    <th>Actual</th>
+                                    <th>Remaining</th>
+                                    ${isProportional ? '<th>Allocated</th>' : ''}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.openTickets.tickets.map(ticket => `
+                                <tr>
+                                    <td><strong>${ticket.ticketId}</strong></td>
+                                    <td>${ticket.title}</td>
+                                    <td><span style="padding: 3px 8px; background: rgba(147, 197, 114, 0.3); border-radius: 4px; font-size: 0.85em;">${ticket.Company || 'N/A'}</span></td>
+                                    <td><span style="padding: 3px 8px; background: rgba(99, 179, 237, 0.3); border-radius: 4px; font-size: 0.85em;">${ticket.domain}</span></td>
+                                    <td>${ticket.status}</td>
+                                    <td><span class="status-badge priority-${ticket.priority ? ticket.priority.toLowerCase() : 'normal'}">${ticket.priority || 'Normal'}</span></td>
+                                    <td>${ticket.etcDate || 'N/A'}</td>
+                                    <td>${ticket.estimatedHours}h</td>
+                                    <td>${ticket.actualHours}h</td>
+                                    <td style="color: ${isProportional ? '#95a5a6' : '#ffc107'};"><strong>${ticket.hoursRemaining}h</strong></td>
+                                    ${isProportional ? `<td><strong style="color: #ffc107;">${ticket.allocatedHours || '0'}h</strong></td>` : ''}
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top: 2px solid rgba(255,255,255,0.3);">
+                                    <td colspan="${isProportional ? '9' : '9'}" style="text-align: right; font-weight: bold; padding: 0.8rem;">
+                                        TOTALS:
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <strong style="color: ${isProportional ? '#95a5a6' : '#ffc107'}; font-size: 1.2rem;">${data.openTickets.totalHoursRemaining}h</strong>
+                                        <br><small style="color: #6b7280;">Total Remaining</small>
+                                    </td>
+                                    ${isProportional ? `
+                                    <td style="text-align: center;">
+                                        <strong style="color: #ffc107; font-size: 1.2rem;">${ticketHours}h</strong>
+                                        <br><small style="color: #6b7280;">In ${days}-Day Horizon</small>
+                                    </td>
+                                    ` : ''}
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ` : '<p style="opacity: 0.7;">No open tickets</p>'}
+                    </div>
+
+                    <!-- Future Tasks Section -->
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>📋 Future Tasks (${data.currentMonth.totalTaskCount})</h2>
+                            <button class="export-btn" onclick="exportFutureTasks()">📥 Export</button>
+                        </div>
+                        ${data.currentMonth.taskDetails && data.currentMonth.taskDetails.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Task Name</th>
+                                    <th>Project</th>
+                                    <th>Company</th>
+                                    <th>Domain</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>Due Date</th>
+                                    <th>Estimated</th>
+                                    <th>Billable</th>
+                                    <th>Remaining</th>
+                                    <th>Allocated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.currentMonth.taskDetails.map(task => `
+                                <tr>
+                                    <td><strong>${task.taskName}</strong></td>
+                                    <td>${task.projectName}</td>
+                                    <td><span style="padding: 3px 8px; background: rgba(147, 197, 114, 0.3); border-radius: 4px; font-size: 0.85em;">${task.Company || 'N/A'}</span></td>
+                                    <td><span style="padding: 3px 8px; background: rgba(99, 179, 237, 0.3); border-radius: 4px; font-size: 0.85em;">${task.domain}</span></td>
+                                    <td>${task.status}</td>
+                                    <td>${task.startDate}</td>
+                                    <td>${task.dueDate}</td>
+                                    <td>${task.estimatedHours}h</td>
+                                    <td>${task.billableHours}h</td>
+                                    <td style="color: #95a5a6;">${task.remainingHours}h</td>
+                                    <td><strong style="color: #51cf66;">${task.allocatedHours}h</strong></td>
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top: 2px solid rgba(255,255,255,0.3);">
+                                    <td colspan="9" style="text-align: right; font-weight: bold; padding: 0.8rem;">
+                                        TOTALS:
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <strong style="color: #95a5a6; font-size: 1.2rem;">${data.currentMonth.taskDetails.reduce((sum, task) => sum + parseFloat(task.remainingHours || 0), 0).toFixed(2)}h</strong>
+                                        <br><small style="color: #6b7280;">Total Remaining</small>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <strong style="color: #51cf66; font-size: 1.2rem;">${data.currentMonth.taskDetails.reduce((sum, task) => sum + parseFloat(task.allocatedHours || 0), 0).toFixed(2)}h</strong>
+                                        <br><small style="color: #6b7280;">In ${days}-Day Horizon</small>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ` : '<p style="opacity: 0.7;">No future tasks for this month</p>'}
+                    </div>
+
+                    <div class="section" style="border-left: 4px solid #9b59b6;">
+                        <h2 style="color: #9b59b6; border-bottom-color: #9b59b6;">🔮 Pipeline Projections (${data.pipelineHours?.taskCount || 0})</h2>
+                        <p style="color: #64748b; margin-bottom: 1rem;">
+                            Projection tasks from Pipeline projects within the ${days}-day time horizon.
+                        </p>
+                        ${data.pipelineHours && data.pipelineHours.allTasks && data.pipelineHours.allTasks.length > 0 ? `
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                            ${data.pipelineHours.byProject.map(p => `
+                                <div style="background: rgba(155, 89, 182, 0.1); padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(155, 89, 182, 0.3);">
+                                    <div style="font-weight: 600; color: #9b59b6;">${p.project}</div>
+                                    <div style="font-size: 0.85em; color: #64748b;">${p.taskCount} tasks • ${p.hours}h</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                            <thead>
+                                <tr style="background: rgba(155, 89, 182, 0.1);">
+                                    <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid #9b59b6;">Task</th>
+                                    <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid #9b59b6;">Project</th>
+                                    <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid #9b59b6;">Domain</th>
+                                    <th style="padding: 0.75rem; text-align: center; border-bottom: 2px solid #9b59b6;">Start</th>
+                                    <th style="padding: 0.75rem; text-align: center; border-bottom: 2px solid #9b59b6;">Due</th>
+                                    <th style="padding: 0.75rem; text-align: center; border-bottom: 2px solid #9b59b6;">Remaining</th>
+                                    <th style="padding: 0.75rem; text-align: center; border-bottom: 2px solid #9b59b6;">Allocated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.pipelineHours.allTasks.map(task => `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 0.75rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${task.task_name}"><strong>${task.task_name}</strong></td>
+                                    <td style="padding: 0.75rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${task.project_name}">${task.project_name}</td>
+                                    <td style="padding: 0.75rem;"><span style="padding: 2px 6px; background: rgba(155, 89, 182, 0.2); border-radius: 4px;">${task.domain || 'N/A'}</span></td>
+                                    <td style="padding: 0.75rem; text-align: center;">${task.start_date}</td>
+                                    <td style="padding: 0.75rem; text-align: center;">${task.due_date}</td>
+                                    <td style="padding: 0.75rem; text-align: center; color: #6b7280;">${parseFloat(task.remainingHours || 0).toFixed(2)}h</td>
+                                    <td style="padding: 0.75rem; text-align: center;"><strong style="color: #9b59b6;">${parseFloat(task.allocatedHours || task.allocated_hours || 0).toFixed(2)}h</strong></td>
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr style="background: rgba(155, 89, 182, 0.15); font-weight: bold;">
+                                    <td colspan="5" style="padding: 0.75rem; text-align: right;">TOTALS:</td>
+                                    <td style="padding: 0.75rem; text-align: center; color: #6b7280;">${data.pipelineHours.allTasks.reduce((sum, task) => sum + parseFloat(task.remainingHours || 0), 0).toFixed(2)}h</td>
+                                    <td style="padding: 0.75rem; text-align: center;"><strong style="color: #9b59b6;">${data.pipelineHours.total}h</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ` : `
+                        <div style="background: rgba(155, 89, 182, 0.05); padding: 2rem; border-radius: 8px; text-align: center; border: 1px dashed rgba(155, 89, 182, 0.3);">
+                            <p style="color: #9b59b6; font-size: 1.1rem; margin: 0;">No Pipeline Projection tasks in this time horizon</p>
+                            <p style="color: #64748b; font-size: 0.9rem; margin-top: 0.5rem;">Pipeline projects with status 'Pipeline' will appear here when available</p>
+                        </div>
+                        `}
+                    </div>
+
+                    <!-- Upcoming PTO & Holidays Section -->
+                    <div class="section" style="border-left: 4px solid #3b82f6;">
+                        <h2 style="color: #3b82f6; border-bottom-color: #3b82f6;">📅 Upcoming PTO & Holidays</h2>
+                        <p style="color: #64748b; margin-bottom: 1rem;">
+                            Time off and company holidays within the ${days}-day time horizon that affect capacity.
+                        </p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <!-- Company Holidays -->
+                            <div style="background: rgba(59, 130, 246, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                                <h3 style="color: #3b82f6; margin-bottom: 0.75rem; font-size: 1.1rem;">🎉 Company Holidays</h3>
+                                ${data.upcomingHolidays && data.upcomingHolidays.length > 0 ? `
+                                <table style="width: 100%; font-size: 0.9em;">
+                                    <thead>
+                                        <tr style="background: rgba(59, 130, 246, 0.1);">
+                                            <th style="padding: 0.5rem; text-align: left; color: #1d4ed8;">Date</th>
+                                            <th style="padding: 0.5rem; text-align: left; color: #1d4ed8;">Holiday</th>
+                                            <th style="padding: 0.5rem; text-align: right; color: #1d4ed8;">Hours</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.upcomingHolidays.map(h => `
+                                        <tr>
+                                            <td style="padding: 0.4rem 0.5rem; color: #374151;">${h.date}</td>
+                                            <td style="padding: 0.4rem 0.5rem; color: #374151; font-weight: 500;">${h.name}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: right; color: #3b82f6; font-weight: bold;">${h.hours}h</td>
+                                        </tr>
+                                        `).join('')}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="background: rgba(59, 130, 246, 0.1); font-weight: bold;">
+                                            <td colspan="2" style="padding: 0.5rem; text-align: right;">Total:</td>
+                                            <td style="padding: 0.5rem; text-align: right; color: #3b82f6;">${data.upcomingHolidays.reduce((sum, h) => sum + h.hours, 0)}h</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                ` : '<p style="color: #64748b; text-align: center; padding: 1rem;">No holidays in this time horizon</p>'}
+                            </div>
+
+                            <!-- Consultant PTO -->
+                            <div style="background: rgba(16, 185, 129, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                <h3 style="color: #10b981; margin-bottom: 0.75rem; font-size: 1.1rem;">🏖️ ${data.consultant}'s PTO</h3>
+                                ${data.upcomingPTO && data.upcomingPTO.length > 0 ? `
+                                <table style="width: 100%; font-size: 0.9em;">
+                                    <thead>
+                                        <tr style="background: rgba(16, 185, 129, 0.1);">
+                                            <th style="padding: 0.5rem; text-align: left; color: #047857;">Date</th>
+                                            <th style="padding: 0.5rem; text-align: right; color: #047857;">Hours</th>
+                                            <th style="padding: 0.5rem; text-align: left; color: #047857;">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.upcomingPTO.map(p => `
+                                        <tr>
+                                            <td style="padding: 0.4rem 0.5rem; color: #374151;">${p.date}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: right; color: #10b981; font-weight: bold;">${p.hours}h</td>
+                                            <td style="padding: 0.4rem 0.5rem; color: #6b7280; font-size: 0.85em;">${p.notes || '-'}</td>
+                                        </tr>
+                                        `).join('')}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="background: rgba(16, 185, 129, 0.1); font-weight: bold;">
+                                            <td style="padding: 0.5rem; text-align: right;">Total:</td>
+                                            <td style="padding: 0.5rem; text-align: right; color: #10b981;">${data.upcomingPTO.reduce((sum, p) => sum + p.hours, 0)}h</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                ` : '<p style="color: #64748b; text-align: center; padding: 1rem;">No PTO scheduled in this time horizon</p>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                loading.style.display = 'none';
+                content.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading consultant data:', error);
+                loading.style.display = 'none';
+                errorDiv.style.display = 'block';
+                document.getElementById('error-message').textContent = error.message;
+            }
+        }
+
+        // ============= EXPORT FUNCTIONS =============
+
+        // Generic export to Excel function
+        function exportToExcel(data, filename, sheetName, title = '') {
+            if (!data || data.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+
+            let finalData = data;
+            if (title) {
+                const titleRow = [title, ...new Array(data[0].length - 1).fill('')];
+                finalData = [titleRow, ...data];
+            }
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(finalData);
+
+            const colWidths = data[0].map((header, i) => {
+                let maxLength = String(header).length;
+                data.forEach(row => {
+                    if (row[i] && String(row[i]).length > maxLength) {
+                        maxLength = String(row[i]).length;
+                    }
+                });
+                return { wch: Math.min(maxLength + 2, 50) };
+            });
+            ws['!cols'] = colWidths;
+
+            if (title) {
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: range.e.c } }];
+            }
+
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+        }
+
+        // Export Open Tickets
+        function exportOpenTickets() {
+            const tables = document.querySelectorAll('#content .section table');
+            const table = tables[0]; // First table is tickets
+            if (!table) {
+                alert('No ticket data available');
+                return;
+            }
+
+            const data = [];
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            data.push(headers);
+
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const rowData = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+                if (rowData.length > 0) data.push(rowData);
+            });
+
+            const filename = `${name}_Open_Tickets_${month}_${days}days.xlsx`;
+            exportToExcel(data, filename, 'Open Tickets', `${name} - Open Tickets (${days}-Day Horizon)`);
+        }
+
+        // Export Future Tasks
+        function exportFutureTasks() {
+            const tables = document.querySelectorAll('#content .section table');
+            const table = tables[1]; // Second table is tasks
+            if (!table) {
+                alert('No task data available');
+                return;
+            }
+
+            const data = [];
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            data.push(headers);
+
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const rowData = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+                if (rowData.length > 0) data.push(rowData);
+            });
+
+            const filename = `${name}_Future_Tasks_${month}_${days}days.xlsx`;
+            exportToExcel(data, filename, 'Future Tasks', `${name} - Future Tasks (${days}-Day Horizon)`);
+        }
+
+        // Load data on page load
+        loadConsultantData();
+    </script>
+</body>
+</html>

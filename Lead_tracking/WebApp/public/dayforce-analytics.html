@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayforce Upsells Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2c3e50 0%, #dc2626 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .back-btn, .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover, .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .status-banner {
+            background: rgba(255, 193, 7, 0.1);
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-banner h2 {
+            color: #ffc107;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .status-banner p {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-banner .features-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        /* Responsive adjustments for features list */
+        @media (min-width: 1200px) {
+            .status-banner .features-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .feature-item i {
+            color: #ffc107;
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Responsive adjustments for metrics grid */
+        @media (min-width: 1200px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr); /* Force 4 columns on larger screens */
+            }
+        }
+        
+        @media (min-width: 800px) and (max-width: 1199px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr); /* Force 2 columns on medium screens */
+            }
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .metric-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #95a5a6;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .charts-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important; /* Always 2 columns for 2 per row layout */
+            gap: 2rem !important;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(149, 165, 166, 0.1);
+            border-radius: 10px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .large-chart {
+            grid-column: 1 / -1;
+        }
+
+        .large-chart .chart-container {
+            height: 400px;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            padding: 2rem;
+            color: #95a5a6;
+        }
+
+        .placeholder-content i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr !important; /* Single column on mobile */
+            }
+
+            .chart-card {
+                min-width: unset;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-arrow-up"></i> Dayforce Upsells Analytics</h1>
+            <div class="nav-buttons">
+                <a href="analytics-hub.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Analytics Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Status Banner -->
+        <div class="status-banner">
+            <h2><i class="fas fa-handshake"></i> Customer Upsell Performance Analytics</h2>
+            <p>Track and analyze upsells to customers provided by Dayforce reps and Enforce. Monitor our upsell success from initial customer referrals through demos to co-sell opportunities.</p>
+            <div class="features-list">
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    Customer Source Analysis
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    Upsell Success Funnel
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-presentation"></i>
+                    Demo Success Rates
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-puzzle-piece"></i>
+                    Talent Module Performance
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-handshake"></i>
+                    Co-Sell Success
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-trophy"></i>
+                    Source Effectiveness
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Business Metrics Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #dc2626;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="metric-value" id="totalLeads">0</div>
+                <div class="metric-label">Total Customer Upsells</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #27ae60;">
+                    <i class="fas fa-presentation"></i>
+                </div>
+                <div class="metric-value" id="totalDemos">0</div>
+                <div class="metric-label">Total Demos</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #f39c12;">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="metric-value" id="totalCosells">0</div>
+                <div class="metric-label">Total Co-Sells</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #9b59b6;">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="metric-value" id="demoPercentage">0%</div>
+                <div class="metric-label">% of Upsells Demoed</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #e74c3c;">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="metric-value" id="cosellPercentage">0%</div>
+                <div class="metric-label">% of Upsells Co-Sold</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #1abc9c;">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="metric-value" id="enforcePercentage">0%</div>
+                <div class="metric-label">% Enforce Provided</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="color: #8e44ad;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="metric-value" id="dayforcePercentage">0%</div>
+                <div class="metric-label">% Dayforce Provided</div>
+            </div>
+
+        </div>
+
+        <!-- Dayforce Customer Upsell Performance -->
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 15px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;">
+                <i class="fas fa-building"></i> Dayforce-Provided Customer Upsell Performance
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div style="padding: 1.5rem; background: rgba(220, 38, 38, 0.1); border-left: 4px solid #dc2626; border-radius: 8px; text-align: center;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-users"></i> Dayforce-Provided Customer Upsells
+                    </h4>
+                    <p style="color: #dc2626; font-size: 2.5rem; font-weight: bold;" id="dayforceCount">0</p>
+                    <p style="color: #dc2626; font-size: 1.2rem; font-weight: bold;" id="dayforcePercentage">0%</p>
+                    <small style="color: #7f8c8d;">Upsells to Dayforce-provided customers</small>
+                </div>
+
+                <div style="padding: 1.5rem; background: rgba(39, 174, 96, 0.1); border-left: 4px solid #27ae60; border-radius: 8px; text-align: center;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-presentation"></i> Dayforce Customer Upsell Demos
+                    </h4>
+                    <p style="color: #27ae60; font-size: 2.5rem; font-weight: bold;" id="dayforceDemos">0</p>
+                    <p style="color: #27ae60; font-size: 1.2rem; font-weight: bold;" id="dayforceDemoRate">0%</p>
+                    <small style="color: #7f8c8d;">Demos for Dayforce customer upsells</small>
+                </div>
+
+                <div style="padding: 1.5rem; background: rgba(243, 156, 18, 0.1); border-left: 4px solid #f39c12; border-radius: 8px; text-align: center;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-handshake"></i> Dayforce Customer Upsell Co-Sells
+                    </h4>
+                    <p style="color: #f39c12; font-size: 2.5rem; font-weight: bold;" id="dayforceCosells">0</p>
+                    <p style="color: #f39c12; font-size: 1.2rem; font-weight: bold;" id="dayforceCosellRate">0%</p>
+                    <small style="color: #7f8c8d;">Co-sells for Dayforce customer upsells</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Performance Insights -->
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 15px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;">
+                <i class="fas fa-chart-line"></i> Key Upsell Performance Insights
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                <div style="padding: 1.5rem; background: rgba(39, 174, 96, 0.1); border-left: 4px solid #27ae60; border-radius: 8px;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-puzzle-piece"></i> Which talent module do we upsell best?
+                    </h4>
+                    <p style="color: #27ae60; font-size: 1.5rem; font-weight: bold;" id="topModuleAnswer">Loading...</p>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 0.5rem;">Highest demo/co-sell success rate</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: rgba(220, 38, 38, 0.1); border-left: 4px solid #dc2626; border-radius: 8px;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-presentation"></i> How many demos have we conducted?
+                    </h4>
+                    <p style="color: #dc2626; font-size: 1.5rem; font-weight: bold;" id="demosAnswer">Loading...</p>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 0.5rem;">Total demos for customer upsells</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: rgba(243, 156, 18, 0.1); border-left: 4px solid #f39c12; border-radius: 8px;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">
+                        <i class="fas fa-handshake"></i> How many co-sell opportunities?
+                    </h4>
+                    <p style="color: #f39c12; font-size: 1.5rem; font-weight: bold;" id="cosellLeadsAnswer">Loading...</p>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 0.5rem;">Total co-sell opportunities for customer upsells</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dayforce Upsells Analytics -->
+        <div class="charts-grid">
+            <!-- Dayforce Talent Module Performance -->
+            <div class="chart-card">
+                <h3 class="chart-title">Dayforce Talent Module Success</h3>
+                <div class="chart-container">
+                    <canvas id="talentModuleChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Upsell Conversion Funnel -->
+            <div class="chart-card">
+                <h3 class="chart-title">Dayforce Upsell Conversion Funnel</h3>
+                <div class="chart-container">
+                    <canvas id="conversionFunnelChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Regional Performance -->
+            <div class="chart-card">
+                <h3 class="chart-title">Dayforce Regional Upsell Performance</h3>
+                <div class="chart-container">
+                    <canvas id="regionalChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Dayforce vs Other Sources -->
+            <div class="chart-card">
+                <h3 class="chart-title">Dayforce Impact Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="sourceTypeChart"></canvas>
+                </div>
+            </div>
+
+
+            <!-- Dayforce Upsells Details Table -->
+            <div class="chart-card large-chart">
+                <h3 class="chart-title">Dayforce Upsells Detailed Performance</h3>
+                <div style="overflow-x: auto; padding: 1rem;">
+                    <table id="talentModuleTable" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8f9fa;">
+                                <th style="padding: 0.75rem; text-align: left; border: 1px solid #dee2e6;">Module</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Total</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Dayforce %</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Enforce %</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Leads</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Demos</th>
+                                <th style="padding: 0.75rem; text-align: center; border: 1px solid #dee2e6;">Co-Sells</th>
+                                <th style="padding: 0.75rem; text-align: left; border: 1px solid #dee2e6;">Top Regions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="talentModuleTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - UPDATED FOR NETWORK ACCESS
+        const API_BASE = window.location.origin;
+
+        // Global variables
+        let dayforceData = {};
+        let charts = {};
+        let representativeData = [];
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🏢 Dayforce Analytics dashboard loaded');
+            loadDayforceData();
+        });
+
+        // Load Dayforce analytics data from upsells
+        async function loadDayforceData() {
+            try {
+                console.log('📊 Fetching Dayforce analytics data from upsells...');
+                
+                // Load upsells data (this is the main data source)
+                const upsellsResponse = await fetch(API_BASE + '/api/upsells');
+                if (!upsellsResponse.ok) {
+                    throw new Error(`HTTP error! status: ${upsellsResponse.status}`);
+                }
+                const upsellsData = await upsellsResponse.json();
+                
+                // Load upsells stats
+                const statsResponse = await fetch(API_BASE + '/api/upsells/stats');
+                if (!statsResponse.ok) {
+                    throw new Error(`HTTP error! status: ${statsResponse.status}`);
+                }
+                const statsData = await statsResponse.json();
+                
+                console.log('✅ Upsells data loaded:', { upsellsData, statsData });
+                
+                // Process the upsells data to create Dayforce-focused analytics
+                const processedData = processUpsellsForDayforceAnalytics(upsellsData, statsData);
+                
+                // Update dashboard
+                updateDashboard(processedData.summary, processedData.analytics);
+                
+            } catch (error) {
+                console.error('❌ Error fetching Dayforce data:', error);
+                showError('Failed to load Dayforce analytics data: ' + error.message);
+            }
+        }
+
+        // Process upsells data for simple analytics
+        function processUpsellsForDayforceAnalytics(upsellsData, statsData) {
+            console.log('🔄 Processing simple lead analytics...');
+            
+            const totalLeads = upsellsData.length;
+            const totalDemos = upsellsData.filter(u => u.Demo === 1).length;
+            const totalCosells = upsellsData.filter(u => u.Cosell === 1).length;
+            const enforceLeads = upsellsData.filter(u => u.Source && u.Source.toLowerCase() === 'enforce').length;
+            const dayforceLeads = upsellsData.filter(u => u.Source && u.Source.toLowerCase() !== 'enforce').length;
+            
+            // Calculate percentages
+            const demoPercentage = totalLeads > 0 ? Math.round((totalDemos / totalLeads) * 100) : 0;
+            const cosellPercentage = totalLeads > 0 ? Math.round((totalCosells / totalLeads) * 100) : 0;
+            const enforcePercentage = totalLeads > 0 ? Math.round((enforceLeads / totalLeads) * 100) : 0;
+            const dayforcePercentage = totalLeads > 0 ? Math.round((dayforceLeads / totalLeads) * 100) : 0;
+            
+            // Source type statistics for charts
+            const sourceTypeStats = {
+                Enforce: enforceLeads,
+                'Dayforce Reps': dayforceLeads
+            };
+            
+            // Simple talent module breakdown
+            const moduleStats = {};
+            upsellsData.forEach(upsell => {
+                const module = upsell.Talent_module || 'Unknown';
+                if (!moduleStats[module]) {
+                    moduleStats[module] = {
+                        total: 0,
+                        demos: 0,
+                        cosells: 0,
+                        enforce_sourced: 0,
+                        dayforce_sourced: 0
+                    };
+                }
+                
+                moduleStats[module].total++;
+                if (upsell.Demo === 1) moduleStats[module].demos++;
+                if (upsell.Cosell === 1) moduleStats[module].cosells++;
+                
+                if (upsell.Source && upsell.Source.toLowerCase() === 'enforce') {
+                    moduleStats[module].enforce_sourced++;
+                } else {
+                    moduleStats[module].dayforce_sourced++;
+                }
+            });
+            
+            // Calculate Dayforce-specific metrics
+            const dayforceOnlyLeads = upsellsData.filter(u => u.Source && u.Source.toLowerCase() !== 'enforce');
+            const dayforceDemos = dayforceOnlyLeads.filter(u => u.Demo === 1).length;
+            const dayforceCosells = dayforceOnlyLeads.filter(u => u.Cosell === 1).length;
+            const dayforceDemoRate = dayforceLeads > 0 ? Math.round((dayforceDemos / dayforceLeads) * 100) : 0;
+            const dayforceCosellRate = dayforceLeads > 0 ? Math.round((dayforceCosells / dayforceLeads) * 100) : 0;
+
+            const summaryData = {
+                totalLeads,
+                totalDemos,
+                totalCosells,
+                demoPercentage,
+                cosellPercentage,
+                enforcePercentage,
+                dayforcePercentage,
+                dayforceLeads,
+                dayforceDemos,
+                dayforceCosells,
+                dayforceDemoRate,
+                dayforceCosellRate
+            };
+            
+            const analyticsData = {
+                sourceTypeStats,
+                moduleStats
+            };
+            
+            console.log('✅ Processed simple analytics:', { summaryData, analyticsData });
+            
+            return { summary: summaryData, analytics: analyticsData };
+        }
+        
+        // Extract region from source string
+        function extractRegionFromSource(source) {
+            if (!source) return 'Unknown';
+            
+            // Split by commas and take the first part, clean it up
+            const parts = source.split(',').map(s => s.trim());
+            return parts[0] || 'Unknown';
+        }
+
+        // Update dashboard with data
+        function updateDashboard(summaryData, analyticsData) {
+            console.log('🔄 Updating simple analytics dashboard...');
+            
+            // Update the 7 simple metric cards
+            document.getElementById('totalLeads').textContent = summaryData.totalLeads || 0;
+            document.getElementById('totalDemos').textContent = summaryData.totalDemos || 0;
+            document.getElementById('totalCosells').textContent = summaryData.totalCosells || 0;
+            document.getElementById('demoPercentage').textContent = summaryData.demoPercentage + '%';
+            document.getElementById('cosellPercentage').textContent = summaryData.cosellPercentage + '%';
+            document.getElementById('enforcePercentage').textContent = summaryData.enforcePercentage + '%';
+            document.getElementById('dayforcePercentage').textContent = summaryData.dayforcePercentage + '%';
+            
+            // Update Dayforce-specific performance section
+            document.getElementById('dayforceCount').textContent = summaryData.dayforceLeads;
+            document.getElementById('dayforcePercentage').textContent = summaryData.dayforcePercentage + '%';
+            
+            document.getElementById('dayforceDemos').textContent = summaryData.dayforceDemos;
+            document.getElementById('dayforceDemoRate').textContent = summaryData.dayforceDemoRate + '%';
+            
+            document.getElementById('dayforceCosells').textContent = summaryData.dayforceCosells;
+            document.getElementById('dayforceCosellRate').textContent = summaryData.dayforceCosellRate + '%';
+            
+            // Create simple charts
+            createTalentModuleChart(analyticsData.moduleStats);
+            createSourceTypeChart(analyticsData.sourceTypeStats);
+            createRegionalChart({});
+            createModuleSourceChart(analyticsData.moduleStats);
+            
+            // Populate detailed table
+            populateTalentModuleTable(analyticsData.moduleStats);
+            
+            // Update partnership questions
+            updatePartnershipQuestions(summaryData, analyticsData);
+        }
+
+        // Create talent module breakdown chart
+        function createTalentModuleChart(talentModuleStats) {
+            const canvas = document.getElementById('talentModuleChart');
+            if (!canvas) {
+                console.warn('Canvas element talentModuleChart not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.warn('Could not get 2d context for talentModuleChart');
+                return;
+            }
+            
+            const moduleNames = Object.keys(talentModuleStats || {});
+            const moduleCounts = moduleNames.map(name => talentModuleStats[name].total || 0);
+            
+            // Handle empty data case
+            if (moduleNames.length === 0) {
+                // Show placeholder message in chart container
+                const container = canvas.closest('.chart-container');
+                if (container) {
+                    container.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #95a5a6; font-style: italic;"><i class="fas fa-chart-pie" style="margin-right: 0.5rem;"></i>No talent module data available</div>';
+                }
+                return;
+            }
+            
+            if (charts.talentModule) {
+                charts.talentModule.destroy();
+            }
+            
+            charts.talentModule = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: moduleNames,
+                    datasets: [{
+                        data: moduleCounts,
+                        backgroundColor: [
+                            '#dc2626', '#27ae60', '#f39c12', '#e74c3c', '#9b59b6', 
+                            '#1abc9c', '#34495e', '#95a5a6', '#d35400', '#8e44ad'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create source type distribution chart
+        function createSourceTypeChart(sourceTypeStats) {
+            const canvas = document.getElementById('sourceTypeChart');
+            if (!canvas) {
+                console.warn('Canvas element sourceTypeChart not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.warn('Could not get 2d context for sourceTypeChart');
+                return;
+            }
+            
+            // Handle empty data case
+            const hasData = sourceTypeStats && (sourceTypeStats.Dayforce > 0 || sourceTypeStats.Enforce > 0 || sourceTypeStats.Other > 0);
+            if (!hasData) {
+                const container = canvas.closest('.chart-container');
+                if (container) {
+                    container.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #95a5a6; font-style: italic;"><i class="fas fa-chart-pie" style="margin-right: 0.5rem;"></i>No source type data available</div>';
+                }
+                return;
+            }
+            
+            if (charts.sourceType) {
+                charts.sourceType.destroy();
+            }
+            
+            charts.sourceType = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Dayforce Sourced', 'Enforce Sourced', 'Other Sources'],
+                    datasets: [{
+                        data: [sourceTypeStats.Dayforce, sourceTypeStats.Enforce, sourceTypeStats.Other],
+                        backgroundColor: ['#dc2626', '#27ae60', '#95a5a6'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create regional distribution chart
+        function createRegionalChart(regionalStats) {
+            const canvas = document.getElementById('regionalChart');
+            if (!canvas) {
+                console.warn('Canvas element regionalChart not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.warn('Could not get 2d context for regionalChart');
+                return;
+            }
+            
+            const regions = Object.keys(regionalStats || {});
+            const counts = Object.values(regionalStats || {});
+            
+            // Handle empty data case
+            if (regions.length === 0) {
+                const container = canvas.closest('.chart-container');
+                if (container) {
+                    container.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #95a5a6; font-style: italic;"><i class="fas fa-chart-bar" style="margin-right: 0.5rem;"></i>No regional data available</div>';
+                }
+                return;
+            }
+            
+            if (charts.regional) {
+                charts.regional.destroy();
+            }
+            
+            charts.regional = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: regions,
+                    datasets: [{
+                        label: 'Dayforce Sourced Upsells',
+                        data: counts,
+                        backgroundColor: '#dc2626',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create module source breakdown chart
+        function createModuleSourceChart(talentModuleStats) {
+            const canvas = document.getElementById('conversionFunnelChart');
+            if (!canvas) {
+                console.warn('Canvas element conversionFunnelChart not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.warn('Could not get 2d context for conversionFunnelChart');
+                return;
+            }
+            
+            const moduleNames = Object.keys(talentModuleStats || {});
+            const dayforcePercentages = moduleNames.map(name => {
+                const stats = talentModuleStats[name];
+                return stats?.total > 0 ? Math.round((stats.dayforce_sourced / stats.total) * 100) : 0;
+            });
+            const enforcePercentages = moduleNames.map(name => {
+                const stats = talentModuleStats[name];
+                return stats?.total > 0 ? Math.round((stats.enforce_sourced / stats.total) * 100) : 0;
+            });
+            
+            // Handle empty data case
+            if (moduleNames.length === 0) {
+                const container = canvas.closest('.chart-container');
+                if (container) {
+                    container.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #95a5a6; font-style: italic;"><i class="fas fa-chart-bar" style="margin-right: 0.5rem;"></i>No conversion funnel data available</div>';
+                }
+                return;
+            }
+            
+            if (charts.moduleSource) {
+                charts.moduleSource.destroy();
+            }
+            
+            charts.moduleSource = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: moduleNames,
+                    datasets: [
+                        {
+                            label: 'Dayforce Sourced %',
+                            data: dayforcePercentages,
+                            backgroundColor: '#dc2626',
+                            borderColor: '#2980b9',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Enforce Sourced %',
+                            data: enforcePercentages,
+                            backgroundColor: '#27ae60',
+                            borderColor: '#229954',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Populate talent module detailed table
+        function populateTalentModuleTable(talentModuleStats) {
+            const tbody = document.getElementById('talentModuleTableBody');
+            tbody.innerHTML = '';
+            
+            // Sort modules by total count descending
+            const sortedModules = Object.entries(talentModuleStats)
+                .sort((a, b) => b[1].total - a[1].total);
+            
+            sortedModules.forEach(([moduleName, stats]) => {
+                const dayforcePercent = stats.total > 0 ? Math.round((stats.dayforce_sourced / stats.total) * 100) : 0;
+                const enforcePercent = stats.total > 0 ? Math.round((stats.enforce_sourced / stats.total) * 100) : 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; font-weight: 500;">${moduleName}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center; font-weight: bold;">${stats.total}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center;">
+                        <span style="color: #dc2626; font-weight: bold;">${dayforcePercent}%</span>
+                    </td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center;">
+                        <span style="color: #27ae60; font-weight: bold;">${enforcePercent}%</span>
+                    </td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center;">${stats.total}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center;">${stats.demos}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; text-align: center;">${stats.cosells}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6; font-size: 0.9em;">N/A</td>
+                `;
+                
+                // Add alternating row colors
+                if (tbody.children.length % 2 === 1) {
+                    row.style.backgroundColor = '#f8f9fa';
+                }
+                
+                tbody.appendChild(row);
+            });
+            
+            if (sortedModules.length === 0) {
+                const noDataRow = document.createElement('tr');
+                noDataRow.innerHTML = `
+                    <td colspan="8" style="padding: 2rem; text-align: center; color: #6c757d; font-style: italic;">
+                        No talent module data available
+                    </td>
+                `;
+                tbody.appendChild(noDataRow);
+            }
+        }
+
+        // Update Dayforce-focused partnership questions
+        function updatePartnershipQuestions(summaryData, analyticsData) {
+            const safeAnalyticsData = analyticsData || {};
+            const talentModuleStats = safeAnalyticsData.moduleStats || {};
+            
+            // 1. Top performing talent module (highest demo/co-sell success rate)
+            let topModule = 'N/A';
+            let topModuleRate = 0;
+            Object.keys(talentModuleStats).forEach(module => {
+                const stats = talentModuleStats[module];
+                if (stats && stats.total > 0) {
+                    const successRate = ((stats.demos + stats.cosells) / stats.total) * 100;
+                    if (successRate > topModuleRate) {
+                        topModuleRate = successRate;
+                        topModule = `${module} (${Math.round(successRate)}% success)`;
+                    }
+                }
+            });
+            document.getElementById('topModuleAnswer').textContent = topModule;
+            
+            // 2. Total demos conducted
+            document.getElementById('demosAnswer').textContent = `${summaryData.totalDemos} demos`;
+            
+            // 3. Total co-sell opportunities
+            document.getElementById('cosellLeadsAnswer').textContent = `${summaryData.totalCosells} opportunities`;
+        }
+
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #e74c3c;
+                color: white;
+                padding: 1rem;
+                border-radius: 8px;
+                z-index: 1000;
+                max-width: 400px;
+            `;
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(errorDiv);
+            }, 8000);
+        }
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Environment variables - CRITICAL: Contains database passwords and API keys
+.env
+.env.local
+.env.*.local
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.pkl
+*.pickle
+venv/
+env/
+ENV/
+
+# Cache files
+*.cache
+*.pkl
+*_cache.pkl
+mavenlink_cache.pkl
+freshdesk_cache.pkl
+mavenlink_tasks_cache.pkl
+
+# Excel exports
+excel_exports/
+*.xlsx
+*.xls
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Database
+*.sql.backup
+*.db
+*.sqlite
+*.sqlite3
+
+# Google OAuth tokens
+token.pickle
+token.json
+credentials.json
+
+# PM2
+.pm2/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+nul
+
+# Build output
+dist/
+build/
+.next/
+out/
+
+# Test files
+test-results/
+coverage/
+
+# Batch file outputs
+last_run_timestamp.txt
+state.json

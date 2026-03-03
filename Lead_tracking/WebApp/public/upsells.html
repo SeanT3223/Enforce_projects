@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upsells Tracking Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* Upsells page specific overrides */
+        body {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            min-height: 100vh;
+        }
+
+        /* Header styling */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin: 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .back-btn, .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover, .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Dashboard container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Controls section */
+        .controls-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .controls-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .add-upsell-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            align-items: end;
+        }
+        
+        .add-upsell-form .form-group {
+            margin-bottom: 0;
+        }
+        
+        .add-upsell-form .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        .add-upsell-form .form-group input[type="text"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            line-height: 1.5;
+            height: 3.25rem;
+            box-sizing: border-box;
+        }
+        
+        .add-upsell-form .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .add-upsell-form .form-group select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            min-height: 3.25rem;
+            box-sizing: border-box;
+        }
+        
+        .add-upsell-form .form-group select:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .add-upsell-form .form-group select[multiple] {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .add-upsell-form .form-group small {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            width: 100%;
+            min-height: 3.25rem;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.3);
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Checkbox styling specific to upsells */
+        .checkbox-group {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+            margin-top: 0;
+            padding: 1rem;
+            background: rgba(220, 38, 38, 0.05);
+            border-radius: 8px;
+            border: 2px solid rgba(220, 38, 38, 0.1);
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .checkbox-item:hover {
+            border-color: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: #dc2626;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0 !important;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Table container */
+        .table-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-x: auto;
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-yes {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-no {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Message styling */
+        .message {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1rem auto;
+            max-width: 1400px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .message::before {
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, rgba(212, 237, 218, 0.95), rgba(195, 230, 203, 0.95));
+            color: #155724;
+            border: 1px solid rgba(195, 230, 203, 0.8);
+        }
+        
+        .success-message::before {
+            content: "\f058"; /* fa-check-circle */
+            color: #28a745;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.95), rgba(245, 198, 203, 0.95));
+            color: #721c24;
+            border: 1px solid rgba(245, 198, 203, 0.8);
+        }
+        
+        .error-message::before {
+            content: "\f071"; /* fa-exclamation-triangle */
+            color: #dc3545;
+        }
+
+        #loadingIndicator {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .add-upsell-form {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-group {
+                gap: 1rem;
+                justify-content: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        /* Pagination styling for glassmorphism theme (simplified) */
+        .pagination {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            margin: 2rem auto;
+        }
+
+        .pagination button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 1);
+            color: #dc2626;
+        }
+
+        .pagination button:disabled {
+            background: rgba(255, 255, 255, 0.4);
+            color: rgba(44, 62, 80, 0.5);
+        }
+
+        #pageInfo {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+        }
+
+        /* Cancel button for glassmorphism theme */
+        .cancel-btn {
+            background: rgba(149, 165, 166, 0.9);
+            backdrop-filter: blur(10px);
+            color: white;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            display: none; /* Hidden by default, shown when editing */
+        }
+
+        .cancel-btn:hover {
+            background: rgba(127, 140, 141, 1);
+            color: white;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-arrow-up"></i> Upsells Tracking</h1>
+            <div class="nav-buttons">
+                <a href="tracking-hub.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Tracking Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #dc2626;">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+                <div class="stat-value" id="totalUpsells">---</div>
+                <div class="stat-label">Total Upsells</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #27ae60;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-value" id="totalLeads">---</div>
+                <div class="stat-label">Leads Generated</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #f39c12;">
+                    <i class="fas fa-presentation"></i>
+                </div>
+                <div class="stat-value" id="totalDemos">---</div>
+                <div class="stat-label">Demos Conducted</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #e74c3c;">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="stat-value" id="totalCosells">---</div>
+                <div class="stat-label">Co-Sells</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #9b59b6;">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stat-value" id="uniqueSources">---</div>
+                <div class="stat-label">Unique Sources</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #1abc9c;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value" id="uniqueProspects">---</div>
+                <div class="stat-label">Unique Prospects</div>
+            </div>
+        </div>
+
+        <!-- Add New Upsell Form -->
+        <div class="controls-section">
+            <h2 class="controls-title">
+                <i class="fas fa-plus-circle"></i> Add New Upsell
+            </h2>
+            <form id="addUpsellForm" class="add-upsell-form">
+                <div class="form-group">
+                    <label for="prospectName">Prospect Name <span style="color: #e74c3c; font-weight: bold;">*</span></label>
+                    <input type="text" id="prospectName" name="prospectName" required placeholder="Enter prospect company name">
+                </div>
+
+                <div class="form-group">
+                    <label for="source">Source <span style="color: #e74c3c; font-weight: bold;">*</span></label>
+                    <select id="source" name="source" multiple required>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="talentModule">Talent Module</label>
+                    <select id="talentModule" name="talentModule">
+                        <option value="">Select talent module</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="lead" name="lead">
+                        <label for="lead">Lead</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="demo" name="demo">
+                        <label for="demo">Demo</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="cosell" name="cosell">
+                        <label for="cosell">Co-Sell</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="add-btn">
+                        <i class="fas fa-plus"></i>
+                        Add Upsell
+                    </button>
+                    <button type="button" class="cancel-btn" onclick="resetUpsellForm()">
+                        <i class="fas fa-times"></i>
+                        Cancel Edit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="successMessage" class="message success-message" style="display: none;"></div>
+        <div id="errorMessage" class="message error-message" style="display: none;"></div>
+
+        <!-- Upsells Table -->
+        <div class="table-container">
+            <h2 class="table-title">
+                <i class="fas fa-table"></i> Upsells Records
+            </h2>
+            <div id="loadingIndicator">Loading upsells data...</div>
+            
+            <table id="upsellsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Prospect Name</th>
+                        <th>Source</th>
+                        <th>Talent Module</th>
+                        <th>Lead</th>
+                        <th>Demo</th>
+                        <th>Co-Sell</th>
+                        <th>Created</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="upsellsTableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            <button id="prevPage" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </button>
+            <select id="pageSelector" style="margin: 0 1rem; padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd; background: white;">
+                <option value="1">Page 1 of 1</option>
+            </select>
+            <button id="nextPage">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let upsellsData = [];
+        let filteredUpsells = [];
+        let editingId = null;
+        let currentPage = 1;
+        const itemsPerPage = 15;
+
+        // API URLs - UPDATED FOR NETWORK ACCESS
+        const API_URL = window.location.origin + '/api/upsells';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Upsells dashboard loaded');
+            loadSourceOptions();
+            loadTalentModuleOptions();
+            loadUpsellsData();
+            loadStats();
+            
+            // Form submission
+            document.getElementById('addUpsellForm').addEventListener('submit', handleFormSubmit);
+            
+            // Pagination event listeners
+            document.getElementById('prevPage').addEventListener('click', () => changePage(-1));
+            document.getElementById('nextPage').addEventListener('click', () => changePage(1));
+            
+            // Page selector dropdown
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.addEventListener('change', (e) => {
+                    const selectedPage = parseInt(e.target.value);
+                    if (selectedPage && selectedPage > 0) {
+                        console.log('📄 Page selector changed to:', selectedPage);
+                        goToPage(selectedPage);
+                    }
+                });
+            }
+        });
+
+        // Load source dropdown options
+        async function loadSourceOptions() {
+            try {
+                console.log('📋 Loading source dropdown options...');
+                
+                const response = await fetch(API_URL + '/regions/names');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const regionNames = await response.json();
+                console.log('✅ Loaded region names:', regionNames.length, 'options');
+                
+                const sourceSelect = document.getElementById('source');
+                if (sourceSelect) {
+                    // Add 'Enforce' as first option
+                    const enforceOption = document.createElement('option');
+                    enforceOption.value = 'enforce';
+                    enforceOption.textContent = 'Enforce';
+                    sourceSelect.appendChild(enforceOption);
+                    
+                    // Add region names as options
+                    regionNames.forEach(name => {
+                        const option = document.createElement('option');
+                        option.value = name;
+                        option.textContent = name;
+                        sourceSelect.appendChild(option);
+                    });
+                    
+                    console.log('✅ Source dropdown populated with', regionNames.length + 1, 'options');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading source options:', error);
+            }
+        }
+
+        // Load talent module dropdown options
+        async function loadTalentModuleOptions() {
+            try {
+                console.log('📋 Loading talent module dropdown options...');
+                
+                const response = await fetch(API_URL + '/talent-modules');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const talentModules = await response.json();
+                console.log('✅ Loaded talent modules:', talentModules.length, 'options');
+                
+                const talentModuleSelect = document.getElementById('talentModule');
+                if (talentModuleSelect && talentModules.length > 0) {
+                    // Add talent modules as options (keeping the default empty option)
+                    talentModules.forEach(module => {
+                        const option = document.createElement('option');
+                        option.value = module;
+                        option.textContent = module;
+                        talentModuleSelect.appendChild(option);
+                    });
+                    
+                    console.log('✅ Talent module dropdown populated with', talentModules.length, 'options');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading talent module options:', error);
+            }
+        }
+
+        // Load upsells data
+        async function loadUpsellsData() {
+            try {
+                showLoading(true);
+                console.log('📊 Fetching upsells data...');
+                
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                upsellsData = await response.json();
+                filteredUpsells = [...upsellsData];
+                console.log('✅ Upsells data loaded:', upsellsData.length, 'records');
+                
+                renderUpsellsTable();
+                updatePagination();
+                showLoading(false);
+                
+            } catch (error) {
+                console.error('❌ Error fetching upsells:', error);
+                showError('Failed to load upsells data: ' + error.message);
+                showLoading(false);
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                console.log('📈 Fetching upsells statistics...');
+                
+                const response = await fetch(API_URL + '/stats');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const statsData = await response.json();
+                console.log('✅ Stats loaded:', statsData);
+                
+                updateStatsCards(statsData.summary);
+                
+            } catch (error) {
+                console.error('❌ Error fetching stats:', error);
+                // Don't show error for stats, just log it
+            }
+        }
+
+        // Update statistics cards
+        function updateStatsCards(stats) {
+            document.getElementById('totalUpsells').textContent = stats.total_upsells || 0;
+            document.getElementById('totalLeads').textContent = stats.total_leads || 0;
+            document.getElementById('totalDemos').textContent = stats.total_demos || 0;
+            document.getElementById('totalCosells').textContent = stats.total_cosells || 0;
+            document.getElementById('uniqueSources').textContent = stats.unique_sources || 0;
+            document.getElementById('uniqueProspects').textContent = stats.unique_prospects || 0;
+        }
+
+        // Render upsells table
+        function renderUpsellsTable() {
+            const tableBody = document.getElementById('upsellsTableBody');
+            const table = document.getElementById('upsellsTable');
+            
+            // Calculate pagination
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredUpsells.slice(startIndex, endIndex);
+            
+            if (pageData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #666;">No upsells records found</td></tr>';
+            } else {
+                tableBody.innerHTML = pageData.map(upsell => `
+                    <tr>
+                        <td>${upsell.id}</td>
+                        <td>${upsell.Prospect_name || 'N/A'}</td>
+                        <td>${upsell.Source || 'N/A'}</td>
+                        <td>${upsell.Talent_module || 'N/A'}</td>
+                        <td><span class="status-badge ${upsell.Lead ? 'status-yes' : 'status-no'}">${upsell.Lead ? 'Yes' : 'No'}</span></td>
+                        <td><span class="status-badge ${upsell.Demo ? 'status-yes' : 'status-no'}">${upsell.Demo ? 'Yes' : 'No'}</span></td>
+                        <td><span class="status-badge ${upsell.Cosell ? 'status-yes' : 'status-no'}">${upsell.Cosell ? 'Yes' : 'No'}</span></td>
+                        <td>${formatDate(upsell.created_at)}</td>
+                        <td>${formatDate(upsell.updated_at)}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editUpsell(${upsell.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteUpsell(${upsell.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            table.style.display = 'table';
+        }
+
+        // Handle form submission
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            
+            // Handle multiple selected sources
+            const sourceSelect = document.getElementById('source');
+            const selectedSources = Array.from(sourceSelect.selectedOptions).map(option => option.value);
+            const sourceString = selectedSources.join(', ');
+            
+            const data = {
+                Prospect_name: formData.get('prospectName'),
+                Source: sourceString,
+                Talent_module: formData.get('talentModule') || null,
+                Lead: formData.has('lead') ? 1 : 0,
+                Demo: formData.has('demo') ? 1 : 0,
+                Cosell: formData.has('cosell') ? 1 : 0
+            };
+            
+            // Validate required fields
+            const requiredFields = ['Prospect_name', 'Source'];
+            const missingFields = requiredFields.filter(field => !data[field] || data[field].trim() === '');
+            
+            if (missingFields.length > 0) {
+                showError('Please fill in all required fields: ' + missingFields.map(f => f.replace('_', ' ')).join(', '));
+                return;
+            }
+            
+            try {
+                const url = editingId ? `${API_URL}/${editingId}` : API_URL;
+                const method = editingId ? 'PUT' : 'POST';
+                
+                console.log(`${method} ${url}`, data);
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Upsell saved:', result);
+                
+                showSuccess(editingId ? 'Upsell updated successfully!' : 'Upsell added successfully!');
+                
+                // Reset form and reload data
+                event.target.reset();
+                editingId = null;
+                document.querySelector('.add-btn').innerHTML = '<i class="fas fa-plus"></i> Add Upsell';
+                
+                // Reset to first page and reload data to show the new/updated upsell
+                currentPage = 1;
+                loadUpsellsData();
+                loadStats();
+                
+            } catch (error) {
+                console.error('❌ Error saving upsell:', error);
+                showError('Failed to save upsell: ' + error.message);
+            }
+        }
+
+        // Edit upsell
+        function editUpsell(id) {
+            const upsell = upsellsData.find(u => u.id === id);
+            if (!upsell) {
+                showError('Upsell not found');
+                return;
+            }
+            
+            // Fill form with existing data
+            document.getElementById('prospectName').value = upsell.Prospect_name || '';
+            
+            // Handle multiple source selection
+            const sourceSelect = document.getElementById('source');
+            const existingSources = upsell.Source ? upsell.Source.split(', ').map(s => s.trim()) : [];
+            Array.from(sourceSelect.options).forEach(option => {
+                option.selected = existingSources.includes(option.value);
+            });
+            
+            document.getElementById('talentModule').value = upsell.Talent_module || '';
+            document.getElementById('lead').checked = !!upsell.Lead;
+            document.getElementById('demo').checked = !!upsell.Demo;
+            document.getElementById('cosell').checked = !!upsell.Cosell;
+            
+            editingId = id;
+            document.querySelector('.add-btn').innerHTML = '<i class="fas fa-save"></i> Update Upsell';
+            
+            // Show cancel button when editing
+            const cancelBtn = document.querySelector('.cancel-btn');
+            if (cancelBtn) {
+                cancelBtn.style.display = 'inline-flex';
+            }
+            
+            // Update form header
+            const controlsTitle = document.querySelector('.controls-title');
+            if (controlsTitle) {
+                controlsTitle.innerHTML = '<i class="fas fa-edit"></i> Edit Upsell';
+            }
+            
+            // Scroll to form
+            document.querySelector('.controls-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset upsell form
+        function resetUpsellForm() {
+            document.getElementById('addUpsellForm').reset();
+            editingId = null;
+            document.querySelector('.add-btn').innerHTML = '<i class="fas fa-plus"></i> Add Upsell';
+            
+            // Reset form header if exists
+            const controlsTitle = document.querySelector('.controls-title');
+            if (controlsTitle) {
+                controlsTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Add New Upsell';
+            }
+        }
+
+        // Delete upsell
+        async function deleteUpsell(id) {
+            if (!confirm('Are you sure you want to delete this upsell record?')) {
+                return;
+            }
+            
+            try {
+                console.log(`DELETE /api/upsells/${id}`);
+                
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Upsell deleted:', result);
+                
+                showSuccess('Upsell deleted successfully!');
+                currentPage = 1;
+                loadUpsellsData();
+                loadStats();
+                
+            } catch (error) {
+                console.error('❌ Error deleting upsell:', error);
+                showError('Failed to delete upsell: ' + error.message);
+            }
+        }
+
+        // Pagination functions
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredUpsells.length / itemsPerPage);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderUpsellsTable();
+                updatePagination();
+                
+                // Scroll to top of table
+                document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Go to specific page
+        function goToPage(pageNumber) {
+            const totalPages = Math.ceil(filteredUpsells.length / itemsPerPage) || 1;
+            
+            if (pageNumber >= 1 && pageNumber <= totalPages) {
+                currentPage = pageNumber;
+                renderUpsellsTable();
+                updatePagination();
+                
+                // Scroll to top of table
+                document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredUpsells.length / itemsPerPage);
+            
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Update page selector dropdown with integrated "Page X of Y" format
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.innerHTML = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Page ${i} of ${totalPages}`;
+                    if (i === currentPage) {
+                        option.selected = true;
+                    }
+                    pageSelector.appendChild(option);
+                }
+            }
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            
+            // Hide error message if showing
+            errorEl.style.display = 'none';
+            
+            successEl.textContent = message;
+            successEl.style.display = 'flex';
+            
+            // Smooth show animation
+            setTimeout(() => {
+                successEl.style.opacity = '1';
+                successEl.style.transform = 'translateY(0)';
+            }, 10);
+            
+            setTimeout(() => {
+                successEl.style.opacity = '0';
+                successEl.style.transform = 'translateY(-10px)';
+                setTimeout(() => successEl.style.display = 'none', 300);
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            const successEl = document.getElementById('successMessage');
+            
+            // Hide success message if showing
+            successEl.style.display = 'none';
+            
+            errorEl.textContent = message;
+            errorEl.style.display = 'flex';
+            
+            // Smooth show animation
+            setTimeout(() => {
+                errorEl.style.opacity = '1';
+                errorEl.style.transform = 'translateY(0)';
+            }, 10);
+            
+            setTimeout(() => {
+                errorEl.style.opacity = '0';
+                errorEl.style.transform = 'translateY(-10px)';
+                setTimeout(() => errorEl.style.display = 'none', 300);
+            }, 8000);
+        }
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

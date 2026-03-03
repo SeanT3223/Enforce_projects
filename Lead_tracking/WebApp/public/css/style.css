@@ -1,0 +1,1292 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+header {
+    background: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 1.5rem 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    font-size: 2rem;
+    font-weight: 300;
+}
+
+main {
+    max-width: 1800px; /* Increased to accommodate wider table */
+    margin: 2rem auto;
+    padding: 0 1rem;
+    overflow-x: hidden; /* Prevent horizontal overflow */
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.filters {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 100%;
+    overflow: hidden; /* Prevent filters from extending beyond container */
+    transition: all 0.3s ease;
+}
+
+.filters:hover {
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
+}
+
+.search-container {
+    display: flex;
+    max-width: 400px;
+    width: 100%;
+}
+
+.search-container input {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px 0 0 4px;
+    font-size: 16px;
+}
+
+.search-container button {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+}
+
+.filter-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+select {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 1rem;
+    min-width: 150px;
+    max-width: 250px; /* Increase slightly for readability */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    white-space: nowrap; /* Prevent text wrapping in select display */
+}
+
+/* Style dropdown options to handle long text properly */
+select option {
+    padding: 0.5rem 0.75rem;
+    white-space: normal; /* Allow text wrapping in dropdown options */
+    word-wrap: break-word;
+    word-break: break-word;
+    max-width: 250px;
+    line-height: 1.3;
+    font-size: 0.95rem;
+}
+
+select:focus {
+    outline: none;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Multi-select styling improvements */
+select[multiple] {
+    padding: 0.5rem;
+    min-height: 120px;
+    max-height: 150px;
+    overflow-y: auto;
+    background: white;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    resize: vertical;
+}
+
+select[multiple]:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+select[multiple] option {
+    padding: 0.5rem 0.75rem;
+    margin: 0.1rem 0;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+select[multiple] option:hover {
+    background-color: #f8f9fa;
+}
+
+select[multiple] option:checked {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    font-weight: 500;
+}
+
+/* Style for helper text under multi-selects */
+.form-group small {
+    display: block;
+    margin-top: 0.5rem;
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+/* Specific dropdown width constraints for filters */
+#filterDayforceRep {
+    max-width: 200px;
+}
+
+#filterService {
+    max-width: 220px;
+}
+
+#filterPackage {
+    max-width: 250px;
+}
+
+#filterStatus {
+    max-width: 180px;
+}
+
+/* Ensure filter dropdown options wrap properly */
+.filter-options select option {
+    max-width: 250px !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow: hidden;
+    display: block;
+    padding: 0.5rem 0.75rem !important;
+    line-height: 1.2 !important;
+}
+
+
+/* Form dropdown constraints - prevent long text from extending too wide */
+.form-group select {
+    max-width: 300px;
+    width: 100%;
+}
+
+.form-group select option {
+    max-width: 300px !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    word-break: break-word !important;
+    overflow: hidden;
+    padding: 0.5rem 0.75rem;
+    line-height: 1.3;
+    font-size: 0.95rem;
+}
+
+/* Global dropdown width constraints to prevent multi-monitor spanning */
+select {
+    max-width: min(300px, 25vw) !important; /* Never wider than 25% of viewport */
+    box-sizing: border-box;
+}
+
+/* Ensure dropdown options are properly constrained in all browsers */
+select option {
+    max-width: inherit !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Special handling for multi-monitor setups */
+@media (min-width: 1920px) {
+    select {
+        max-width: min(320px, 20vw) !important;
+    }
+}
+
+@media (min-width: 2560px) {
+    select {
+        max-width: min(350px, 15vw) !important;
+    }
+}
+
+/* Custom Multi-Select Dropdown */
+.custom-multiselect {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    z-index: 1; /* Base z-index */
+}
+
+.custom-multiselect.active {
+    z-index: 999999 !important; /* Force very high z-index when dropdown is open */
+}
+
+.multiselect-display {
+    min-height: 3.25rem;
+    padding: 0.875rem 1rem; /* Match form input padding exactly */
+    border: 2px solid #e1e5e9; /* Match form input border exactly */
+    border-radius: 8px;
+    background-color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.3s ease; /* Match form input transition */
+    font-size: 1rem;
+    box-sizing: border-box;
+    height: 3.25rem; /* Match form input height exactly */
+}
+
+.multiselect-display:hover {
+    border-color: #dc2626;
+}
+
+.multiselect-display.active {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    transform: translateY(-1px); /* Match form input focus transform */
+}
+
+.multiselect-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1;
+    min-height: 1.5rem;
+    align-items: center;
+}
+
+.multiselect-selected.empty::before {
+    content: "Select sources...";
+    color: #999;
+    font-style: italic;
+}
+
+.multiselect-tag {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 150px;
+}
+
+.multiselect-tag-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.multiselect-tag-remove {
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background-color 0.2s;
+}
+
+.multiselect-tag-remove:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.multiselect-arrow {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    color: #666;
+    transition: transform 0.3s ease;
+}
+
+.multiselect-arrow.open {
+    transform: rotate(180deg);
+}
+
+.multiselect-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #dc2626;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 999999 !important; /* Force highest z-index with !important */
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.multiselect-dropdown.open {
+    display: block;
+}
+
+/* Additional overrides to ensure dropdown stays above all content */
+.custom-multiselect {
+    isolation: isolate; /* Create new stacking context */
+}
+
+.custom-multiselect.active {
+    position: relative !important;
+    z-index: 2147483647 !important; /* Maximum z-index value */
+}
+
+.multiselect-dropdown {
+    z-index: 2147483646 !important; /* Just below container but maximum practical value */
+}
+
+/* Ensure data tables don't interfere with dropdown z-index */
+.data-container {
+    position: relative;
+    z-index: auto !important;
+}
+
+table {
+    position: relative;
+    z-index: auto !important;
+}
+
+/* Portal dropdown styles - rendered at body level to avoid stacking context issues */
+.multiselect-portal {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 200px;
+    overflow-y: auto;
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    display: none;
+}
+
+/* Legacy dropdown styles - not used with portal approach */
+.custom-multiselect.active .multiselect-dropdown.open {
+    display: none !important; /* Hide any legacy dropdowns */
+}
+
+.multiselect-option {
+    padding: 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.multiselect-option:hover {
+    background-color: #f8f9fa;
+}
+
+.multiselect-option.selected {
+    background-color: #dc2626;
+    color: white;
+}
+
+.multiselect-option.selected:hover {
+    background-color: #b91c1c;
+}
+
+.multiselect-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ddd;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: transparent;
+    transition: all 0.2s;
+}
+
+.multiselect-option.selected .multiselect-checkbox {
+    background-color: white;
+    border-color: white;
+    color: #dc2626;
+}
+
+.multiselect-option:not(.selected) .multiselect-checkbox:before {
+    content: '';
+}
+
+.multiselect-option.selected .multiselect-checkbox:before {
+    content: '✓';
+}
+
+
+.data-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow-x: auto; /* Allow horizontal scroll if table exceeds container */
+    margin-bottom: 2rem;
+    /* Visual indicator for page changes */
+    animation: pageChange 0.3s ease-in-out;
+}
+
+/* Page change animation */
+@keyframes pageChange {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    table-layout: fixed; /* Fixed layout to respect column widths and prevent overflow */
+}
+
+th, td {
+    text-align: left;
+    padding: 0.6rem 0.4rem;
+    border-bottom: 1px solid #f1f3f5;
+    vertical-align: top; /* Changed to top for better multi-line text alignment */
+    font-size: 0.9rem;
+    line-height: 1.4; /* Better line spacing for multi-line text */
+}
+
+/* Allow both headers and data to wrap */
+th, td {
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+/* First and last cell padding improvements */
+th:first-child, td:first-child {
+    padding-left: 1.5rem;
+}
+
+th:last-child, td:last-child {
+    padding-right: 1.5rem;
+}
+
+/* Add extra padding to first and last columns */
+th:nth-child(1), td:nth-child(1) {
+    padding-left: 1rem;
+}
+
+th:nth-child(9), td:nth-child(9) {
+    padding-right: 1rem;
+}
+
+/* Compact column widths to fit screen */
+th:nth-child(1), td:nth-child(1) { /* Dayforce Rep */
+    width: 14%;
+    max-width: 120px;
+}
+
+th:nth-child(2), td:nth-child(2) { /* Region */
+    width: 8%;
+    max-width: 70px;
+}
+
+th:nth-child(3), td:nth-child(3) { /* Prospect Name */
+    width: 16%;
+    max-width: 150px;
+}
+
+th:nth-child(4), td:nth-child(4) { /* Service Interest */
+    width: 12%;
+    max-width: 100px;
+}
+
+th:nth-child(5), td:nth-child(5) { /* Package Interest */
+    width: 12%;
+    max-width: 100px;
+}
+
+th:nth-child(6), td:nth-child(6) { /* Submitter */
+    width: 10%;
+    max-width: 90px;
+}
+
+th:nth-child(7), td:nth-child(7) { /* Submission Date */
+    width: 9%;
+    max-width: 85px;
+}
+
+th:nth-child(8), td:nth-child(8) { /* Status */
+    width: 9%;
+    max-width: 85px;
+}
+
+th:nth-child(9), td:nth-child(9) { /* Actions */
+    width: 16%;
+    min-width: 180px; /* Increased to ensure buttons fit horizontally */
+}
+
+/* Ensure actions column displays buttons horizontally */
+td:nth-child(9) {
+    display: table-cell;
+    white-space: nowrap;
+    text-align: left;
+}
+
+/* Specific background colors for sticky actions column */
+th:nth-child(9) {
+    background-color: #f8f9fa;
+    border-left: 1px solid #ddd;
+}
+
+tbody tr:nth-child(even) td:nth-child(9) {
+    background-color: #f8f9fa;
+    border-left: 1px solid #ddd;
+}
+
+tbody tr:nth-child(odd) td:nth-child(9) {
+    background-color: white;
+    border-left: 1px solid #ddd;
+}
+
+tbody tr:hover td:nth-child(9) {
+    background-color: #f8f9fa;
+    border-left: 1px solid #ddd;
+}
+
+th {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #495057;
+    position: sticky;
+    top: 0;
+    border-bottom: 2px solid #dee2e6;
+}
+
+tbody tr:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+/* Enhanced table row styling */
+tbody tr:nth-child(even) {
+    background-color: #fdfdfd;
+}
+
+tbody tr:nth-child(odd) {
+    background-color: white;
+}
+
+tbody tr {
+    transition: all 0.3s ease;
+    border-radius: 4px;
+    min-height: 60px; /* Minimum height to accommodate wrapped text */
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-converted {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-not-converted {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+
+.edit-btn {
+    color: #f39c12 !important;
+}
+
+.edit-btn:hover {
+    background-color: rgba(243, 156, 18, 0.15) !important;
+    color: #e67e22 !important;
+    box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+}
+
+.delete-btn {
+    color: #e74c3c !important;
+}
+
+.delete-btn:hover {
+    background-color: rgba(231, 76, 60, 0.15) !important;
+    color: #c0392b !important;
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+}
+
+.convert-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    margin-right: 0.5rem;
+}
+
+.convert-btn:hover:not(:disabled) {
+    background: #218838;
+}
+
+.convert-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+/* Enhanced pagination styles */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.pagination button {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 120px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.pagination button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.pagination button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.4);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.pagination button:hover:not(:disabled)::before {
+    left: 100%;
+}
+
+.pagination button:active:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.pagination button:disabled {
+    background: linear-gradient(135deg, #a0a6b0 0%, #8b9197 100%);
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    color: #ffffff;
+}
+
+.pagination button:disabled::before {
+    display: none;
+}
+
+.pagination button i {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+#pageInfo {
+    font-weight: 700;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 12px;
+    border: 2px solid #e1e5e9;
+    min-width: 140px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #2c3e50;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+#pageInfo:hover {
+    border-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+    transform: translateY(-1px);
+}
+
+.convert-btn {
+    background: linear-gradient(135deg, #27ae60, #229954);
+    color: white;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 0.2rem;
+}
+
+.convert-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #229954, #1e8449);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+}
+
+.convert-btn:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Converted state styling */
+.convert-btn.converted {
+    background: linear-gradient(135deg, #e67e22, #d35400);
+    color: white;
+}
+
+.convert-btn.converted:hover {
+    background: linear-gradient(135deg, #d35400, #c0392b);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(230, 126, 34, 0.3);
+}
+
+/* Form actions and cancel button styling */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.cancel-btn {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    box-shadow: 0 2px 8px rgba(149, 165, 166, 0.2);
+}
+
+.cancel-btn:hover {
+    background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+}
+
+.cancel-btn:active {
+    transform: translateY(0);
+}
+
+#loadingIndicator {
+    text-align: center;
+    padding: 2rem;
+    display: none;
+    color: #6c757d;
+    font-style: italic;
+}
+
+#errorMessage {
+    color: #721c24;
+    background-color: #f8d7da;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-top: 1rem;
+    display: none;
+    border: 1px solid #f5c6cb;
+}
+
+#successMessage {
+    color: #155724;
+    background-color: #d4edda;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-top: 1rem;
+    display: none;
+    border: 1px solid #c3e6cb;
+}
+
+footer {
+    text-align: center;
+    padding: 1.5rem 0;
+    margin-top: 2rem;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* Small text styling for Entry IDs */
+small {
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+
+/* Region badge styling */
+.region-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: help;
+    transition: all 0.3s ease;
+}
+
+.region-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Enhanced Add New Prospect Form Styling */
+.add-prospect-section {
+    background: white;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.add-prospect-section:hover {
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
+}
+
+.form-header {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-header:hover {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+}
+
+.form-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.form-header i {
+    transition: transform 0.3s ease;
+}
+
+.form-header.expanded i {
+    transform: rotate(180deg);
+}
+
+.form-container {
+    padding: 2rem;
+    background: #fafbfc;
+    border-top: 1px solid #eee;
+}
+
+.prospect-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.form-group input {
+    padding: 0.875rem 1rem;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+    line-height: 1.5;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-group input:invalid:not(:placeholder-shown) {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+.form-group input:valid:not(:placeholder-shown) {
+    border-color: #27ae60;
+}
+
+.form-group input::placeholder {
+    color: #a0a6b0;
+    font-style: italic;
+}
+
+/* Ensure all form inputs have consistent height */
+.form-group input,
+.form-group select:not([multiple]) {
+    height: 3.25rem;
+    box-sizing: border-box;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* Enhanced button styling */
+.submit-btn, .add-btn {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+    border: none;
+    padding: 0.875rem 2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    letter-spacing: 0.5px;
+}
+
+.submit-btn:hover, .add-btn:hover {
+    background: linear-gradient(135deg, #229954 0%, #27ae60 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+}
+
+.submit-btn:active, .add-btn:active {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(39, 174, 96, 0.3);
+}
+
+.submit-btn:disabled, .add-btn:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.cancel-btn {
+    background: white;
+    color: #6c757d;
+    border: 2px solid #e9ecef;
+    padding: 0.875rem 2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    letter-spacing: 0.5px;
+}
+
+.cancel-btn:hover {
+    background: #f8f9fa;
+    border-color: #6c757d;
+    color: #495057;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cancel-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Action buttons in tables */
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-right: 0.5rem;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    padding: 0.3rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+}
+
+.action-btn:hover {
+    background-color: rgba(220, 38, 38, 0.1);
+    transform: scale(1.1);
+}
+
+/* Message styling */
+.message {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.success-message {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.error-message {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+@media (max-width: 768px) {
+    main {
+        padding: 0 0.75rem;
+    }
+    
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.5rem;
+    }
+    
+    .search-container {
+        max-width: 100%;
+    }
+    
+    .filter-options {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    select {
+        width: 100%;
+        max-width: none;
+    }
+    
+    .pagination {
+        gap: 0.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .pagination button {
+        min-width: 90px;
+        padding: 0.6rem 1rem;
+        height: 40px;
+        font-size: 0.8rem;
+    }
+    
+    .pagination button i {
+        font-size: 0.7rem;
+    }
+    
+    #pageInfo {
+        min-width: 100px;
+        height: 40px;
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    .pagination {
+        gap: 0.4rem;
+        margin: 1rem 0;
+    }
+    
+    .pagination button {
+        min-width: 70px;
+        padding: 0.5rem 0.75rem;
+        height: 36px;
+        font-size: 0.7rem;
+        border-radius: 8px;
+    }
+    
+    .pagination button i {
+        display: none; /* Hide icons on very small screens */
+    }
+    
+    #pageInfo {
+        min-width: 80px;
+        height: 36px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.7rem;
+        border-radius: 8px;
+    }
+
+    /* Mobile form improvements */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-container {
+        padding: 1.5rem;
+    }
+    
+    .form-group input,
+    .form-group select:not([multiple]) {
+        height: 3.5rem; /* Slightly taller on mobile */
+    }
+    
+    select[multiple] {
+        min-height: 140px;
+    }
+
+    /* Mobile table adjustments */
+    table {
+        min-width: fit-content;
+        font-size: 0.85rem;
+    }
+    
+    th, td {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    th:first-child, td:first-child {
+        padding-left: 1rem;
+    }
+    
+    th:last-child, td:last-child {
+        padding-right: 1rem;
+    }
+
+    /* Reduce column constraints on mobile for better flexibility */
+    th:nth-child(1), td:nth-child(1) { min-width: 100px; max-width: 140px; }
+    th:nth-child(2), td:nth-child(2) { min-width: 70px; max-width: 100px; }
+    th:nth-child(3), td:nth-child(3) { min-width: 120px; max-width: 180px; }
+    th:nth-child(4), td:nth-child(4) { min-width: 100px; max-width: 150px; }
+    th:nth-child(5), td:nth-child(5) { min-width: 100px; max-width: 150px; }
+    th:nth-child(6), td:nth-child(6) { min-width: 80px; max-width: 120px; }
+    th:nth-child(7), td:nth-child(7) { min-width: 80px; max-width: 110px; }
+    th:nth-child(8), td:nth-child(8) { min-width: 80px; max-width: 110px; }
+    th:nth-child(9), td:nth-child(9) { min-width: 120px; max-width: 140px; }
+    
+    /* Mobile card spacing */
+    .data-container,
+    .add-prospect-section,
+    .filters {
+        margin-bottom: 1.5rem;
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "project-organization-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard to organize Kantata projects by business group",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.0"
+  }
+}

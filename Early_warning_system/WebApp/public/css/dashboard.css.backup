@@ -1,0 +1,410 @@
+/* Early Warning System Dashboard Styles */
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-spinner {
+    text-align: center;
+    color: white;
+}
+
+/* Summary Cards */
+.summary-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 20px;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.critical-card {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+}
+
+.danger-card {
+    background: linear-gradient(135deg, #fd7e14, #e55a00);
+    color: white;
+}
+
+.warning-card {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: white;
+}
+
+.attention-card {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+}
+
+.normal-card {
+    background: linear-gradient(135deg, #28a745, #218838);
+    color: white;
+}
+
+.total-card {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+}
+
+.summary-card .card-body {
+    padding: 20px;
+}
+
+.summary-card .card-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.summary-card .card-text {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+/* Navigation */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+.navbar-text {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* Table Styles */
+.table {
+    font-size: 0.9rem;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    background-color: #343a40;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Warning Level Badges */
+.warning-badge {
+    font-weight: bold;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.warning-critical {
+    background-color: #dc3545;
+    color: white;
+    animation: pulse-critical 2s infinite;
+}
+
+.warning-danger {
+    background-color: #fd7e14;
+    color: white;
+    animation: pulse-danger 3s infinite;
+}
+
+.warning-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.warning-attention {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.warning-normal {
+    background-color: #28a745;
+    color: white;
+}
+
+.warning-estimates {
+    background-color: #6f42c1;
+    color: white;
+}
+
+/* Progress Bars */
+.progress {
+    height: 20px;
+    border-radius: 10px;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.progress-critical {
+    background: linear-gradient(90deg, #dc3545, #c82333);
+    animation: pulse-critical 2s infinite;
+}
+
+.progress-danger {
+    background: linear-gradient(90deg, #fd7e14, #e55a00);
+    animation: pulse-danger 3s infinite;
+}
+
+.progress-warning {
+    background: linear-gradient(90deg, #ffc107, #e0a800);
+}
+
+.progress-attention {
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+
+.progress-normal {
+    background: linear-gradient(90deg, #28a745, #218838);
+}
+
+/* Animations */
+@keyframes pulse-critical {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+@keyframes pulse-danger {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+/* Filter Buttons */
+.btn-group .btn {
+    transition: all 0.2s;
+}
+
+.btn-check:checked + .btn {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 10px 10px 0 0 !important;
+}
+
+/* Modal Styles */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+}
+
+.modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 10px 10px 0 0;
+}
+
+/* Utility Classes */
+.text-critical { color: #dc3545 !important; }
+.text-danger { color: #fd7e14 !important; }
+.text-warning { color: #ffc107 !important; }
+.text-attention { color: #17a2b8 !important; }
+.text-normal { color: #28a745 !important; }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .summary-card .card-title {
+        font-size: 2rem;
+    }
+    
+    .summary-card .card-text {
+        font-size: 0.8rem;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0.375rem !important;
+        margin-bottom: 5px;
+    }
+}
+
+/* Custom scrollbar for table */
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Enhanced Table Cell Styles */
+.hours-display {
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+.remaining-hours {
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-top: 2px;
+    color: #6c757d !important;
+}
+
+.progress-container,
+.task-progress,
+.timeline-progress {
+    text-align: center;
+}
+
+.progress-container small,
+.task-progress small,
+.timeline-progress small {
+    color: #6c757d !important;
+}
+
+.timeline-dates {
+    font-size: 0.75rem;
+    color: #6c757d !important;
+    margin-top: 2px;
+}
+
+.timeline-partial {
+    padding: 8px;
+}
+
+.timeline-partial small {
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* Progress bar improvements */
+.progress {
+    height: 18px;
+    background-color: #e9ecef;
+}
+
+.progress-bar {
+    font-size: 0.7rem;
+    line-height: 18px;
+}
+
+/* Table cell padding improvements */
+.table td {
+    padding: 12px 8px;
+    vertical-align: middle;
+}
+
+.table th {
+    padding: 12px 8px;
+    font-size: 0.85rem;
+}
+
+/* Warning badge improvements */
+.warning-badge {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.warning-badge i {
+    margin-right: 4px;
+}
+
+/* Modal enhancements */
+.modal-header-info {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.metric-card {
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s;
+}
+
+.metric-card:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.metric-card h6 {
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.metric-card h6 i {
+    margin-right: 8px;
+}
+
+.metric-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #212529;
+}
+
+.metric-card small {
+    color: #6c757d !important;
+}
+
+.metric-card .progress + small {
+    color: #6c757d !important;
+}

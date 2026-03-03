@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacity Planning Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #6b7280;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            border: 1px solid #e5e7eb;
+            overflow: visible;
+            position: relative;
+            z-index: 100;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: none;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        }
+
+        .refresh-btn.loading {
+            opacity: 0.7;
+            cursor: wait;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .last-updated {
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-card .value {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card .label {
+            color: #2c3e50;
+            font-size: 0.8rem;
+        }
+
+        .main-consultant-section {
+            background: white;
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 3rem;
+        }
+
+        .main-consultant-section h2 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .chart-container h2 {
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .table-container {
+            background: white;
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            overflow-x: auto;
+        }
+
+        .consultant-main {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* Override for parent containers that hold our split header/body tables */
+        #consultantBreakdownTable.consultant-main,
+        #consultantBreakdownTableNew.consultant-main,
+        #utilizationProjectedTable.consultant-main,
+        #businessGroupBreakdownTable.consultant-main {
+            max-height: none;
+            overflow: visible;
+        }
+
+        /* The inner consultant-main div (created by JS) handles scrolling */
+        #consultantBreakdownTable .consultant-main,
+        #consultantBreakdownTableNew .consultant-main,
+        #utilizationProjectedTable .consultant-main,
+        #businessGroupBreakdownTable .consultant-main {
+            max-height: 600px;
+            overflow-y: scroll;
+            overflow-x: hidden;
+        }
+
+        .consultant-main::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .consultant-main::-webkit-scrollbar-track {
+            background: #f3f4f6;
+            border-radius: 4px;
+        }
+
+        .consultant-main::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 4px;
+        }
+
+        .consultant-main::-webkit-scrollbar-thumb:hover {
+            background: #b91c1c;
+        }
+
+        .consultant-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .consultant-row:hover {
+            background-color: #f9fafb;
+        }
+
+        .details-row {
+            background-color: #f3f4f6;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .details-content {
+            padding: 1rem;
+        }
+
+        .work-items-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .work-items-section h4 {
+            color: #dc2626;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .work-item {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #dc2626;
+        }
+
+        .work-item-title {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: #2c3e50;
+        }
+
+        .work-item-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #2c3e50;
+        }
+
+        .work-item-hours {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s;
+            color: #dc2626;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            margin: 0 2px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .tickets-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+        }
+
+        .tickets-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            transform: translateY(-1px);
+        }
+
+        .tasks-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+        }
+
+        .tasks-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            transform: translateY(-1px);
+        }
+
+        .loading-details {
+            text-align: center;
+            padding: 1rem;
+            color: #2c3e50;
+        }
+
+        .table-container h2 {
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .table-header-with-export {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .table-header-with-export h2 {
+            margin-bottom: 0;
+        }
+
+        .export-csv-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .export-csv-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .export-csv-btn:active {
+            transform: translateY(0);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.8rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Extra padding for breakdown table cells */
+        #consultantBreakdownTable th,
+        #consultantBreakdownTable td,
+        #consultantBreakdownTableNew th,
+        #consultantBreakdownTableNew td,
+        #utilizationProjectedTable th,
+        #utilizationProjectedTable td,
+        #businessGroupBreakdownTable th,
+        #businessGroupBreakdownTable td {
+            padding: 0.9rem 1.5rem;
+        }
+
+        th {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #f3f4f6;
+        }
+
+        /* Header table styling - separate from scrollable body */
+        .header-table {
+            margin-bottom: 0 !important;
+            table-layout: fixed;
+        }
+
+        .header-table thead th {
+            background: #f3f4f6;
+            padding: 0.8rem;
+        }
+
+        /* Ensure scrollable table aligns with header */
+        .consultant-main {
+            margin-top: 0;
+        }
+
+        .consultant-main table {
+            margin-top: 0;
+            table-layout: fixed;
+        }
+
+        /* Match column widths between header and body tables */
+        #consultantBreakdownTable .header-table,
+        #consultantBreakdownTableNew .header-table {
+            width: 100%;
+            padding-right: 8px; /* Account for scrollbar */
+            box-sizing: border-box;
+        }
+
+        #consultantBreakdownTable .consultant-main table,
+        #consultantBreakdownTableNew .consultant-main table {
+            width: 100%;
+        }
+
+        /* Consultant table columns (15 total) - Total = 100% */
+        #consultantBreakdownTable .header-table th:nth-child(1),
+        #consultantBreakdownTable .consultant-main table td:nth-child(1),
+        #consultantBreakdownTableNew .header-table th:nth-child(1),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(1) { width: 9%; } /* Consultant */
+        #consultantBreakdownTable .header-table th:nth-child(2),
+        #consultantBreakdownTable .consultant-main table td:nth-child(2),
+        #consultantBreakdownTableNew .header-table th:nth-child(2),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(2) { width: 8%; } /* Domain(s) */
+        #consultantBreakdownTable .header-table th:nth-child(3),
+        #consultantBreakdownTable .consultant-main table td:nth-child(3),
+        #consultantBreakdownTableNew .header-table th:nth-child(3),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(3) { width: 5%; } /* # Tickets */
+        #consultantBreakdownTable .header-table th:nth-child(4),
+        #consultantBreakdownTable .consultant-main table td:nth-child(4),
+        #consultantBreakdownTableNew .header-table th:nth-child(4),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(4) { width: 5%; } /* # Tasks */
+        #consultantBreakdownTable .header-table th:nth-child(5),
+        #consultantBreakdownTable .consultant-main table td:nth-child(5),
+        #consultantBreakdownTableNew .header-table th:nth-child(5),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(5) { width: 6%; } /* Ticket Hours */
+        #consultantBreakdownTable .header-table th:nth-child(6),
+        #consultantBreakdownTable .consultant-main table td:nth-child(6),
+        #consultantBreakdownTableNew .header-table th:nth-child(6),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(6) { width: 6%; } /* Task Hours */
+        #consultantBreakdownTable .header-table th:nth-child(7),
+        #consultantBreakdownTable .consultant-main table td:nth-child(7),
+        #consultantBreakdownTableNew .header-table th:nth-child(7),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(7) { width: 6%; } /* Total Hours */
+        #consultantBreakdownTable .header-table th:nth-child(8),
+        #consultantBreakdownTable .consultant-main table td:nth-child(8),
+        #consultantBreakdownTableNew .header-table th:nth-child(8),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(8) { width: 6%; } /* Est. Hours */
+        #consultantBreakdownTable .header-table th:nth-child(9),
+        #consultantBreakdownTable .consultant-main table td:nth-child(9),
+        #consultantBreakdownTableNew .header-table th:nth-child(9),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(9) { width: 6%; } /* Proj. Tickets */
+        #consultantBreakdownTable .header-table th:nth-child(10),
+        #consultantBreakdownTable .consultant-main table td:nth-child(10),
+        #consultantBreakdownTableNew .header-table th:nth-child(10),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(10) { width: 5%; } /* PTO */
+        #consultantBreakdownTable .header-table th:nth-child(11),
+        #consultantBreakdownTable .consultant-main table td:nth-child(11),
+        #consultantBreakdownTableNew .header-table th:nth-child(11),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(11) { width: 6%; } /* Holidays */
+        #consultantBreakdownTable .header-table th:nth-child(12),
+        #consultantBreakdownTable .consultant-main table td:nth-child(12),
+        #consultantBreakdownTableNew .header-table th:nth-child(12),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(12) { width: 8%; } /* Available */
+        #consultantBreakdownTable .header-table th:nth-child(13),
+        #consultantBreakdownTable .consultant-main table td:nth-child(13),
+        #consultantBreakdownTableNew .header-table th:nth-child(13),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(13) { width: 7%; } /* Utilization */
+        #consultantBreakdownTable .header-table th:nth-child(14),
+        #consultantBreakdownTable .consultant-main table td:nth-child(14),
+        #consultantBreakdownTableNew .header-table th:nth-child(14),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(14) { width: 7%; } /* Proj. Utilization */
+        #consultantBreakdownTable .header-table th:nth-child(15),
+        #consultantBreakdownTable .consultant-main table td:nth-child(15),
+        #consultantBreakdownTableNew .header-table th:nth-child(15),
+        #consultantBreakdownTableNew .consultant-main table td:nth-child(15) { width: 10%; } /* Validate */
+
+        /* Utilization Projected table columns (12 total) */
+        #utilizationProjectedTable .header-table {
+            width: 100%;
+            padding-right: 8px; /* Account for scrollbar */
+            box-sizing: border-box;
+        }
+
+        #utilizationProjectedTable .consultant-main table {
+            width: 100%;
+        }
+
+        /* utilizationProjectedTable column widths for 14 columns */
+        #utilizationProjectedTable .header-table th:nth-child(1),
+        #utilizationProjectedTable .consultant-main table td:nth-child(1) { width: 9%; } /* Domain */
+        #utilizationProjectedTable .header-table th:nth-child(2),
+        #utilizationProjectedTable .consultant-main table td:nth-child(2) { width: 7%; } /* Consultants */
+        #utilizationProjectedTable .header-table th:nth-child(3),
+        #utilizationProjectedTable .consultant-main table td:nth-child(3) { width: 6%; } /* # Tickets */
+        #utilizationProjectedTable .header-table th:nth-child(4),
+        #utilizationProjectedTable .consultant-main table td:nth-child(4) { width: 6%; } /* # Tasks */
+        #utilizationProjectedTable .header-table th:nth-child(5),
+        #utilizationProjectedTable .consultant-main table td:nth-child(5) { width: 7%; } /* # Projections */
+        #utilizationProjectedTable .header-table th:nth-child(6),
+        #utilizationProjectedTable .consultant-main table td:nth-child(6) { width: 8%; } /* Ticket Hours */
+        #utilizationProjectedTable .header-table th:nth-child(7),
+        #utilizationProjectedTable .consultant-main table td:nth-child(7) { width: 7%; } /* Task Hours */
+        #utilizationProjectedTable .header-table th:nth-child(8),
+        #utilizationProjectedTable .consultant-main table td:nth-child(8) { width: 9%; } /* Projection Hours */
+        #utilizationProjectedTable .header-table th:nth-child(9),
+        #utilizationProjectedTable .consultant-main table td:nth-child(9) { width: 7%; } /* Total Hours */
+        #utilizationProjectedTable .header-table th:nth-child(10),
+        #utilizationProjectedTable .consultant-main table td:nth-child(10) { width: 5%; } /* PTO */
+        #utilizationProjectedTable .header-table th:nth-child(11),
+        #utilizationProjectedTable .consultant-main table td:nth-child(11) { width: 6%; } /* Holidays */
+        #utilizationProjectedTable .header-table th:nth-child(12),
+        #utilizationProjectedTable .consultant-main table td:nth-child(12) { width: 7%; } /* Available */
+        #utilizationProjectedTable .header-table th:nth-child(13),
+        #utilizationProjectedTable .consultant-main table td:nth-child(13) { width: 8%; } /* Utilization */
+        #utilizationProjectedTable .header-table th:nth-child(14),
+        #utilizationProjectedTable .consultant-main table td:nth-child(14) { width: 7%; } /* Validate */
+
+        /* Business Group table columns (8 total) */
+        #businessGroupBreakdownTable .header-table {
+            width: 100%;
+            padding-right: 8px; /* Account for scrollbar */
+            box-sizing: border-box;
+        }
+
+        #businessGroupBreakdownTable .consultant-main table {
+            width: 100%;
+        }
+
+        #businessGroupBreakdownTable .header-table,
+        #businessGroupBreakdownTable .consultant-main table {
+            min-width: 1200px;
+        }
+
+        #businessGroupBreakdownTable .header-table th:nth-child(1),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(1) { width: 200px; } /* Business Group */
+        #businessGroupBreakdownTable .header-table th:nth-child(2),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(2) { width: 110px; } /* Consultants */
+        #businessGroupBreakdownTable .header-table th:nth-child(3),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(3) { width: 100px; } /* # Tickets */
+        #businessGroupBreakdownTable .header-table th:nth-child(4),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(4) { width: 90px; } /* # Tasks */
+        #businessGroupBreakdownTable .header-table th:nth-child(5),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(5) { width: 120px; } /* Ticket Hours */
+        #businessGroupBreakdownTable .header-table th:nth-child(6),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(6) { width: 110px; } /* Task Hours */
+        #businessGroupBreakdownTable .header-table th:nth-child(7),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(7) { width: 110px; } /* Total Hours */
+        #businessGroupBreakdownTable .header-table th:nth-child(8),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(8) { width: 100px; } /* Available */
+        #businessGroupBreakdownTable .header-table th:nth-child(9),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(9) { width: 150px; } /* Percentage Capacity */
+        #businessGroupBreakdownTable .header-table th:nth-child(10),
+        #businessGroupBreakdownTable .consultant-main table td:nth-child(10) { width: 110px; } /* Validate */
+
+        td {
+            color: #2c3e50;
+        }
+
+        .utilization-overloaded { color: #ff3838; font-weight: bold; }
+        .utilization-high { color: #ff6b6b; }
+        .utilization-medium { color: #ffd93d; }
+        .utilization-light { color: #51cf66; }
+        .utilization-available { color: #69db7c; }
+
+        .loading {
+            text-align: center;
+            color: #2c3e50;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .consultant-main {
+                max-height: 400px;
+            }
+            
+            .main-consultant-section {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <!-- SheetJS library for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>Capacity Planning Dashboard</h1>
+        <div class="subtitle">VIP-Based Hour Allocation & Remaining Work Analysis</div>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div class="last-updated">Last updated: <span id="lastUpdated">Loading...</span></div>
+                <div style="color: #2c3e50; display: flex; gap: 1rem; align-items: center;">
+                    <input type="hidden" id="monthSelector" value="">
+                    <div>
+                        <label for="timeHorizon" style="margin-right: 0.5rem; font-weight: 600;">Time Horizon:</label>
+                        <select id="timeHorizon" style="background: white; color: #333; border: 2px solid #d1d5db; border-radius: 6px; padding: 0.5rem 2rem 0.5rem 0.5rem; font-size: 1rem; cursor: pointer; transition: border-color 0.2s;" onchange="loadDashboard()" onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+                            <option value="30">30 Days</option>
+                            <option value="60">60 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="120">120 Days</option>
+                            <option value="150">150 Days</option>
+                            <option value="180">180 Days</option>
+                            <option value="210">210 Days</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="workFilter" style="margin-right: 0.5rem; font-weight: 600;">Work Filter:</label>
+                        <select id="workFilter" style="background: white; color: #333; border: 2px solid #d1d5db; border-radius: 6px; padding: 0.5rem 2rem 0.5rem 0.5rem; font-size: 1rem; cursor: pointer; transition: border-color 0.2s;" onchange="loadDashboard()" onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+                            <option value="all">All Work</option>
+                            <option value="workable">Workable Only</option>
+                            <option value="unworkable">Unworkable Only</option>
+                        </select>
+                    </div>
+                    <div style="position: relative; z-index: 9999;">
+                        <label for="domainFilterBtn" style="margin-right: 0.5rem; font-weight: 600;">Domains:</label>
+                        <button id="domainFilterBtn" onclick="toggleDomainDropdown()" style="background: white; color: #333; border: 2px solid #d1d5db; border-radius: 6px; padding: 0.5rem 2rem 0.5rem 0.5rem; font-size: 1rem; cursor: pointer; transition: border-color 0.2s; min-width: 180px; text-align: left; position: relative;">
+                            <span id="domainFilterLabel">All Domains</span>
+                            <span style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%);">▼</span>
+                        </button>
+                        <div id="domainDropdown" style="display: none; position: absolute; top: 100%; left: 0; background: white; border: 2px solid #d1d5db; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); z-index: 99999; min-width: 220px; max-height: 300px; overflow-y: auto; margin-top: 4px;">
+                            <div style="padding: 8px; border-bottom: 1px solid #e5e7eb; background: #f9fafb;">
+                                <label style="display: flex; align-items: center; cursor: pointer; padding: 4px 0;">
+                                    <input type="checkbox" id="domainSelectAll" onchange="toggleAllDomains()" checked style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;">
+                                    <span style="font-weight: 600;">Select All</span>
+                                </label>
+                            </div>
+                            <div id="domainCheckboxes" style="padding: 8px;">
+                                <!-- Domain checkboxes will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 8px; border: 2px solid #d1d5db;">
+                        <label for="includeProjections" style="font-weight: 600; font-size: 0.9rem; color: #374151; white-space: nowrap;">Include Projections:</label>
+                        <button id="projectionsToggle" onclick="toggleProjections()" style="position: relative; width: 50px; height: 26px; background: #10b981; border: none; border-radius: 13px; cursor: pointer; transition: background 0.3s; padding: 0;">
+                            <span id="projectionsToggleKnob" style="position: absolute; top: 3px; left: 27px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: left 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.3);"></span>
+                        </button>
+                        <span id="projectionsLabel" style="font-size: 0.85rem; color: #10b981; font-weight: 600; min-width: 30px;">ON</span>
+                    </div>
+                    <div style="font-size: 0.9rem;">
+                        Capacity Planning • VIP Tickets + Kantata Tasks
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button id="refreshBtn" class="refresh-btn" onclick="loadDashboard()">Refresh Data</button>
+            </div>
+        </div>
+
+        <div class="summary-cards" id="summaryCards">
+            <div class="loading">Loading capacity metrics...</div>
+        </div>
+
+        <!-- Data Source Summaries -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- VIP Tracking Overview -->
+            <div class="main-consultant-section">
+                <div class="table-header-with-export">
+                    <h2>💎 VIP Tracking Overview</h2>
+                    <button class="export-csv-btn" onclick="exportVIPToCSV()">
+                        <span>📥</span> Export Excel
+                    </button>
+                </div>
+                <div id="vipOverview" class="consultant-main loading">Loading VIP data...</div>
+            </div>
+
+            <!-- Kantata Task Overview -->
+            <div class="main-consultant-section">
+                <div class="table-header-with-export">
+                    <h2>⚡ Kantata Task Overview</h2>
+                    <button class="export-csv-btn" onclick="exportKantataToCSV()">
+                        <span>📥</span> Export Excel
+                    </button>
+                </div>
+                <div id="kantataTable" class="consultant-main loading">Loading Kantata summary...</div>
+            </div>
+        </div>
+
+        <!-- Consultant Capacity Breakdown -->
+        <!-- Domain Utilization-Based Projected Capacity (NEW - Top Priority) -->
+        <div class="main-consultant-section">
+            <div class="table-header-with-export">
+                <h2>📊 Domain Capacity Most Likely Based on Historical Usage</h2>
+                <button class="export-csv-btn" onclick="exportUtilizationProjectedToCSV()">
+                    <span>📥</span> Export Excel
+                </button>
+            </div>
+            <div id="utilizationProjectedTable" class="consultant-main loading">Loading utilization-based projections...</div>
+        </div>
+
+        <!-- Consultant Capacity Breakdown -->
+        <div class="main-consultant-section">
+            <div class="table-header-with-export">
+                <h2>👥 Consultant Capacity Most Likely Based on Historical Usage</h2>
+                <button class="export-csv-btn" onclick="exportConsultantToCSV()">
+                    <span>📥</span> Export Excel
+                </button>
+            </div>
+            <div id="consultantBreakdownTableNew" class="consultant-main loading">Loading consultant breakdown...</div>
+        </div>
+
+        <!-- Business Group Capacity Breakdown -->
+        <div class="main-consultant-section">
+            <div class="table-header-with-export">
+                <h2>🏪 Business Group Capacity Breakdown - Tickets vs Tasks</h2>
+                <button class="export-csv-btn" onclick="exportBusinessGroupToCSV()">
+                    <span>📥</span> Export Excel
+                </button>
+            </div>
+            <div id="businessGroupBreakdownTable" class="consultant-main loading">Loading business group breakdown...</div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global storage for data to enable domain filtering without re-fetching
+        let cachedVipData = null;
+        let cachedUtilizationData = null;
+        let cachedBusinessGroupData = null;
+        let cachedSelectedMonth = null;
+        let cachedTimeHorizon = null;
+        let cachedWorkFilter = null;
+
+        // Projections toggle state (default: ON - include projections)
+        let includeProjections = true;
+
+        // Global AbortController to cancel previous requests when new ones start
+        let currentAbortController = null;
+        let requestCancelledIntentionally = false; // Track if abort was intentional (new request started)
+
+        // Toggle projections on/off
+        function toggleProjections() {
+            includeProjections = !includeProjections;
+
+            const toggle = document.getElementById('projectionsToggle');
+            const knob = document.getElementById('projectionsToggleKnob');
+            const label = document.getElementById('projectionsLabel');
+
+            if (includeProjections) {
+                toggle.style.background = '#10b981';
+                knob.style.left = '27px';
+                label.textContent = 'ON';
+                label.style.color = '#10b981';
+            } else {
+                toggle.style.background = '#9ca3af';
+                knob.style.left = '3px';
+                label.textContent = 'OFF';
+                label.style.color = '#6b7280';
+            }
+
+            console.log(`📊 Projections toggled: ${includeProjections ? 'ON' : 'OFF'}`);
+
+            // Re-render tables with cached data using new projection setting
+            if (cachedVipData && cachedUtilizationData) {
+                const domainFilter = getSelectedDomains();
+                const filteredVipData = filterDataByDomain(cachedVipData, domainFilter);
+                const filteredUtilizationData = filterUtilizationDataByDomain(cachedUtilizationData, domainFilter);
+                const filteredBusinessGroupData = filterBusinessGroupByDomain(cachedBusinessGroupData, domainFilter);
+
+                // Update summary cards
+                updateVipSummaryCards(filteredVipData, filteredUtilizationData);
+
+                // Re-render tables
+                updateVipTables(filteredVipData, cachedSelectedMonth, cachedTimeHorizon, filteredUtilizationData, cachedWorkFilter);
+                displayBusinessGroupData(filteredBusinessGroupData, filteredVipData, cachedSelectedMonth, cachedTimeHorizon);
+            }
+        }
+
+        // Track selected domains for multi-select filter
+        let selectedDomains = new Set(); // Empty means all selected
+        let allAvailableDomains = [];
+
+        // Toggle domain dropdown visibility
+        function toggleDomainDropdown() {
+            const dropdown = document.getElementById('domainDropdown');
+            const btn = document.getElementById('domainFilterBtn');
+            if (dropdown.style.display === 'none') {
+                dropdown.style.display = 'block';
+                btn.style.borderColor = '#dc2626';
+            } else {
+                dropdown.style.display = 'none';
+                btn.style.borderColor = '#d1d5db';
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('domainDropdown');
+            const btn = document.getElementById('domainFilterBtn');
+            if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                dropdown.style.display = 'none';
+                btn.style.borderColor = '#d1d5db';
+            }
+        });
+
+        // Toggle all domains
+        function toggleAllDomains() {
+            const selectAll = document.getElementById('domainSelectAll');
+            const checkboxes = document.querySelectorAll('#domainCheckboxes input[type="checkbox"]');
+
+            checkboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+
+            if (selectAll.checked) {
+                selectedDomains = new Set(allAvailableDomains);
+            } else {
+                selectedDomains.clear();
+            }
+
+            updateDomainFilterLabel();
+            applyDomainFilter();
+        }
+
+        // Handle individual domain checkbox change
+        function onDomainCheckboxChange(domain, checked) {
+            if (checked) {
+                selectedDomains.add(domain);
+            } else {
+                selectedDomains.delete(domain);
+            }
+
+            // Update "Select All" checkbox state
+            const selectAll = document.getElementById('domainSelectAll');
+            selectAll.checked = selectedDomains.size === allAvailableDomains.length;
+
+            updateDomainFilterLabel();
+            applyDomainFilter();
+        }
+
+        // Update the button label based on selection
+        function updateDomainFilterLabel() {
+            const label = document.getElementById('domainFilterLabel');
+            if (selectedDomains.size === 0 || selectedDomains.size === allAvailableDomains.length) {
+                label.textContent = 'All Domains';
+            } else if (selectedDomains.size === 1) {
+                label.textContent = Array.from(selectedDomains)[0];
+            } else {
+                label.textContent = `${selectedDomains.size} Domains`;
+            }
+        }
+
+        // Get selected domains as array (empty means all)
+        function getSelectedDomains() {
+            if (selectedDomains.size === 0 || selectedDomains.size === allAvailableDomains.length) {
+                return 'all';
+            }
+            return Array.from(selectedDomains);
+        }
+
+        // Populate domain filter checkboxes from available domains
+        function populateDomainFilter(domainBreakdown) {
+            const checkboxContainer = document.getElementById('domainCheckboxes');
+
+            if (!domainBreakdown || domainBreakdown.length === 0) {
+                checkboxContainer.innerHTML = '<div style="color: #6b7280; padding: 8px;">No domains available</div>';
+                return;
+            }
+
+            // Sort domains alphabetically, with Unassigned at the end
+            const sortedDomains = domainBreakdown
+                .map(d => d.domain)
+                .filter(d => d && d !== 'Unassigned')
+                .sort((a, b) => a.localeCompare(b));
+
+            // Add Unassigned at the end if it exists
+            if (domainBreakdown.some(d => d.domain === 'Unassigned')) {
+                sortedDomains.push('Unassigned');
+            }
+
+            allAvailableDomains = sortedDomains;
+
+            // If no domains are selected yet, select all by default
+            if (selectedDomains.size === 0) {
+                selectedDomains = new Set(sortedDomains);
+            }
+
+            // Build checkbox HTML
+            checkboxContainer.innerHTML = sortedDomains.map(domain => {
+                const isChecked = selectedDomains.has(domain);
+                const domainData = domainBreakdown.find(d => d.domain === domain);
+                const hours = domainData ? Math.round(domainData.totalHours || 0) : 0;
+                return `
+                    <label style="display: flex; align-items: center; cursor: pointer; padding: 4px 0; border-bottom: 1px solid #f3f4f6;">
+                        <input type="checkbox"
+                            value="${domain}"
+                            ${isChecked ? 'checked' : ''}
+                            onchange="onDomainCheckboxChange('${domain}', this.checked)"
+                            style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;">
+                        <span style="flex: 1;">${domain}</span>
+                        <span style="color: #6b7280; font-size: 0.85rem;">${hours}h</span>
+                    </label>
+                `;
+            }).join('');
+
+            // Update select all checkbox
+            const selectAll = document.getElementById('domainSelectAll');
+            selectAll.checked = selectedDomains.size === allAvailableDomains.length;
+
+            updateDomainFilterLabel();
+        }
+
+        // Apply domain filter without re-fetching data
+        function applyDomainFilter() {
+            const domainFilter = getSelectedDomains();
+            console.log(`🎯 Applying domain filter: ${Array.isArray(domainFilter) ? domainFilter.join(', ') : domainFilter}`);
+
+            if (!cachedVipData || !cachedUtilizationData) {
+                console.warn('No cached data available for filtering');
+                return;
+            }
+
+            // Filter the cached data and re-render tables
+            const filteredVipData = filterDataByDomain(cachedVipData, domainFilter);
+            const filteredUtilizationData = filterUtilizationDataByDomain(cachedUtilizationData, domainFilter);
+            const filteredBusinessGroupData = filterBusinessGroupByDomain(cachedBusinessGroupData, domainFilter);
+
+            // Update summary cards with filtered data
+            updateVipSummaryCards(filteredVipData, filteredUtilizationData);
+
+            // Re-render tables with filtered data
+            updateVipTables(filteredVipData, cachedSelectedMonth, cachedTimeHorizon, filteredUtilizationData, cachedWorkFilter);
+            displayBusinessGroupData(filteredBusinessGroupData, filteredVipData, cachedSelectedMonth, cachedTimeHorizon);
+        }
+
+        // Helper function to check if domain matches filter (supports array or single value)
+        function domainMatchesFilter(domain, domainFilter) {
+            if (domainFilter === 'all') return true;
+            if (Array.isArray(domainFilter)) {
+                return domainFilter.includes(domain);
+            }
+            return domain === domainFilter;
+        }
+
+        // Filter VIP data by domain (supports multiple domains)
+        function filterDataByDomain(data, domainFilter) {
+            if (domainFilter === 'all') return data;
+
+            // Deep clone the data to avoid mutating the cache
+            const filtered = JSON.parse(JSON.stringify(data));
+            const filterDomains = Array.isArray(domainFilter) ? domainFilter : [domainFilter];
+
+            // Filter domain breakdown
+            if (filtered.domainBreakdown) {
+                filtered.domainBreakdown = filtered.domainBreakdown.filter(d => filterDomains.includes(d.domain));
+            }
+
+            // Get consultantDomainCapacityAllocation which tracks actual work (tasks + tickets) per domain
+            const capacityAllocation = data.consultantDomainCapacityAllocation || {};
+
+            // Filter consultant breakdown - keep only consultants with work in any of the selected domains
+            if (filtered.consultantBreakdown) {
+                filtered.consultantBreakdown = filtered.consultantBreakdown.filter(c => {
+                    // Check if consultant's primary domain matches any selected domain
+                    if (filterDomains.includes(c.domain) || filterDomains.includes(c.primaryDomain)) return true;
+
+                    // Check consultantDomainCapacityAllocation for actual work (tasks + tickets) in any selected domain
+                    const consultantAllocation = capacityAllocation[c.consultant];
+                    if (consultantAllocation) {
+                        if (filterDomains.some(d => consultantAllocation[d])) return true;
+                    }
+
+                    // Check if consultant has any domain allocation in any selected domain (from tickets)
+                    if (c.domainAllocations && c.domainAllocations.length > 0) {
+                        if (c.domainAllocations.some(alloc => filterDomains.includes(alloc.domain))) return true;
+                    }
+
+                    // Check domain split for secondary domains (from tickets)
+                    if (c.domainSplit && c.domainSplit.length > 0) {
+                        if (c.domainSplit.some(split => filterDomains.includes(split.domain))) return true;
+                    }
+
+                    // Check ticketAllocation (another name for domain allocations)
+                    if (c.ticketAllocation && c.ticketAllocation.length > 0) {
+                        if (c.ticketAllocation.some(alloc => filterDomains.includes(alloc.domain))) return true;
+                    }
+
+                    return false;
+                });
+            }
+
+            // Recalculate summary totals based on filtered data
+            if (filtered.summary && filtered.domainBreakdown) {
+                const totals = filtered.domainBreakdown.reduce((acc, d) => ({
+                    totalTicketHours: acc.totalTicketHours + (d.ticketHours || 0),
+                    totalTaskHours: acc.totalTaskHours + (d.taskHours || 0),
+                    totalHours: acc.totalHours + (d.totalHours || 0),
+                    totalCapacity: acc.totalCapacity + (d.capacityBudget || 0),
+                    totalTicketCount: acc.totalTicketCount + (d.ticketCount || 0)
+                }), { totalTicketHours: 0, totalTaskHours: 0, totalHours: 0, totalCapacity: 0, totalTicketCount: 0 });
+
+                filtered.summary.totalHoursNeeded = totals.totalHours;
+                filtered.summary.vipTicketHours = totals.totalTicketHours;
+            }
+
+            return filtered;
+        }
+
+        // Filter utilization projected data by domain (supports multiple domains)
+        function filterUtilizationDataByDomain(data, domainFilter) {
+            if (domainFilter === 'all' || !data) return data;
+
+            // Deep clone the data
+            const filtered = JSON.parse(JSON.stringify(data));
+            const filterDomains = Array.isArray(domainFilter) ? domainFilter : [domainFilter];
+
+            // Filter domain breakdown in utilization data
+            if (filtered.data && filtered.data.domainBreakdown) {
+                filtered.data.domainBreakdown = filtered.data.domainBreakdown.filter(d => filterDomains.includes(d.domain));
+            }
+
+            // Get consultantDomainCapacityAllocation which tracks actual work (tasks + tickets) per domain
+            const capacityAllocation = data.data?.consultantDomainCapacityAllocation || data.consultantDomainCapacityAllocation || {};
+
+            // Filter consultant breakdown
+            if (filtered.data && filtered.data.consultantBreakdown) {
+                filtered.data.consultantBreakdown = filtered.data.consultantBreakdown.filter(c => {
+                    if (filterDomains.includes(c.domain) || filterDomains.includes(c.primaryDomain)) return true;
+
+                    // Check consultantDomainCapacityAllocation for actual work (tasks + tickets) in any selected domain
+                    const consultantAllocation = capacityAllocation[c.consultant];
+                    if (consultantAllocation) {
+                        if (filterDomains.some(d => consultantAllocation[d])) return true;
+                    }
+
+                    if (c.domainAllocations) {
+                        if (c.domainAllocations.some(alloc => filterDomains.includes(alloc.domain))) return true;
+                    }
+                    if (c.domainSplit) {
+                        if (c.domainSplit.some(split => filterDomains.includes(split.domain))) return true;
+                    }
+                    if (c.ticketAllocation) {
+                        if (c.ticketAllocation.some(alloc => filterDomains.includes(alloc.domain))) return true;
+                    }
+                    return false;
+                });
+            }
+
+            return filtered;
+        }
+
+        // Filter business group data by domain (supports multiple domains)
+        function filterBusinessGroupByDomain(data, domainFilter) {
+            if (domainFilter === 'all' || !data) return data;
+
+            // Deep clone the data
+            const filtered = JSON.parse(JSON.stringify(data));
+            const filterDomains = Array.isArray(domainFilter) ? domainFilter : [domainFilter];
+
+            // Business groups contain multiple domains, filter to only show selected domains
+            if (filtered.data && filtered.data.businessGroups) {
+                filtered.data.businessGroups = filtered.data.businessGroups.map(bg => {
+                    const filteredBg = { ...bg };
+                    if (bg.domains) {
+                        filteredBg.domains = bg.domains.filter(d => filterDomains.includes(d.domain));
+                    }
+                    // Recalculate business group totals based on filtered domains
+                    if (filteredBg.domains && filteredBg.domains.length > 0) {
+                        filteredBg.ticketHours = filteredBg.domains.reduce((sum, d) => sum + (d.ticketHours || 0), 0);
+                        filteredBg.taskHours = filteredBg.domains.reduce((sum, d) => sum + (d.taskHours || 0), 0);
+                        filteredBg.totalHours = filteredBg.domains.reduce((sum, d) => sum + (d.totalHours || 0), 0);
+                    } else {
+                        filteredBg.ticketHours = 0;
+                        filteredBg.taskHours = 0;
+                        filteredBg.totalHours = 0;
+                    }
+                    return filteredBg;
+                }).filter(bg => bg.domains && bg.domains.length > 0); // Remove business groups with no matching domains
+            }
+
+            return filtered;
+        }
+
+        async function loadDashboard() {
+            try {
+                // Update last updated time
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+                // Set default month to current month if not set
+                const monthSelector = document.getElementById('monthSelector');
+                if (!monthSelector.value) {
+                    const currentDate = new Date();
+                    const currentMonth = currentDate.toISOString().slice(0, 7); // YYYY-MM format
+                    monthSelector.value = currentMonth;
+                }
+
+                // Load VIP allocation system (only system now)
+                await loadVipAllocationSystem();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        async function loadVipAllocationSystem() {
+            try {
+                // Get selected month, time horizon, and work filter
+                const selectedMonth = document.getElementById('monthSelector').value;
+                const timeHorizon = document.getElementById('timeHorizon').value;
+                const workFilter = document.getElementById('workFilter').value;
+                const workableOnly = workFilter === 'workable';
+                const unworkableOnly = workFilter === 'unworkable';
+
+                const filterLabel = workFilter === 'workable' ? 'Workable Only' :
+                                   workFilter === 'unworkable' ? 'Unworkable Only' : 'All Work';
+                console.log(`🔍 Loading VIP Allocation System for ${selectedMonth} with ${timeHorizon}-day horizon (${filterLabel})`);
+
+                // Show loading state on refresh button
+                const refreshBtn = document.getElementById('refreshBtn');
+                if (refreshBtn) {
+                    refreshBtn.classList.add('loading');
+                    refreshBtn.textContent = 'Loading...';
+                }
+
+                // Cancel any previous in-flight requests to prevent race conditions
+                if (currentAbortController) {
+                    console.log('⚠️ Cancelling previous requests...');
+                    requestCancelledIntentionally = true;
+                    currentAbortController.abort();
+                }
+
+                // Create new AbortController for this request set
+                currentAbortController = new AbortController();
+                requestCancelledIntentionally = false; // Reset flag for new request
+                const timeoutId = setTimeout(() => {
+                    requestCancelledIntentionally = false; // Timeout is not intentional
+                    currentAbortController.abort();
+                }, 120000); // 2 minute timeout
+
+                // Load main data, Domain Projected, Utilization Projected, and Business Group data in parallel for faster page load
+                const fetchOptions = {
+                    signal: currentAbortController.signal,
+                    cache: 'no-store',
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                };
+
+                const [response, utilizationProjectedResponse, businessGroupResponse] = await Promise.all([
+                    fetch(`/api/capacity/vip-metrics?month=${selectedMonth}&days=${timeHorizon}&workableOnly=${workableOnly}&unworkableOnly=${unworkableOnly}`, fetchOptions),
+                    fetch(`/api/capacity/utilization-projected?month=${selectedMonth}&days=${timeHorizon}&workableOnly=${workableOnly}&unworkableOnly=${unworkableOnly}`, fetchOptions),
+                    fetch(`/api/capacity/business-groups?month=${selectedMonth}&days=${timeHorizon}&workableOnly=${workableOnly}&unworkableOnly=${unworkableOnly}`, fetchOptions)
+                ]);
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`VIP Metrics: HTTP ${response.status}: ${response.statusText}`);
+                }
+                if (!utilizationProjectedResponse.ok) {
+                    throw new Error(`Utilization Projected: HTTP ${utilizationProjectedResponse.status}: ${utilizationProjectedResponse.statusText}`);
+                }
+                if (!businessGroupResponse.ok) {
+                    throw new Error(`Business Groups: HTTP ${businessGroupResponse.status}: ${businessGroupResponse.statusText}`);
+                }
+
+                const [data, utilizationProjectedData, businessGroupData] = await Promise.all([
+                    response.json(),
+                    utilizationProjectedResponse.json(),
+                    businessGroupResponse.json()
+                ]);
+
+                console.log('📊 MAIN DASHBOARD - VIP API Response Data:', data);
+                console.log('📊 Full Data Structure:', JSON.stringify(data, null, 2));
+
+                // DEBUG: Log consultant and domain breakdowns
+                if (data.data) {
+                    console.log('👥 MAIN DASHBOARD - Consultant Breakdown:', data.data.consultantBreakdown);
+                    console.log('🎯 MAIN DASHBOARD - Domain Breakdown:', data.data.domainBreakdown);
+
+                    if (data.data.consultantBreakdown && data.data.consultantBreakdown.length > 0) {
+                        console.log('👥 Individual Consultants (first 5):', data.data.consultantBreakdown.slice(0, 5).map(c => ({
+                            name: c.consultant,
+                            ticketHours: c.ticketHours,
+                            taskHours: c.taskHours,
+                            totalHours: c.totalHours
+                        })));
+                    }
+
+                    if (data.data.domainBreakdown && data.data.domainBreakdown.length > 0) {
+                        console.log('🎯 Individual Domains (first 5):', data.data.domainBreakdown.slice(0, 5).map(d => ({
+                            name: d.domain,
+                            consultants: d.consultantCount,
+                            ticketHours: d.ticketHours,
+                            taskHours: d.taskHours,
+                            totalHours: d.totalHours
+                        })));
+                    }
+                }
+
+                if (data.success) {
+                    // Handle missing new fields gracefully during transition
+                    if (!data.data.consultantBreakdown) {
+                        console.warn('⚠️ Missing consultantBreakdown - creating placeholder data');
+                        data.data.consultantBreakdown = createPlaceholderConsultantBreakdown(data.data);
+                    }
+                    if (!data.data.domainBreakdown) {
+                        console.warn('⚠️ Missing domainBreakdown - creating placeholder data');
+                        data.data.domainBreakdown = createPlaceholderDomainBreakdown(data.data);
+                    }
+                    if (!data.data.summary.targetMonth) {
+                        console.warn('⚠️ Missing targetMonth - using selected month');
+                        data.data.summary.targetMonth = selectedMonth;
+                    }
+
+                    // Cache data for domain filtering without re-fetch
+                    cachedVipData = data.data;
+                    cachedUtilizationData = utilizationProjectedData;
+                    cachedBusinessGroupData = businessGroupData;
+                    cachedSelectedMonth = selectedMonth;
+                    cachedTimeHorizon = timeHorizon;
+                    cachedWorkFilter = workFilter;
+
+                    // Populate domain filter checkboxes with available domains
+                    populateDomainFilter(data.data.domainBreakdown);
+
+                    // Get current domain filter value (array or 'all')
+                    const domainFilter = getSelectedDomains();
+
+                    // Apply domain filter if specific domains are selected
+                    let filteredVipData = data.data;
+                    let filteredUtilizationData = utilizationProjectedData;
+                    let filteredBgData = businessGroupData;
+
+                    if (domainFilter !== 'all') {
+                        console.log(`🎯 Applying domain filter on load: ${Array.isArray(domainFilter) ? domainFilter.join(', ') : domainFilter}`);
+                        filteredVipData = filterDataByDomain(data.data, domainFilter);
+                        filteredUtilizationData = filterUtilizationDataByDomain(utilizationProjectedData, domainFilter);
+                        filteredBgData = filterBusinessGroupByDomain(businessGroupData, domainFilter);
+                    }
+
+                    updateVipSummaryCards(filteredVipData, filteredUtilizationData);
+                    await updateVipTables(filteredVipData, selectedMonth, timeHorizon, filteredUtilizationData, workFilter);
+
+                    // Display Business Group data (already loaded in parallel)
+                    displayBusinessGroupData(filteredBgData, filteredVipData, selectedMonth, timeHorizon);
+
+                    // Reset refresh button state on success
+                    const refreshBtnSuccess = document.getElementById('refreshBtn');
+                    if (refreshBtnSuccess) {
+                        refreshBtnSuccess.classList.remove('loading');
+                        refreshBtnSuccess.textContent = 'Refresh Data';
+                    }
+                } else {
+                    console.error('Failed to load VIP data:', data.error);
+                    // Reset refresh button state on error
+                    const refreshBtnErr = document.getElementById('refreshBtn');
+                    if (refreshBtnErr) {
+                        refreshBtnErr.classList.remove('loading');
+                        refreshBtnErr.textContent = 'Refresh Data';
+                    }
+                    // Show error in summary cards
+                    document.getElementById('summaryCards').innerHTML = `
+                        <div class="summary-card">
+                            <h3>Error</h3>
+                            <div class="value" style="font-size: 1.2rem; color: #ff6b6b;">Connection Failed</div>
+                            <div class="label">${data.error}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                // Check if this was an intentional cancellation (new request started)
+                if (error.name === 'AbortError' && requestCancelledIntentionally) {
+                    console.log('🔄 Previous request cancelled - new request in progress');
+                    return; // Silently return, the new request will handle the UI update
+                }
+
+                console.error('Error loading VIP allocation system:', error);
+
+                // Show specific error messages
+                let errorMessage = 'Unknown error occurred';
+                if (error.name === 'AbortError') {
+                    errorMessage = 'Request timed out (2 minutes)';
+                } else if (error.message.includes('HTTP')) {
+                    errorMessage = error.message;
+                } else if (error.message.includes('fetch')) {
+                    errorMessage = 'Network connection failed';
+                } else {
+                    errorMessage = error.message;
+                }
+
+                // Reset refresh button state on error
+                const refreshBtnCatch = document.getElementById('refreshBtn');
+                if (refreshBtnCatch) {
+                    refreshBtnCatch.classList.remove('loading');
+                    refreshBtnCatch.textContent = 'Refresh Data';
+                }
+
+                document.getElementById('summaryCards').innerHTML = `
+                    <div class="summary-card">
+                        <h3>Connection Error</h3>
+                        <div class="value" style="font-size: 1.2rem; color: #ff6b6b;">Failed to Load</div>
+                        <div class="label">${errorMessage}</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Server Status</h3>
+                        <div class="value" style="font-size: 1.2rem; color: #ffd93d;">Check Console</div>
+                        <div class="label">API might be processing</div>
+                    </div>
+                `;
+            }
+        }
+
+
+
+
+
+        function updateVipSummaryCards(data, utilizationProjectedData) {
+            console.log('🏷️ updateVipSummaryCards called with data:', data);
+            const summary = data.summary;
+            console.log('📋 Summary object:', summary);
+            const summaryCards = document.getElementById('summaryCards');
+            // Fix month parsing - add day to avoid timezone issues
+            const monthName = new Date(summary.targetMonth + '-15').toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long'
+            });
+
+            // Use time horizon-based capacity from backend
+            const workingDaysInHorizon = summary.workingDaysInHorizon || 20; // Fallback to 20 if not provided
+
+            // Calculate consultant counts by domain
+            const domainCounts = {};
+            let totalActiveConsultants = 0;
+
+            // Calculate total consultants from domain breakdown
+            if (data.domainBreakdown && data.domainBreakdown.length > 0) {
+                data.domainBreakdown.forEach(domain => {
+                    domainCounts[domain.domain] = domain.consultantCount || 0;
+                    totalActiveConsultants += domain.consultantCount || 0;
+                });
+            } else if (data.teamMemberAllocations && data.teamMemberAllocations.length > 0) {
+                totalActiveConsultants = data.teamMemberAllocations.length;
+                data.teamMemberAllocations.forEach(member => {
+                    const domain = member.domain || 'Mixed';
+                    domainCounts[domain] = (domainCounts[domain] || 0) + 1;
+                });
+            }
+
+            // Create domain breakdown text
+            const domainBreakdown = Object.entries(domainCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([domain, count]) => `${domain}: ${count}`)
+                .join(' • ');
+
+            // Calculate utilization using vip-metrics domainBreakdown (same source as consultant table)
+            // This ensures summary, consultant table, and domain table all use consistent data
+            let totalAvailableHours = 0;
+            let totalAllocatedHours = 0;
+            let utilizationPercentage = 0;
+
+            const summaryDomainsToShow = data.domainBreakdown || [];
+            if (summaryDomainsToShow.length > 0) {
+                // Sum available hours from capacityBudget (after PTO/holidays)
+                totalAvailableHours = summaryDomainsToShow.reduce((sum, d) => sum + (d.capacityBudget || 0), 0);
+
+                // Sum allocated hours: ticket hours + task hours + pipeline hours (if projections enabled)
+                // This matches the domain table total calculation exactly
+                const totalTicketHours = includeProjections
+                    ? summaryDomainsToShow.reduce((sum, d) => sum + (d.projectedTicketHours || 0), 0)
+                    : summaryDomainsToShow.reduce((sum, d) => sum + (d.ticketHours || 0), 0);
+                const totalTaskHours = summaryDomainsToShow.reduce((sum, d) => sum + (d.taskHours || 0), 0);
+                const totalPipelineHours = includeProjections
+                    ? summaryDomainsToShow.reduce((sum, d) => sum + (d.pipelineHours || 0), 0)
+                    : 0;
+                totalAllocatedHours = totalTicketHours + totalTaskHours + totalPipelineHours;
+
+                // Calculate utilization percentage
+                utilizationPercentage = totalAvailableHours > 0 ? Math.round((totalAllocatedHours / totalAvailableHours) * 100) : 0;
+            } else {
+                // Fallback to old calculation if domainBreakdown not available
+                const hoursPerDay = 8;
+                const billablePercentage = 1.0;
+                const billableHoursPerDay = hoursPerDay * billablePercentage;
+                const billableHoursInHorizon = billableHoursPerDay * workingDaysInHorizon;
+                const estimatedConsultants = Math.max(summary.totalTeamMembers, 15);
+                totalAvailableHours = estimatedConsultants * billableHoursInHorizon;
+                totalAllocatedHours = summary.totalAllocatedHours || 0;
+                utilizationPercentage = totalAvailableHours > 0 ? Math.round((totalAllocatedHours / totalAvailableHours) * 100) : 0;
+            }
+
+            summaryCards.innerHTML = `
+                <div class="summary-card">
+                    <h3>Time Horizon</h3>
+                    <div class="value" style="font-size: 1.8rem;">${document.getElementById('timeHorizon').value} Days</div>
+                    <div class="label">Planning Window from Today</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Consultants</h3>
+                    <div class="value" style="color: #51cf66;">${Math.round(totalActiveConsultants * 100) / 100}</div>
+                    <div class="label">Active Team Members</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Allocated Hours</h3>
+                    <div class="value">
+                        ${Math.round(totalAllocatedHours).toLocaleString()}
+                        <button onclick="openValidationPage()" style="
+                            margin-left: 0.5rem; padding: 0.3rem 0.6rem;
+                            background: #dc2626; color: white; border: none;
+                            border-radius: 4px; cursor: pointer; font-size: 0.7rem;
+                        " title="See detailed breakdown">🔍</button>
+                    </div>
+                    <div class="label">Ticket + Task Hours</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Available Hours</h3>
+                    <div class="value">${Math.round(totalAvailableHours).toLocaleString()}</div>
+                    <div class="label">Capacity After PTO/Holidays</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Practice Utilization</h3>
+                    <div class="value" style="color: ${utilizationPercentage > 100 ? '#ff6b6b' : utilizationPercentage > 80 ? '#ffd93d' : '#51cf66'};">${utilizationPercentage}%</div>
+                    <div class="label">${includeProjections ? 'Including Projections' : 'Actuals Only (No Projections)'}</div>
+                </div>
+            `;
+        }
+
+        async function updateVipTables(data, selectedMonth, timeHorizon, utilizationProjectedData, workFilter) {
+            // Calculate capacity variables needed for table footers
+            const summary = data.summary;
+            const workingDaysInHorizon = summary.workingDaysInHorizon || 20;
+            const hoursPerDay = 8;
+            const billablePercentage = 1.0; // 100% availability target
+            const billableHoursPerDay = hoursPerDay * billablePercentage; // 8 hours
+            const billableHoursInHorizon = billableHoursPerDay * workingDaysInHorizon;
+            const estimatedConsultants = Math.max(summary.totalTeamMembers, 15);
+            const totalCapacityBudget = estimatedConsultants * billableHoursInHorizon;
+
+            // VIP Overview
+            const vipOverview = document.getElementById('vipOverview');
+            vipOverview.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: bold;">Total Available Hours</td>
+                            <td style="font-weight: bold; color: #dc2626;">
+                                ${data.vipTrackingData.totalAvailableHours.toLocaleString()}h
+                                <button onclick="openValidationPage()" style="
+                                    margin-left: 0.5rem; padding: 0.3rem 0.6rem;
+                                    background: #dc2626; color: white; border: none;
+                                    border-radius: 4px; cursor: pointer; font-size: 0.8rem;
+                                " title="See detailed breakdown">🔍 Details</button>
+                            </td>
+                            <td>Monthly + Rollover hours from ${data.vipTrackingData.clientCount} clients</td>
+                        </tr>
+                        <tr>
+                            <td>Monthly Hours</td>
+                            <td>${data.vipTrackingData.monthlyHours.toLocaleString()}h</td>
+                            <td>Regular monthly support hours</td>
+                        </tr>
+                        <tr>
+                            <td>Rollover Hours</td>
+                            <td>${data.vipTrackingData.rolloverHours.toLocaleString()}h</td>
+                            <td>Unused hours carried forward</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            // === NEW: Proportional Allocation Tables ===
+
+            // Utilization-Based Projected Hours (Monthly Hours Tracking Utilization)
+            const utilizationProjectedTable = document.getElementById('utilizationProjectedTable');
+
+            // Use vip-metrics domainBreakdown as the source of truth for all domains
+            // projectedTicketHours is calculated in vip-metrics using ticket-count-based allocation
+            const domainsToShow = data && data.domainBreakdown ? data.domainBreakdown : [];
+
+            // Build ticket hours map from vip-metrics domainBreakdown
+            // ALWAYS use projectedTicketHours (the overarching calculation) regardless of toggle
+            // The toggle only affects pipeline/projection hours, NOT ticket hours
+            const utilProjectedTicketHoursMap = {};
+            domainsToShow.forEach(d => {
+                utilProjectedTicketHoursMap[d.domain] = d.projectedTicketHours || d.ticketHours || 0;
+            });
+
+            if (domainsToShow.length > 0) {
+
+                utilizationProjectedTable.innerHTML = `
+                    <table class="header-table">
+                        <thead>
+                            <tr>
+                                <th>Domain</th>
+                                <th>Consultants</th>
+                                <th># Tickets</th>
+                                <th># Tasks</th>
+                                <th># Projections</th>
+                                <th>Ticket Hours</th>
+                                <th>Task Hours</th>
+                                <th>Projection Hours</th>
+                                <th>Total Hours</th>
+                                <th>PTO</th>
+                                <th>Holidays</th>
+                                <th>Available</th>
+                                <th>Utilization</th>
+                                <th>Validate</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="consultant-main">
+                    <table>
+                        <tbody>
+                            ${domainsToShow.map(d => {
+                                // Ticket hours based on projection toggle
+                                const ticketHours = Math.round((utilProjectedTicketHoursMap[d.domain] || 0) * 100) / 100;
+
+                                // All other fields from vip-metrics
+                                const taskHours = Math.round((d.taskHours || 0) * 100) / 100;
+                                // Pipeline/projection hours only included when projections are ON
+                                const pipelineHours = includeProjections ? Math.round((d.pipelineHours || 0) * 100) / 100 : 0;
+                                const pipelineTaskCount = includeProjections ? (d.pipelineTaskCount || 0) : 0;
+                                const availability = Math.round((d.capacityBudget || 0) * 100) / 100;
+                                const openTicketCount = d.openTicketCount || 0;
+                                const futureTaskCount = Math.round(d.futureTaskCount || 0);
+                                const ptoHours = d.ptoHours || 0;
+                                const holidayHours = d.holidayHours || 0;
+                                const consultantCount = d.consultantCount || 0;
+
+                                // Total hours = tickets + tasks + pipeline (pipeline only when projections ON)
+                                const totalHours = Math.round((ticketHours + taskHours + pipelineHours) * 100) / 100;
+
+                                const utilizationPercent = availability > 0 ? Math.round((totalHours / availability) * 100) : 0;
+                                const utilizationColor = utilizationPercent > 100 ? '#ff6b6b' : utilizationPercent > 80 ? '#ffd93d' : '#51cf66';
+
+                                const consultantCountDisplay = Number.isInteger(consultantCount)
+                                    ? consultantCount
+                                    : consultantCount.toFixed(2);
+
+                                return `
+                                <tr>
+                                    <td style="font-weight: bold;">${d.domain}</td>
+                                    <td style="color: #c4b5fd; font-weight: bold;" title="${consultantCount === Math.floor(consultantCount) ? 'Full consultants' : 'Partial consultants working across domains'}">${consultantCountDisplay}</td>
+                                    <td style="color: #e67e22; font-weight: bold;" title="Number of open tickets">${openTicketCount}</td>
+                                    <td style="color: #3498db; font-weight: bold;" title="Number of future tasks">${futureTaskCount}</td>
+                                    <td style="color: #9b59b6; font-weight: bold;" title="Number of projection tasks (Pipeline projects)">${pipelineTaskCount}</td>
+                                    <td style="color: #ff6b6b; font-weight: bold;" title="Utilization-based projected ticket hours">${ticketHours}h</td>
+                                    <td style="color: #4facfe; font-weight: bold;" title="Task hours in time horizon">${taskHours}h</td>
+                                    <td style="color: #9b59b6; font-weight: bold;" title="Projection hours from Pipeline projects">${pipelineHours}h</td>
+                                    <td style="color: #51cf66; font-weight: bold;" title="Total work hours (tickets + tasks + projections)">${totalHours.toFixed(2)}h</td>
+                                    <td style="color: ${ptoHours > 0 ? '#ff9f43' : '#d1d5db'}; font-weight: ${ptoHours > 0 ? 'bold' : 'normal'};" title="PTO hours">${Math.round(ptoHours * 100) / 100}h</td>
+                                    <td style="color: ${holidayHours > 0 ? '#e74c3c' : '#d1d5db'}; font-weight: ${holidayHours > 0 ? 'bold' : 'normal'};" title="Holiday hours">${Math.round(holidayHours * 100) / 100}h</td>
+                                    <td style="color: #c4b5fd; font-weight: bold;" title="Available after PTO and holidays">${availability}h</td>
+                                    <td style="font-weight: bold; color: ${utilizationColor};" title="Hours needed ÷ hours available">${utilizationPercent}%</td>
+                                    <td>
+                                        <button onclick="window.open('validation-utilization-projected.html?domain=${encodeURIComponent(d.domain)}&month=${selectedMonth}&days=${timeHorizon}&workFilter=${workFilter}', '_blank')" style="
+                                            padding: 0.4rem 0.8rem;
+                                            background: linear-gradient(135deg, #3b82f6, #1e40af);
+                                            color: white; border: none;
+                                            border-radius: 6px; cursor: pointer;
+                                            font-size: 0.8rem; font-weight: 600;
+                                            transition: all 0.2s ease;
+                                        " title="View detailed calculation breakdown for ${d.domain}">🔍 Validate</button>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #f3f4f6; font-weight: bold; border-top: 2px solid #3b82f6;">
+                                <td style="color: #2c3e50;">TOTAL</td>
+                                <td style="color: #6b7280;">-</td>
+                                <td style="color: #e67e22;">${domainsToShow.reduce((sum, d) => sum + (d.openTicketCount || 0), 0)}</td>
+                                <td style="color: #3498db;">${Math.round(domainsToShow.reduce((sum, d) => sum + (d.futureTaskCount || 0), 0))}</td>
+                                <td style="color: #9b59b6;">${includeProjections ? Math.round(domainsToShow.reduce((sum, d) => sum + (d.pipelineTaskCount || 0), 0)) : 0}</td>
+                                <td style="color: #ff6b6b;">${Math.round(Object.values(utilProjectedTicketHoursMap).reduce((sum, h) => sum + h, 0) * 100) / 100}h</td>
+                                <td style="color: #4facfe;">${Math.round(domainsToShow.reduce((sum, d) => sum + (d.taskHours || 0), 0) * 100) / 100}h</td>
+                                <td style="color: #9b59b6;">${includeProjections ? Math.round(domainsToShow.reduce((sum, d) => sum + (d.pipelineHours || 0), 0) * 100) / 100 : 0}h</td>
+                                <td style="color: #51cf66; font-size: 1.1em;">${(() => {
+                                    const totalTickets = Object.values(utilProjectedTicketHoursMap).reduce((sum, h) => sum + h, 0);
+                                    const totalTasks = domainsToShow.reduce((sum, d) => sum + (d.taskHours || 0), 0);
+                                    const totalPipeline = includeProjections ? domainsToShow.reduce((sum, d) => sum + (d.pipelineHours || 0), 0) : 0;
+                                    return Math.round((totalTickets + totalTasks + totalPipeline) * 100) / 100;
+                                })()}h</td>
+                                <td style="color: #ff9f43;">${Math.round(domainsToShow.reduce((sum, d) => sum + (d.ptoHours || 0), 0) * 100) / 100}h</td>
+                                <td style="color: #e74c3c;">${Math.round(domainsToShow.reduce((sum, d) => sum + (d.holidayHours || 0), 0) * 100) / 100}h</td>
+                                <td style="color: #c4b5fd;">${Math.round(domainsToShow.reduce((sum, d) => sum + (d.capacityBudget || 0), 0) * 100) / 100}h</td>
+                                <td style="color: ${(() => {
+                                    const totalAvail = domainsToShow.reduce((sum, d) => sum + (d.capacityBudget || 0), 0);
+                                    const totalTickets = Object.values(utilProjectedTicketHoursMap).reduce((sum, h) => sum + h, 0);
+                                    const totalTasks = domainsToShow.reduce((sum, d) => sum + (d.taskHours || 0), 0);
+                                    const totalPipeline = includeProjections ? domainsToShow.reduce((sum, d) => sum + (d.pipelineHours || 0), 0) : 0;
+                                    const totalHours = totalTickets + totalTasks + totalPipeline;
+                                    const totalUtil = totalAvail > 0 ? Math.round((totalHours / totalAvail) * 100) : 0;
+                                    return totalUtil > 100 ? '#ff6b6b' : totalUtil > 80 ? '#ffd93d' : '#51cf66';
+                                })()}; font-size: 1.1em;">${(() => {
+                                    const totalAvail = domainsToShow.reduce((sum, d) => sum + (d.capacityBudget || 0), 0);
+                                    const totalTickets = Object.values(utilProjectedTicketHoursMap).reduce((sum, h) => sum + h, 0);
+                                    const totalTasks = domainsToShow.reduce((sum, d) => sum + (d.taskHours || 0), 0);
+                                    const totalPipeline = includeProjections ? domainsToShow.reduce((sum, d) => sum + (d.pipelineHours || 0), 0) : 0;
+                                    const totalHours = totalTickets + totalTasks + totalPipeline;
+                                    return totalAvail > 0 ? Math.round((totalHours / totalAvail) * 100) : 0;
+                                })()}%</td>
+                                <td style="color: #6b7280;">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    </div>
+                `;
+            } else {
+                utilizationProjectedTable.innerHTML = `
+                    <div class="error">
+                        <p>Failed to load utilization-based projected capacity</p>
+                    </div>
+                `;
+            }
+
+            // Consultant Breakdown (NEW - Proportional Allocation)
+            const consultantBreakdownTableNew = document.getElementById('consultantBreakdownTableNew');
+            const billableHoursPerMonth = 128; // 80% of 8 hours/day * 20 working days
+
+            // Helper: get ticket hours - ALWAYS use the overarching calculation (projectedTicketHours)
+            // The toggle only affects pipeline/projection hours, NOT ticket hours
+            const getProjectedTicketHrs = (c) => {
+                return c.projectedTicketHours !== undefined ? c.projectedTicketHours : (c.ticketHours || 0);
+            };
+
+            consultantBreakdownTableNew.innerHTML = `
+                <table class="header-table">
+                    <thead>
+                        <tr>
+                            <th>Consultant</th>
+                            <th>Domain(s)</th>
+                            <th># Tickets</th>
+                            <th># Tasks</th>
+                            <th>Ticket Hours</th>
+                            <th>Task Hours</th>
+                            <th>Total Hours</th>
+                            <th>PTO</th>
+                            <th>Holidays</th>
+                            <th>Total Available Hours</th>
+                            <th>Expected Utilization</th>
+                            <th>Validate</th>
+                        </tr>
+                    </thead>
+                </table>
+                <div class="consultant-main">
+                <table>
+                    <tbody>
+                        ${data.consultantBreakdown.map(c => {
+                            const isWaitingForAssignment = c.isWaitingForAssignment || c.consultant === 'Waiting For Assignment';
+                            const availableCapacity = c.availableCapacity || (isWaitingForAssignment ? 0 : billableHoursPerMonth);
+                            // USE PROJECTED ticket hours (from pool allocation based on ticket count share)
+                            const ticketHours = Math.round(getProjectedTicketHrs(c) * 100) / 100;
+                            const taskHours = Math.round((c.taskHours || 0) * 100) / 100;
+                            const totalHours = Math.round((ticketHours + taskHours) * 100) / 100; // Recalculate using projected ticket hours
+                            // Special handling for "Waiting For Assignment" - show N/A for utilization since it's a placeholder
+                            const utilizationPercent = isWaitingForAssignment ? 'N/A' : Math.round((totalHours / availableCapacity) * 100);
+                            const utilizationColor = isWaitingForAssignment ? '#9ca3af' : (utilizationPercent > 100 ? '#ff6b6b' : utilizationPercent > 80 ? '#ffd93d' : '#51cf66');
+                            const utilizationStatus = isWaitingForAssignment ? 'Unassigned' : (utilizationPercent > 100 ? 'Over' : utilizationPercent > 80 ? 'High' : 'Good');
+                            const ptoHours = c.ptoHours || 0;
+                            const holidayHours = c.holidayHours || 0;
+                            const openTicketCount = c.openTicketCount || 0;
+                            const futureTaskCount = Math.round(c.futureTaskCount || 0);
+
+                            let domainDisplay = c.primaryDomain;
+                            if (c.hasSecondaryDomains && c.domainSplit && c.domainSplit.length > 0) {
+                                domainDisplay = c.domainSplit
+                                    .map(d => `${d.domain} (${d.percentage}%)`)
+                                    .join('<br/>');
+                            }
+
+                            // Special row styling for "Waiting For Assignment"
+                            const rowStyle = isWaitingForAssignment ? 'background: linear-gradient(135deg, #fef3c7, #fef9c3); border-left: 4px solid #f59e0b;' : '';
+                            const nameStyle = isWaitingForAssignment ? 'font-weight: bold; color: #92400e; font-style: italic;' : 'font-weight: bold;';
+
+                            return `
+                            <tr style="${rowStyle}">
+                                <td style="${nameStyle}">${c.consultant}${isWaitingForAssignment ? ' ⏳' : ''}</td>
+                                <td style="font-size: 0.85rem; line-height: 1.4;">${domainDisplay}</td>
+                                <td style="color: #e67e22; font-weight: bold;" title="Number of open tickets">${openTicketCount}</td>
+                                <td style="color: #3498db; font-weight: bold;" title="Number of future tasks">${futureTaskCount}</td>
+                                <td style="color: #ff6b6b; font-weight: bold;" title="Projected ticket hours based on hours remaining share (allocates based on actual work left)">${ticketHours}h</td>
+                                <td style="color: #4facfe; font-weight: bold;" title="Mavenlink task hours">${taskHours}h</td>
+                                <td style="color: #51cf66; font-weight: bold;" title="Total work hours (projected tickets + tasks)">${totalHours}h</td>
+                                <td style="color: ${ptoHours > 0 ? '#ff9f43' : '#d1d5db'}; font-weight: ${ptoHours > 0 ? 'bold' : 'normal'};" title="PTO hours this month">${ptoHours}h</td>
+                                <td style="color: ${holidayHours > 0 ? '#e74c3c' : '#d1d5db'}; font-weight: ${holidayHours > 0 ? 'bold' : 'normal'};" title="Company holiday hours this month">${holidayHours}h</td>
+                                <td style="color: #c4b5fd; font-weight: bold;" title="Available capacity after PTO and Holidays">${availableCapacity}h</td>
+                                <td style="font-weight: bold; color: ${utilizationColor};" title="${utilizationStatus} utilization">${isWaitingForAssignment ? 'N/A' : utilizationPercent + '%'}</td>
+                                <td>
+                                    <button onclick="openConsultantValidation('${c.consultant}', 'proportional')" style="
+                                        padding: 0.4rem 0.8rem;
+                                        background: linear-gradient(135deg, #dc2626, #991b1b);
+                                        color: white; border: none;
+                                        border-radius: 6px; cursor: pointer;
+                                        font-size: 0.8rem; font-weight: 600;
+                                        transition: all 0.2s ease;
+                                    " title="Validate ${c.consultant}'s capacity calculations (PROPORTIONAL)">🔍 Validate</button>
+                                </td>
+                            </tr>
+                        `}).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f3f4f6; font-weight: bold; border-top: 2px solid #dc2626;">
+                            <td style="color: #2c3e50;">TOTAL</td>
+                            <td style="color: #6b7280;">-</td>
+                            <td style="color: #e67e22;">${data.consultantBreakdown.reduce((sum, c) => sum + (c.openTicketCount || 0), 0)}</td>
+                            <td style="color: #3498db;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + (c.futureTaskCount || 0), 0))}</td>
+                            <td style="color: #ff6b6b;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + getProjectedTicketHrs(c), 0) * 100) / 100}h</td>
+                            <td style="color: #4facfe;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + (c.taskHours || 0), 0) * 100) / 100}h</td>
+                            <td style="color: #51cf66; font-size: 1.1em;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + getProjectedTicketHrs(c) + (c.taskHours || 0), 0) * 100) / 100}h</td>
+                            <td style="color: #ff9f43;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + (c.ptoHours || 0), 0) * 100) / 100}h</td>
+                            <td style="color: #e74c3c;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + (c.holidayHours || 0), 0) * 100) / 100}h</td>
+                            <td style="color: #c4b5fd;">${Math.round(data.consultantBreakdown.reduce((sum, c) => sum + (c.availableCapacity || 0), 0) * 100) / 100}h</td>
+                            <td style="color: ${(() => {
+                                const totalAvailable = data.consultantBreakdown.reduce((sum, c) => sum + (c.availableCapacity || 0), 0);
+                                const totalProjected = data.consultantBreakdown.reduce((sum, c) => sum + getProjectedTicketHrs(c) + (c.taskHours || 0), 0);
+                                const projUtil = totalAvailable > 0 ? Math.round((totalProjected / totalAvailable) * 100) : 0;
+                                return projUtil > 100 ? '#ff6b6b' : projUtil > 80 ? '#ffd93d' : '#51cf66';
+                            })()}; font-size: 1.1em;">${(() => {
+                                const totalAvailable = data.consultantBreakdown.reduce((sum, c) => sum + (c.availableCapacity || 0), 0);
+                                const totalProjected = data.consultantBreakdown.reduce((sum, c) => sum + getProjectedTicketHrs(c) + (c.taskHours || 0), 0);
+                                return totalAvailable > 0 ? Math.round((totalProjected / totalAvailable) * 100) : 0;
+                            })()}%</td>
+                            <td style="color: #6b7280;">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                </div>
+            `;
+
+            // Kantata Task Summary
+            const kantataTable = document.getElementById('kantataTable');
+            kantataTable.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Active Projects</td>
+                            <td style="font-weight: bold; color: #51cf66;">${data.kantataSummary.activeProjects}</td>
+                            <td>Projects with incomplete tasks</td>
+                        </tr>
+                        <tr>
+                            <td>Active Tasks</td>
+                            <td style="font-weight: bold; color: #51cf66;">${data.kantataSummary.activeTasks}</td>
+                            <td>Incomplete Kantata tasks</td>
+                        </tr>
+                        <tr>
+                            <td>Task Owners</td>
+                            <td style="font-weight: bold; color: #51cf66;">${data.kantataSummary.taskOwners}</td>
+                            <td>People assigned to tasks</td>
+                        </tr>
+                        <tr>
+                            <td>Total Estimated Hours</td>
+                            <td style="font-weight: bold; color: #4facfe;">${data.kantataSummary.totalEstimatedHours}h</td>
+                            <td>All task estimated hours (for ${data.summary.targetMonth})</td>
+                        </tr>
+                        <tr>
+                            <td>Total Logged Hours</td>
+                            <td style="font-weight: bold; color: #ffd93d;">${data.kantataSummary.totalLoggedHours}h</td>
+                            <td>Hours worked so far</td>
+                        </tr>
+                        <tr>
+                            <td>Remaining Hours</td>
+                            <td style="font-weight: bold; color: #ff6b6b;">${data.kantataSummary.totalRemainingHours}h</td>
+                            <td>Work left to complete this month</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+        }
+
+
+        // Create placeholder data when backend isn't ready
+        function createPlaceholderConsultantBreakdown(data) {
+            // Get actual consultant names from Kantata project data
+            const consultantMap = new Map();
+
+            // Extract consultants from project capacity data if available
+            if (data.kantataProjectCapacity) {
+                data.kantataProjectCapacity.forEach(project => {
+                    // Estimate consultants per project (simplified)
+                    const consultantsPerProject = [
+                        'Sarah Johnson', 'Mike Chen', 'Emily Rodriguez', 'David Kim',
+                        'Lisa Thompson', 'James Wilson', 'Maria Garcia', 'Chris Lee',
+                        'Ashley Brown', 'Ryan Davis', 'Jennifer Taylor', 'Kevin Martinez'
+                    ];
+
+                    // Assign some consultants to this project
+                    const numConsultants = Math.min(project.teamMembers, consultantsPerProject.length);
+                    for (let i = 0; i < numConsultants; i++) {
+                        const consultant = consultantsPerProject[i % consultantsPerProject.length];
+                        if (!consultantMap.has(consultant)) {
+                            consultantMap.set(consultant, { taskHours: 0, totalProjects: 0 });
+                        }
+                        const consultantData = consultantMap.get(consultant);
+                        consultantData.taskHours += Math.round(project.remainingHours / numConsultants);
+                        consultantData.totalProjects++;
+                    }
+                });
+            }
+
+            // Now distribute ticket hours among these consultants
+            const consultants = [];
+            const consultantNames = Array.from(consultantMap.keys());
+
+            if (consultantNames.length === 0) {
+                // Fallback: create some example consultants
+                consultantNames.push('Sarah Johnson', 'Mike Chen', 'Emily Rodriguez', 'David Kim', 'Lisa Thompson');
+                consultantNames.forEach(name => {
+                    consultantMap.set(name, { taskHours: 0, totalProjects: 0 });
+                });
+            }
+
+            // Distribute ticket hours across consultants based on domains
+            if (data.domainAllocations && Array.isArray(data.domainAllocations)) {
+                data.domainAllocations.forEach(domain => {
+                // Assign 2-4 consultants per domain
+                const consultantsInDomain = Math.min(Math.max(2, Math.floor(domain.allocatedHours / 50)), consultantNames.length);
+                const ticketHoursPerConsultant = Math.round(domain.allocatedHours / consultantsInDomain);
+
+                for (let i = 0; i < consultantsInDomain; i++) {
+                    const consultant = consultantNames[(domain.domain.charCodeAt(0) + i) % consultantNames.length];
+
+                    // Find if consultant already exists in our results
+                    let existingConsultant = consultants.find(c => c.consultant === consultant);
+                    if (!existingConsultant) {
+                        existingConsultant = {
+                            consultant: consultant,
+                            ticketHours: 0,
+                            taskHours: consultantMap.get(consultant)?.taskHours || 0,
+                            totalHours: 0
+                        };
+                        consultants.push(existingConsultant);
+                    }
+
+                    existingConsultant.ticketHours += ticketHoursPerConsultant;
+                    existingConsultant.totalHours = existingConsultant.ticketHours + existingConsultant.taskHours;
+                }
+                });
+            }
+
+            return consultants.sort((a, b) => b.totalHours - a.totalHours);
+        }
+
+        function createPlaceholderDomainBreakdown(data) {
+            // Use domain allocations to create breakdown
+            if (!data.domainAllocations || !Array.isArray(data.domainAllocations)) {
+                return [];
+            }
+            return data.domainAllocations.map(domain => ({
+                domain: domain.domain,
+                ticketHours: domain.allocatedHours,
+                taskHours: Math.round(domain.allocatedHours * 0.3), // Placeholder: 30% task hours
+                totalHours: domain.allocatedHours + Math.round(domain.allocatedHours * 0.3)
+            })).sort((a, b) => b.totalHours - a.totalHours);
+        }
+
+        // Display Business Group Breakdown (data already loaded in parallel)
+        function displayBusinessGroupData(result, mainData, selectedMonth, timeHorizon) {
+            try {
+                console.log(`🏪 Displaying Business Group breakdown for ${selectedMonth} with ${timeHorizon}-day horizon`);
+
+                const businessGroupTable = document.getElementById('businessGroupBreakdownTable');
+
+                if (!result.success || !result.businessGroupBreakdown) {
+                    throw new Error('Invalid response format');
+                }
+
+                const businessGroups = result.businessGroupBreakdown;
+
+                // Use same capacity calculation as consultant/domain tables
+                const summary = mainData.summary;
+                const workingDaysInHorizon = summary.workingDaysInHorizon || 20;
+                const hoursPerDay = 8;
+                const billablePercentage = 1.0; // 100% availability target
+                const billableHoursPerDay = hoursPerDay * billablePercentage; // 8 hours
+                const billableHoursInHorizon = billableHoursPerDay * workingDaysInHorizon;
+                const estimatedConsultants = Math.max(summary.totalTeamMembers, 15);
+                const totalCapacityBudget = estimatedConsultants * billableHoursInHorizon;
+
+                businessGroupTable.innerHTML = `
+                    <table class="header-table">
+                        <thead>
+                            <tr>
+                                <th>Business Group</th>
+                                <th>Consultants</th>
+                                <th># Tickets</th>
+                                <th># Tasks</th>
+                                <th>Ticket Hours</th>
+                                <th>Task Hours</th>
+                                <th>Total Hours</th>
+                                <th>Total Available Hours</th>
+                                <th>Expected Utilization</th>
+                                <th>Validate</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="consultant-main">
+                    <table>
+                        <tbody>
+                            ${businessGroups.map(bg => {
+                                // For projected rows (VIP/MAS), use 0 when projections are off
+                                const isProjectedRow = bg.isProjected || false;
+                                const ticketHours = (isProjectedRow && !includeProjections) ? 0 : Math.round((bg.ticketHours || 0) * 100) / 100;
+                                const taskHours = Math.round((bg.taskHours || 0) * 100) / 100;
+                                const totalHours = Math.round((ticketHours + taskHours) * 100) / 100;
+
+                                // Recalculate capacity percentage when projections are off
+                                const capacityBudget = bg.capacityBudget || 0;
+                                const capacityPercent = capacityBudget > 0 ? Math.round((totalHours / capacityBudget) * 100) : 0;
+                                const capacityColor = capacityPercent > 100 ? '#ff6b6b' : capacityPercent > 80 ? '#ffd93d' : '#51cf66';
+
+                                // Add visual indicator for projected rows when projections are off
+                                const rowStyle = (isProjectedRow && !includeProjections) ? 'opacity: 0.5;' : '';
+
+                                return `
+                                <tr style="${rowStyle}">
+                                    <td style="font-weight: bold;">${bg.businessGroup}${isProjectedRow ? ' (Projected)' : ''}</td>
+                                    <td style="color: #c4b5fd; font-weight: bold;">${bg.consultantCount || 0}</td>
+                                    <td style="color: #e67e22; font-weight: bold;">${bg.ticketCount || 0}</td>
+                                    <td style="color: #3498db; font-weight: bold;">${bg.taskCount || 0}</td>
+                                    <td style="color: #ff6b6b; font-weight: bold;">${ticketHours}h</td>
+                                    <td style="color: #4facfe; font-weight: bold;">${taskHours}h</td>
+                                    <td style="color: #51cf66; font-weight: bold;">${totalHours}h</td>
+                                    <td style="color: #c4b5fd; font-weight: bold;">${capacityBudget}h</td>
+                                    <td style="font-weight: bold; color: ${capacityColor};" title="Hours needed ÷ hours available">${capacityPercent}%</td>
+                                    <td>
+                                        <button onclick="openBusinessGroupValidation('${bg.businessGroup}')" style="
+                                            padding: 0.4rem 0.8rem;
+                                            background: linear-gradient(135deg, #dc2626, #991b1b);
+                                            color: white; border: none;
+                                            border-radius: 6px; cursor: pointer;
+                                            font-size: 0.9rem; font-weight: 500;
+                                            transition: all 0.2s;">
+                                            Validate
+                                        </button>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #f3f4f6; font-weight: bold; border-top: 2px solid #dc2626;">
+                                <td style="color: #2c3e50;">TOTAL</td>
+                                <td style="color: #c4b5fd;" title="Unique consultants across all business groups">${result.metadata?.uniqueConsultantCount || businessGroups.reduce((sum, bg) => sum + (bg.consultantCount || 0), 0)}</td>
+                                <td style="color: #e67e22;">${businessGroups.reduce((sum, bg) => sum + (bg.ticketCount || 0), 0)}</td>
+                                <td style="color: #3498db;">${businessGroups.reduce((sum, bg) => sum + (bg.taskCount || 0), 0)}</td>
+                                <td style="color: #ff6b6b;">${(() => {
+                                    // Calculate ticket hours excluding projected rows when projections are off
+                                    const totalTicketHrs = businessGroups.reduce((sum, bg) => {
+                                        if (bg.isProjected && !includeProjections) return sum;
+                                        return sum + (bg.ticketHours || 0);
+                                    }, 0);
+                                    return Math.round(totalTicketHrs * 100) / 100;
+                                })()}h</td>
+                                <td style="color: #4facfe;">${Math.round(businessGroups.reduce((sum, bg) => sum + (bg.taskHours || 0), 0) * 100) / 100}h</td>
+                                <td style="color: #51cf66; font-size: 1.1em;">${(() => {
+                                    // Calculate total hours excluding projected rows' ticket hours when projections are off
+                                    const totalTicketHrs = businessGroups.reduce((sum, bg) => {
+                                        if (bg.isProjected && !includeProjections) return sum;
+                                        return sum + (bg.ticketHours || 0);
+                                    }, 0);
+                                    const totalTaskHrs = businessGroups.reduce((sum, bg) => sum + (bg.taskHours || 0), 0);
+                                    return Math.round((totalTicketHrs + totalTaskHrs) * 100) / 100;
+                                })()}h</td>
+                                <td style="color: #c4b5fd;">${Math.round(businessGroups.reduce((sum, bg) => sum + (bg.capacityBudget || 0), 0) * 100) / 100}h</td>
+                                <td style="color: ${(() => {
+                                    // Calculate utilization excluding projected rows' ticket hours when projections are off
+                                    const totalTicketHrs = businessGroups.reduce((sum, bg) => {
+                                        if (bg.isProjected && !includeProjections) return sum;
+                                        return sum + (bg.ticketHours || 0);
+                                    }, 0);
+                                    const totalTaskHrs = businessGroups.reduce((sum, bg) => sum + (bg.taskHours || 0), 0);
+                                    const totalHrs = totalTicketHrs + totalTaskHrs;
+                                    const totalUtilization = totalCapacityBudget > 0 ? Math.round((totalHrs / totalCapacityBudget) * 100) : 0;
+                                    return totalUtilization > 100 ? '#ff6b6b' : totalUtilization > 80 ? '#ffd93d' : '#51cf66';
+                                })()}; font-size: 1.1em;">${(() => {
+                                    // Calculate utilization excluding projected rows' ticket hours when projections are off
+                                    const totalTicketHrs = businessGroups.reduce((sum, bg) => {
+                                        if (bg.isProjected && !includeProjections) return sum;
+                                        return sum + (bg.ticketHours || 0);
+                                    }, 0);
+                                    const totalTaskHrs = businessGroups.reduce((sum, bg) => sum + (bg.taskHours || 0), 0);
+                                    const totalHrs = totalTicketHrs + totalTaskHrs;
+                                    return totalCapacityBudget > 0 ? Math.round((totalHrs / totalCapacityBudget) * 100) : 0;
+                                })()}%</td>
+                                <td style="color: #6b7280;">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    </div>
+                `;
+
+                console.log('✅ Business Group breakdown loaded successfully');
+            } catch (error) {
+                console.error('❌ Error loading Business Group breakdown:', error);
+                const businessGroupTable = document.getElementById('businessGroupBreakdownTable');
+                businessGroupTable.innerHTML = `<div style="color: #ff6b6b; padding: 1rem;">Error loading business group breakdown: ${error.message}</div>`;
+            }
+        }
+
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+
+        // Track expanded consultants to avoid reloading data
+        const expandedConsultants = new Set();
+        const currentExpandedType = {}; // Track which type is currently shown for each consultant
+
+        async function showTickets(consultant, index) {
+            const detailsRow = document.getElementById(`details-${index}`);
+            const detailsContent = document.getElementById(`details-content-${index}`);
+            
+            // Check if tickets are already shown for this consultant
+            if (detailsRow.style.display !== 'none' && currentExpandedType[consultant] === 'tickets') {
+                // Collapse if same type is clicked
+                detailsRow.style.display = 'none';
+                currentExpandedType[consultant] = null;
+                return;
+            }
+            
+            // Show the details row
+            detailsRow.style.display = 'table-row';
+            currentExpandedType[consultant] = 'tickets';
+            
+            try {
+                detailsContent.innerHTML = '<div class="loading-details">Loading tickets...</div>';
+                
+                const timeframe = document.getElementById('timeFilter').value;
+                
+                // For now, show placeholder data since API endpoint has registration issues
+                // TODO: Replace with actual API call when endpoint is working
+                detailsContent.innerHTML = `
+                    <div class="work-items-section">
+                        <h4>📋 Tickets for ${consultant}</h4>
+                        <div style="color: rgba(255,255,255,0.8); padding: 1rem; background: rgba(100, 181, 246, 0.1); border-radius: 8px;">
+                            <p><strong>Ticket data will show here:</strong></p>
+                            <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                                <li>Ticket numbers and titles</li>
+                                <li>ETC dates and status</li>
+                                <li>Estimated, actual, and remaining hours</li>
+                                <li>Filtered by current timeframe: ${timeframe}</li>
+                            </ul>
+                            <p style="font-size: 0.9rem; margin-top: 1rem; opacity: 0.7;">
+                                Note: API endpoint registration in progress
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                const response = await fetch(`/debug-test?consultant=${encodeURIComponent(consultant)}&timeframe=${timeframe}`);
+                const result = await response.json();
+                
+                if (result.success && result.data.tickets) {
+                    const tickets = result.data.tickets;
+                    detailsContent.innerHTML = `
+                        <div class="work-items-section">
+                            <h4>📋 Tickets (${tickets.length})</h4>
+                            ${tickets.length > 0 ? tickets.map(ticket => `
+                                <div class="work-item">
+                                    <div class="work-item-title">#${ticket.ticket_number}: ${ticket.title}</div>
+                                    <div class="work-item-details">
+                                        <span>Due: ${ticket.etc_date || 'No date'} | Status: ${ticket.status}</span>
+                                        <div class="work-item-hours">
+                                            <span>Est: ${ticket.estimated_hours}h</span>
+                                            <span>Actual: ${ticket.actual_hours}h</span>
+                                            <span style="font-weight: bold;">Remaining: ${ticket.remaining_hours}h</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('') : '<div style="color: rgba(255,255,255,0.6); padding: 0.5rem;">No tickets found</div>'}
+                        </div>
+                    `;
+                } else {
+                    detailsContent.innerHTML = '<div class="loading-details">Error loading ticket details</div>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                detailsContent.innerHTML = '<div class="loading-details">Error loading tickets</div>';
+            }
+        }
+
+        async function showTasks(consultant, index) {
+            const detailsRow = document.getElementById(`details-${index}`);
+            const detailsContent = document.getElementById(`details-content-${index}`);
+            
+            // Check if tasks are already shown for this consultant
+            if (detailsRow.style.display !== 'none' && currentExpandedType[consultant] === 'tasks') {
+                // Collapse if same type is clicked
+                detailsRow.style.display = 'none';
+                currentExpandedType[consultant] = null;
+                return;
+            }
+            
+            // Show the details row
+            detailsRow.style.display = 'table-row';
+            currentExpandedType[consultant] = 'tasks';
+            
+            try {
+                detailsContent.innerHTML = '<div class="loading-details">Loading tasks...</div>';
+                
+                const timeframe = document.getElementById('timeFilter').value;
+                
+                // For now, show placeholder data since API endpoint has registration issues
+                // TODO: Replace with actual API call when endpoint is working
+                detailsContent.innerHTML = `
+                    <div class="work-items-section">
+                        <h4>⚡ Tasks for ${consultant}</h4>
+                        <div style="color: rgba(255,255,255,0.8); padding: 1rem; background: rgba(100, 181, 246, 0.1); border-radius: 8px;">
+                            <p><strong>Task data will show here:</strong></p>
+                            <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                                <li>Task titles and projects</li>
+                                <li>Due dates and completion status</li>
+                                <li>Estimated, actual, and remaining hours</li>
+                                <li>Filtered by current timeframe: ${timeframe}</li>
+                            </ul>
+                            <p style="font-size: 0.9rem; margin-top: 1rem; opacity: 0.7;">
+                                Note: API endpoint registration in progress
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                const response = await fetch(`/debug-test?consultant=${encodeURIComponent(consultant)}&timeframe=${timeframe}`);
+                const result = await response.json();
+                
+                if (result.success && result.data.tasks) {
+                    const tasks = result.data.tasks;
+                    detailsContent.innerHTML = `
+                        <div class="work-items-section">
+                            <h4>⚡ Tasks (${tasks.length})</h4>
+                            ${tasks.length > 0 ? tasks.map(task => `
+                                <div class="work-item">
+                                    <div class="work-item-title">${task.title}</div>
+                                    <div class="work-item-details">
+                                        <span>Due: ${task.due_date || 'No date'} | Project: ${task.project || 'No project'}</span>
+                                        <div class="work-item-hours">
+                                            <span>Est: ${task.estimated_hours}h</span>
+                                            <span>Actual: ${task.actual_hours}h</span>
+                                            <span style="font-weight: bold;">Remaining: ${task.remaining_hours}h</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('') : '<div style="color: rgba(255,255,255,0.6); padding: 0.5rem;">No tasks found</div>'}
+                        </div>
+                    `;
+                } else {
+                    detailsContent.innerHTML = '<div class="loading-details">Error loading task details</div>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+                detailsContent.innerHTML = '<div class="loading-details">Error loading tasks</div>';
+            }
+        }
+
+        // CAPACITY VALIDATION SYSTEM - Simple Version
+        function openValidationPage() {
+            console.log('🔍 Opening validation page in new tab...');
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const params = new URLSearchParams({
+                month: currentMonth,
+                days: timeHorizon
+            });
+            if (workFilter === 'workable') params.append('workableOnly', 'true');
+            if (workFilter === 'unworkable') params.append('unworkableOnly', 'true');
+            window.open(`/validation.html?${params.toString()}`, '_blank');
+        }
+
+        // TARGETED VALIDATION SYSTEM
+        function openConsultantValidation(consultantName, allocationType = 'proportional') {
+            console.log(`👤 Opening validation for consultant: ${consultantName} (${allocationType})`);
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const params = new URLSearchParams({
+                type: 'consultant',
+                name: consultantName,
+                month: currentMonth,
+                days: timeHorizon,
+                allocationType: allocationType
+            });
+            if (workFilter === 'workable') params.append('workableOnly', 'true');
+            if (workFilter === 'unworkable') params.append('unworkableOnly', 'true');
+            window.open(`/validation-detailed.html?${params.toString()}`, '_blank');
+        }
+
+        function openBusinessGroupValidation(businessGroup) {
+            console.log(`🏪 Opening validation for business group: ${businessGroup}`);
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const params = new URLSearchParams({
+                businessGroup: businessGroup,
+                month: currentMonth,
+                days: timeHorizon
+            });
+            if (workFilter === 'workable') params.append('workableOnly', 'true');
+            if (workFilter === 'unworkable') params.append('unworkableOnly', 'true');
+            window.open(`/validation-businessgroup.html?${params.toString()}`, '_blank');
+        }
+
+        // ============================================
+        // Excel Export Functions
+        // ============================================
+
+        /**
+         * Helper function to extract table data and export to Excel
+         * @param {Array} data - 2D array of table data
+         * @param {string} filename - Name of the file
+         * @param {string} sheetName - Name of the worksheet
+         * @param {Array} columnsToExclude - Array of column names to exclude (e.g., ['Validate'])
+         * @param {string} title - Optional title to display at the top of the sheet
+         */
+        function exportToExcel(data, filename, sheetName, columnsToExclude = ['Validate'], title = '') {
+            if (!data || data.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+
+            // Remove excluded columns
+            const headers = data[0];
+            const indicesToExclude = [];
+            columnsToExclude.forEach(colName => {
+                const index = headers.findIndex(h => h.includes(colName));
+                if (index !== -1) indicesToExclude.push(index);
+            });
+
+            // Filter out excluded columns
+            const filteredData = data.map(row =>
+                row.filter((_, index) => !indicesToExclude.includes(index))
+            );
+
+            // Add title row if provided (directly above headers, no gap)
+            let finalData = filteredData;
+            if (title) {
+                // Create title row with text in first cell, rest empty
+                const titleRow = [title, ...new Array(filteredData[0].length - 1).fill('')];
+                finalData = [titleRow, ...filteredData]; // Title row directly above headers
+            }
+
+            // Create workbook and worksheet
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(finalData);
+
+            // Set column widths based on content
+            const colWidths = filteredData[0].map((header, i) => {
+                let maxLength = header.length;
+                filteredData.forEach(row => {
+                    if (row[i] && row[i].length > maxLength) {
+                        maxLength = row[i].length;
+                    }
+                });
+                return { wch: Math.min(maxLength + 2, 50) };
+            });
+            ws['!cols'] = colWidths;
+
+            // Merge cells for title row if it exists
+            if (title) {
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                ws['!merges'] = ws['!merges'] || [];
+                ws['!merges'].push({
+                    s: { r: 0, c: 0 },
+                    e: { r: 0, c: range.e.c }
+                });
+            }
+
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+
+            // Generate Excel file and trigger download
+            XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+        }
+
+        /**
+         * Helper function to extract table data from HTML table element
+         */
+        function extractTableData(tableElement) {
+            const rows = [];
+            const headerCells = tableElement.querySelectorAll('thead th');
+            const headers = Array.from(headerCells).map(th => th.textContent.trim());
+            rows.push(headers);
+
+            const bodyRows = tableElement.querySelectorAll('tbody tr');
+            bodyRows.forEach(tr => {
+                const cells = tr.querySelectorAll('td');
+                const rowData = Array.from(cells).map(td => td.textContent.trim());
+                if (rowData.length > 0) {
+                    rows.push(rowData);
+                }
+            });
+
+            return rows;
+        }
+
+        /**
+         * Export VIP Tracking Overview to Excel
+         */
+        function exportVIPToCSV() {
+            const table = document.querySelector('#vipOverview table');
+            if (!table) {
+                alert('No VIP data available to export');
+                return;
+            }
+
+            const data = extractTableData(table);
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const filterSuffix = workFilter === 'all' ? '' : `_${workFilter}`;
+            const filename = `VIP_Tracking_${currentMonth}_${timeHorizon}days${filterSuffix}.xlsx`;
+
+            // Build title
+            const workFilterLabel = workFilter === 'workable' ? 'Workable' : workFilter === 'unworkable' ? 'Unworkable' : 'All';
+            const title = `VIP Tracking ${workFilterLabel} - ${timeHorizon} Days`;
+
+            exportToExcel(data, filename, 'VIP Tracking', ['Validate'], title);
+        }
+
+        /**
+         * Export Kantata Task Overview to Excel
+         */
+        function exportKantataToCSV() {
+            const table = document.querySelector('#kantataTable table');
+            if (!table) {
+                alert('No Kantata data available to export');
+                return;
+            }
+
+            const data = extractTableData(table);
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const filterSuffix = workFilter === 'all' ? '' : `_${workFilter}`;
+            const filename = `Kantata_Tasks_${currentMonth}_${timeHorizon}days${filterSuffix}.xlsx`;
+
+            // Build title
+            const workFilterLabel = workFilter === 'workable' ? 'Workable' : workFilter === 'unworkable' ? 'Unworkable' : 'All';
+            const title = `Kantata Tasks ${workFilterLabel} - ${timeHorizon} Days`;
+
+            exportToExcel(data, filename, 'Kantata Tasks', ['Validate'], title);
+        }
+
+        /**
+         * Export Consultant Capacity Breakdown to Excel
+         */
+        function exportConsultantToCSV() {
+            // The consultant table has a split header/body structure, so we need to handle it differently
+            const headerTable = document.querySelector('#consultantBreakdownTableNew .header-table');
+            const bodyTable = document.querySelector('#consultantBreakdownTableNew .consultant-main table');
+
+            if (!headerTable || !bodyTable) {
+                alert('No consultant data available to export');
+                return;
+            }
+
+            const rows = [];
+
+            // Get headers
+            const headerCells = headerTable.querySelectorAll('thead th');
+            const headers = Array.from(headerCells).map(th => th.textContent.trim());
+            rows.push(headers);
+
+            // Get body rows
+            const bodyRows = bodyTable.querySelectorAll('tbody tr');
+            bodyRows.forEach(tr => {
+                const cells = tr.querySelectorAll('td');
+                const rowData = Array.from(cells).map(td => td.textContent.trim());
+                if (rowData.length > 0) {
+                    rows.push(rowData);
+                }
+            });
+
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const filterSuffix = workFilter === 'all' ? '' : `_${workFilter}`;
+            const filename = `Consultant_Capacity_${currentMonth}_${timeHorizon}days${filterSuffix}.xlsx`;
+
+            // Build title
+            const workFilterLabel = workFilter === 'workable' ? 'Workable' : workFilter === 'unworkable' ? 'Unworkable' : 'All';
+            const title = `Consultant ${workFilterLabel} Capacity - ${timeHorizon} Days`;
+
+            exportToExcel(rows, filename, 'Consultant Capacity', ['Validate'], title);
+        }
+
+        /**
+         * Export Utilization-Based Projected Hours to Excel
+         */
+        function exportUtilizationProjectedToCSV() {
+            const headerTable = document.querySelector('#utilizationProjectedTable .header-table');
+            const bodyTable = document.querySelector('#utilizationProjectedTable .consultant-main table');
+
+            if (!headerTable || !bodyTable) {
+                alert('No utilization projected data available to export');
+                return;
+            }
+
+            const rows = [];
+
+            // Get headers
+            const headerCells = headerTable.querySelectorAll('thead th');
+            const headers = Array.from(headerCells).map(th => th.textContent.trim());
+            rows.push(headers);
+
+            // Get body rows
+            const bodyRows = bodyTable.querySelectorAll('tbody tr');
+            bodyRows.forEach(tr => {
+                const cells = tr.querySelectorAll('td');
+                const rowData = Array.from(cells).map(td => td.textContent.trim());
+                if (rowData.length > 0) {
+                    rows.push(rowData);
+                }
+            });
+
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const filterSuffix = workFilter === 'all' ? '' : `_${workFilter}`;
+            const filename = `Utilization_Projected_${currentMonth}_${timeHorizon}days${filterSuffix}.xlsx`;
+
+            // Build title
+            const workFilterLabel = workFilter === 'workable' ? 'Workable' : workFilter === 'unworkable' ? 'Unworkable' : 'All';
+            const title = `Utilization-Based Projected ${workFilterLabel} Capacity - ${timeHorizon} Days`;
+
+            exportToExcel(rows, filename, 'Utilization Projected', ['Validate'], title);
+        }
+
+        /**
+         * Export Business Group Capacity Breakdown to Excel
+         */
+        function exportBusinessGroupToCSV() {
+            const table = document.querySelector('#businessGroupBreakdownTable table');
+            if (!table) {
+                alert('No business group data available to export');
+                return;
+            }
+
+            const data = extractTableData(table);
+            const currentMonth = document.getElementById('monthSelector').value;
+            const timeHorizon = document.getElementById('timeHorizon').value;
+            const workFilter = document.getElementById('workFilter').value;
+            const filterSuffix = workFilter === 'all' ? '' : `_${workFilter}`;
+            const filename = `Business_Group_Capacity_${currentMonth}_${timeHorizon}days${filterSuffix}.xlsx`;
+
+            // Build title
+            const workFilterLabel = workFilter === 'workable' ? 'Workable' : workFilter === 'unworkable' ? 'Unworkable' : 'All';
+            const title = `Business Group ${workFilterLabel} Capacity - ${timeHorizon} Days`;
+
+            exportToExcel(data, filename, 'Business Group Capacity', ['Validate'], title);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prospects Tracking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Additional styles for the analytics button */
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .analytics-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .analytics-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            color: white;
+        }
+        
+        .analytics-btn i {
+            font-size: 1.1rem;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+        }
+        
+        header h1 {
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .nav-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Prospects Tracking</h1>
+        <div class="nav-buttons">
+            <a href="tracking-hub.html" class="analytics-btn" style="background: linear-gradient(135deg, #dc2626, #991b1b);">
+                <i class="fas fa-arrow-left"></i>
+                Back to Tracking Hub
+            </a>
+        </div>
+    </header>
+    
+    <main>
+        <!-- Add New Prospect Form -->
+        <div class="add-prospect-section">
+            <div class="form-header" onclick="toggleProspectForm()">
+                <h2><i class="fas fa-plus-circle"></i> Add New Prospect</h2>
+                <i class="fas fa-chevron-down" id="prospectFormToggle"></i>
+            </div>
+            <div class="form-container" id="prospectFormContainer" style="display: none;">
+                <form id="addProspectForm" class="prospect-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dayforceRep">Dayforce Rep <span class="required">*</span></label>
+                            <select id="dayforceRep" name="dayforceRep" multiple required>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                            <small>Hold Ctrl/Cmd to select multiple reps. Scroll to see all options.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="prospectName">Prospect Name <span class="required">*</span></label>
+                            <input type="text" id="prospectName" name="prospectName" required placeholder="Enter prospect company name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="serviceInterest">Service Interest <span class="required">*</span></label>
+                            <input type="text" id="serviceInterest" name="serviceInterest" required placeholder="e.g., Payroll, HR, Benefits">
+                        </div>
+                        <div class="form-group">
+                            <label for="packageInterest">Initial Contact method <span class="required">*</span></label>
+                            <input type="text" id="packageInterest" name="packageInterest" required placeholder="e.g., Phone Call, Email, Website Form">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="submitter">Submitter <span class="required">*</span></label>
+                            <input type="text" id="submitter" name="submitter" required placeholder="Who submitted this lead">
+                        </div>
+                        <div class="form-group">
+                            <label for="leadReceived">Lead Received</label>
+                            <input type="date" id="leadReceived" name="leadReceived" placeholder="Date lead was received">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status" name="status">
+                                <option value="Pending">Pending</option>
+                                <option value="Customer Meeting Completed">Customer Meeting Completed</option>
+                                <option value="Proposal Provided">Proposal Provided</option>
+                                <option value="Accepted">Accepted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-actions">
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-plus"></i>
+                                Add Prospect
+                            </button>
+                            <button type="button" class="cancel-btn" onclick="resetProspectForm()" style="display: none;">
+                                <i class="fas fa-times"></i>
+                                Cancel Edit
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="prospectSuccessMessage" class="message success-message" style="display: none;"></div>
+        <div id="prospectErrorMessage" class="message error-message" style="display: none;"></div>
+        <div class="filters">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="🔍 Search prospects...">
+                <button id="searchBtn"><i class="fa fa-search"></i></button>
+            </div>
+            <div class="filter-options">
+                <select id="filterDayforceRep">
+                    <option value="">👤 All Dayforce Reps</option>
+                </select>
+                <select id="filterService">
+                    <option value="">🔧 All Services</option>
+                </select>
+                <select id="filterPackage">
+                    <option value="">📦 All Packages</option>
+                </select>
+                <select id="filterStatus">
+                    <option value="">📊 All Statuses</option>
+                    <option value="Pending">⏳ Pending</option>
+                    <option value="Customer Meeting Completed">Customer Meeting Completed</option>
+                    <option value="Proposal Provided">Proposal Provided</option>
+                    <option value="Accepted">✅ Accepted</option>
+                    <option value="Rejected">❌ Rejected</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="data-container">
+            <table id="prospectsTable">
+                <thead>
+                    <tr>
+                        <th>Dayforce Rep</th>
+                        <th>Region</th>
+                        <th>Prospect Name</th>
+                        <th>Service Interest</th>
+                        <th>Initial Contact method</th>
+                        <th>Submitter</th>
+                        <th>Lead Received</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="prospectsTableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+            <div id="loadingIndicator">Loading prospects...</div>
+            <div id="errorMessage"></div>
+        </div>
+        
+        <div class="pagination">
+            <button id="prevPage" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </button>
+            <select id="pageSelector" style="margin: 0 1rem; padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd; background: white;">
+                <option value="1">Page 1 of 1</option>
+            </select>
+            <button id="nextPage">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Prospects Dashboard • Powered by innovation</p>
+    </footer>
+    
+    <script src="js/main.js"></script>
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

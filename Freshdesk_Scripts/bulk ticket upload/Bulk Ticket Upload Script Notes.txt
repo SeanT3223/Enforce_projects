@@ -1,0 +1,141 @@
+there are a lot of cases where someone needs to make a lot of freshdesk tickets at once, like for an xray, implementation, optimization etc
+
+idea is to let them create an excel file as input for all the different fields, and then a script that will use that excel as input then automatically create all the tickets
+
+my first idea was playwright like what a colleague used to upload notes for a client, but he pointed out that freshdesk has an api that might be better (since playwright can need a lot of maintenance)
+
+and of course i do like apis and are more familiar with them anyway so i’ll probably go that direction
+
+https://developers.freshdesk.com/api/#tickets
+
+optimization task is a custom field, would need my script to create the dictionary for that
+
+source is probably always 3 (phone)
+
+for priority, maybe give option to pass the words (low, high, etc) and my script can convert it to the number values
+
+possibly also that for status field and group id
+
+not sure how to provide the responder id
+
+- maybe they can provide email and i do a get request to get what the id is, but this would take some time / potentially throttle
+
+need to think about throttling in general actually
+
+- might be fine? https://developers.freshdesk.com/api/#ratelimit
+- could look into queuing requests
+- i think the developer’s code might already account for this
+
+status mappings
+
+```python
+    2: "Open",
+    3: "Pending",
+    6: "Waiting on Customer",
+    9: "Pending Meeting",
+    7: "Waiting on Third Party",
+    8: "On Hold",
+    5: "Closed",
+    11: "Contract Hold",
+    12: "Canceled",
+    13: "Unresponsive",
+    14: "Completed",
+    15: "Future",
+    4: "Resolved"
+```
+
+Custom fields found:
+cf_subdomain944062: None (Type: NoneType)
+cf_optimization_task: None (Type: NoneType)
+cf_implementation_task50754: None (Type: NoneType)
+cf_etc: None (Type: NoneType)
+cf_subdomain194446: Payroll (Type: str)
+cf_hours_estimate: None (Type: NoneType)
+cf_actual_hours: None (Type: NoneType)
+cf_does_this_have_a_hard_deadline: No (Type: str)
+cf_revised_etc: None (Type: NoneType)
+cf_start_date: None (Type: NoneType)
+they are stored on a sub level list in the json response
+
+subdomain944062 is sub-domain-talent
+
+subdomain194446 is sub-domain-reporting
+
+according to a team member, is this a hard deadline is actually used in otd so i’ll add that too
+
+json response for this ticket: https://YOUR_FRESHDESK_DOMAIN.freshdesk.com/a/tickets/XXXXX
+
+```json
+{
+    "cc_emails": [],
+    "fwd_emails": [],
+    "reply_cc_emails": [],
+    "ticket_cc_emails": [],
+    "ticket_bcc_emails": [],
+    "fr_escalated": false,
+    "spam": false,
+    "email_config_id": null,
+    "group_id": EXAMPLE_GROUP_ID,
+    "priority": 4,
+    "requester_id": EXAMPLE_REQUESTER_ID,
+    "responder_id": EXAMPLE_RESPONDER_ID,
+    "source": 3,
+    "company_id": EXAMPLE_COMPANY_ID,
+    "status": 3,
+    "subject": "ExampleClient Integrations Slides and Matrix",
+    "association_type": null,
+    "support_email": null,
+    "to_emails": null,
+    "product_id": null,
+    "id": XXXXX,
+    "type": "Carrier Feeds",
+    "due_by": "2025-05-16T22:00:00Z",
+    "fr_due_by": "2025-05-05T14:00:00Z",
+    "is_escalated": false,
+    "description": "<div style=\"font-family:-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif; font-size:14px\"><div dir=\"ltr\">Opening to track Integrations Efforts for the ExampleClient 1:1</div></div>",
+    "description_text": "Opening to track Integrations Efforts for the ExampleClient 1:1",
+    "custom_fields": {
+        "cf_subdomain944062": null,
+        "cf_optimization_task": "X-Ray",
+        "cf_implementation_task50754": null,
+        "cf_etc": "2025-05-20",
+        "cf_subdomain194446": null,
+        "cf_hours_estimate": "8.00",
+        "cf_actual_hours": "2.60",
+        "cf_does_this_have_a_hard_deadline": "Yes",
+        "cf_revised_etc": null,
+        "cf_start_date": "2025-05-09"
+    },
+    "created_at": "2025-05-02T22:33:35Z",
+    "updated_at": "2025-05-21T15:16:41Z",
+    "tags": [
+        "PID: EXAMPLE_PID",
+        "TID: EXAMPLE_TID"
+    ],
+    "attachments": [],
+    "source_additional_info": null,
+    "structured_description": null,
+    "nr_due_by": null,
+    "nr_escalated": false
+}
+```
+
+i think the api key is associated with the developer’s account, need to tell him to make a new account for scripts to make it clearer who is updating and making things (just like api user in df)
+
+- he said we only have limited admin accounts, and he’s okay with it being under his name
+
+thinking about how to make this script accessible to project managers
+
+- maybe something like dayforce’s iamautomation where you can email a file to a specific address, and then the recipient would take the attachment and run the script with it
+- maybe restrict it to certain emails so not just anyone can bulk create tickets
+- probably respond to the email with the logger file output so they can see if there was an error
+- there’s [google cloud run](https://cloud.google.com/run?hl=en) but i don’t know a lot about the setup for that, and the pricing is hard to understand
+- a programmer friend of mine recommended a box folder that is checked periodically and then the script is run on any new file there
+    - this would require setting up the box api also, but i think it would be free since we already have a subscription?
+    - 50k api calls per month, even if we had an api to check the folder every 30 minutes we would be well under this limit
+- i could probably just do it manually, by having the pms send me the input whenever they need to, but if i were to ever leave would this script become forgotten?
+- the developer’s existing scripts run every 15 minutes using windows scheduler
+
+this script probably isn’t needed anymore, we are moving toward using mavenlink for imp/opt instead of freshdesk
+
+- i never did figure out an automation for this, but i had been considering webhooks aka [pub/sub](https://cloud.google.com/pubsub/docs/publish-receive-messages-console) with a specially set up gmail inbox

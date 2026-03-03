@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Matrix Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 3rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f7fafc;
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: #dc2626;
+            background: #edf2f7;
+        }
+
+        .upload-area.dragover {
+            border-color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #dc2626;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            background: #edf2f7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+            color: #48bb78;
+            margin-right: 1rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .remove-file {
+            background: #fc8181;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .remove-file:hover {
+            background: #f56565;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #dc2626;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+            color: #48bb78;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #22543d;
+            margin-bottom: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .error {
+            display: none;
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            color: #c53030;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .instructions {
+            background: #edf2f7;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Opportunity Matrix Generator</h1>
+            <div class="subtitle">Upload Excel, Get PowerPoint</div>
+        </div>
+
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Required Excel Columns:</h3>
+            <ul>
+                <li>Opportunity Title</li>
+                <li>Win Type (Q/M/L) - Quick/Medium/Long</li>
+                <li>ROI Impact (L/M/H) - Low/Medium/High</li>
+                <li>People, Technology, Process, Org Structure</li>
+            </ul>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <div class="upload-text">Click or Drag Excel File Here</div>
+            <div class="upload-subtext">Accepts .xlsx and .xls files</div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+            <div class="file-details">
+                <i class="fas fa-file-excel file-icon"></i>
+                <span class="file-name" id="fileName"></span>
+            </div>
+            <button class="remove-file" id="removeFile">
+                <i class="fas fa-times"></i> Remove
+            </button>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" disabled>
+            <i class="fas fa-magic"></i> Generate PowerPoint
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating your Opportunity Matrix...</p>
+        </div>
+
+        <div class="result" id="result">
+            <i class="fas fa-check-circle result-icon"></i>
+            <div class="result-title">Success!</div>
+            <div class="stats" id="stats"></div>
+            <a href="#" class="download-btn" id="downloadBtn">
+                <i class="fas fa-download"></i> Download PowerPoint
+            </a>
+        </div>
+
+        <div class="error" id="error">
+            <strong><i class="fas fa-exclamation-triangle"></i> Error:</strong>
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const removeFile = document.getElementById('removeFile');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const stats = document.getElementById('stats');
+
+        let selectedFile = null;
+
+        // Upload area click
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        // Remove file
+        removeFile.addEventListener('click', () => {
+            selectedFile = null;
+            fileInfo.classList.remove('show');
+            uploadArea.style.display = 'block';
+            generateBtn.disabled = true;
+            result.classList.remove('show');
+            error.classList.remove('show');
+        });
+
+        // Handle file selection
+        function handleFileSelect(file) {
+            if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+                showError('Please select a valid Excel file (.xlsx or .xls)');
+                return;
+            }
+
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileInfo.classList.add('show');
+            uploadArea.style.display = 'none';
+            generateBtn.disabled = false;
+            result.classList.remove('show');
+            error.classList.remove('show');
+        }
+
+        // Generate PowerPoint
+        generateBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            loading.classList.add('show');
+            result.classList.remove('show');
+            error.classList.remove('show');
+            generateBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('excelFile', selectedFile);
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                loading.classList.remove('show');
+                generateBtn.disabled = false;
+
+                if (data.success) {
+                    // Show result
+                    stats.innerHTML = `
+                        <div class="stat-item">
+                            <div class="stat-label">Sweet Spot</div>
+                            <div class="stat-value">${data.stats['Sweet Spot']}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Strategic Investment</div>
+                            <div class="stat-value">${data.stats['Strategic Investment']}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Low Hanging Fruit</div>
+                            <div class="stat-value">${data.stats['Low Hanging Fruit']}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Upside Down</div>
+                            <div class="stat-value">${data.stats['Upside Down']}</div>
+                        </div>
+                    `;
+                    downloadBtn.href = data.downloadUrl;
+                    result.classList.add('show');
+                } else {
+                    showError(data.error || 'Failed to generate PowerPoint');
+                }
+            } catch (err) {
+                loading.classList.remove('show');
+                generateBtn.disabled = false;
+                showError('Network error. Please try again.');
+                console.error(err);
+            }
+        });
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            error.classList.add('show');
+        }
+    </script>
+</body>
+</html>

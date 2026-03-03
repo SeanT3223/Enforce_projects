@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTD Project Creator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 OTD Project Creator</h1>
+            <p class="subtitle">Upload CSV to create Kantata project tasks</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <h3>Upload CSV File</h3>
+                <p>Drag and drop your CSV file here or click to browse</p>
+                <input type="file" id="fileInput" accept=".csv" hidden>
+                <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Choose File
+                </button>
+            </div>
+
+            <div id="fileInfo" class="file-info" style="display: none;">
+                <div class="file-details">
+                    <span id="fileName"></span>
+                    <button class="btn-secondary" onclick="clearFile()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <button id="uploadBtn" class="btn-success" disabled onclick="uploadFile()">
+                Process CSV
+            </button>
+        </div>
+
+        <div id="results" class="results-section" style="display: none;">
+            <h3>Processing Results</h3>
+            <div id="resultContent"></div>
+        </div>
+
+        <div id="dataPreview" class="data-preview" style="display: none;">
+            <h3>CSV Data Preview</h3>
+            <div id="previewContent"></div>
+        </div>
+
+        <div id="kantataSection" class="kantata-section" style="display: none;">
+            <h3>Create Tasks in Kantata</h3>
+            <div class="project-input">
+                <label for="projectName">Kantata Project Name:</label>
+                <input type="text" id="projectName" placeholder="e.g., Test Project 110625" />
+            </div>
+            <button id="createTasksBtn" class="btn-success" onclick="createTasks()">
+                Create Tasks in Kantata
+            </button>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Processing CSV file...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

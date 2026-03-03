@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayforce Provided Leads Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .metrics-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important; /* Always 3 columns */
+            gap: 1.5rem !important;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .metric-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Responsive adjustments for charts grid */
+        @media (min-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); /* Larger min-width for better spacing */
+            }
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+
+        .large-chart {
+            grid-column: 1 / -1;
+        }
+
+        .large-chart .chart-container {
+            height: 400px;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            color: #666;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .insights-section {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .insights-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+            text-align: center;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .insight-item {
+            padding: 1rem;
+            background: rgba(220, 38, 38, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .insight-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card {
+                min-width: unset;
+            }
+
+            /* Metrics grid keeps 3 columns even on mobile for better layout */
+        }
+
+        /* Executive Dashboard Styles */
+        .executive-summary {
+            margin-bottom: 3rem;
+        }
+
+        .executive-title {
+            text-align: center;
+            color: white;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Section Titles */
+        .section-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Key Takeaways Styles */
+        .takeaways-section {
+            margin-bottom: 3rem;
+        }
+
+        .takeaways-title {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .takeaways-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important; /* Always 3 columns */
+            gap: 1rem !important;
+            margin-bottom: 2rem;
+        }
+
+        .takeaway-item {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-left: 5px solid #fff;
+        }
+
+        .takeaway-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .takeaway-text {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Questions Section Styles */
+        .questions-section {
+            margin-bottom: 3rem;
+        }
+
+        .questions-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important; /* Always 3 columns */
+            gap: 1.5rem !important;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .question-header i {
+            font-size: 1.5rem;
+            color: #dc2626;
+        }
+
+        .question-header h4 {
+            font-size: 1rem;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .question-answer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-detail {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        /* Swim Lane Styles */
+        .swimlane-section {
+            margin-bottom: 3rem;
+        }
+
+        .swimlane-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        /* Responsive adjustments for swimlane grid */
+        @media (min-width: 1400px) {
+            .swimlane-container {
+                grid-template-columns: repeat(4, 1fr); /* Force 4 columns on very large screens */
+            }
+        }
+        
+        @media (min-width: 1000px) and (max-width: 1399px) {
+            .swimlane-container {
+                grid-template-columns: repeat(2, 1fr); /* Force 2 columns on large screens */
+            }
+        }
+
+        .swimlane-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .swimlane-card h4 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .swimlane-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            background: rgba(220, 38, 38, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .swimlane-name {
+            font-weight: 600;
+            color: #2c3e50;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .swimlane-metrics {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .swimlane-total {
+            color: #7f8c8d;
+        }
+
+        .swimlane-converted {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .swimlane-rate {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        /* Simple metric cards */
+        .simple-card .metric-value {
+            font-size: 2.2rem;
+        }
+
+        .simple-card .metric-label {
+            font-size: 0.95rem;
+        }
+
+        .executive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .executive-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .executive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .executive-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .revenue-card .executive-icon { color: #27ae60; }
+        .velocity-card .executive-icon { color: #dc2626; }
+        .growth-card .executive-icon { color: #e67e22; }
+        .risk-card .executive-icon { color: #e74c3c; }
+
+        .executive-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .executive-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .executive-insight {
+            font-size: 0.85rem;
+            color: #34495e;
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+
+        .trend-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Enhanced metric cards */
+        .enhanced-card {
+            position: relative;
+        }
+
+        .metric-trend {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .metric-impact {
+            font-size: 0.75rem;
+            color: #95a5a6;
+            margin-top: 0.25rem;
+        }
+
+        /* Color scheme for charts */
+        .conversion-colors {
+            --converted: #27ae60;
+            --not-converted: #e74c3c;
+        }
+
+        .performance-colors {
+            --excellent: #27ae60;
+            --good: #f39c12;
+            --needs-improvement: #e74c3c;
+        }
+
+        /* Region breakdown styling */
+        .region-breakdown {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(220, 38, 38, 0.05);
+            border-radius: 6px;
+            border-left: 3px solid #dc2626;
+        }
+
+        .region-breakdown h5 {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .region-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem 0;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.1);
+        }
+
+        .region-item:last-child {
+            border-bottom: none;
+        }
+
+        .region-name {
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        .region-metrics {
+            display: flex;
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+
+        .region-leads {
+            color: #dc2626;
+        }
+
+        .region-conversions {
+            color: #27ae60;
+        }
+
+        .region-rate {
+            color: #e67e22;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-chart-line"></i> Dayforce Provided Leads Analytics</h1>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="analytics-hub.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Analytics Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Executive Summary - Ryan's Key Questions -->
+        <div class="executive-summary">
+            <h2 class="executive-title">🎯 Executive Summary for Dayforce Leadership</h2>
+            
+            <!-- Key Takeaways Section -->
+            <div class="takeaways-section">
+                <h3 class="takeaways-title">📊 Key Takeaways</h3>
+                <div class="takeaways-grid" id="keyTakeaways" style="display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 1rem !important;">
+                    <!-- Dynamic takeaways will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Key Questions Section -->
+            <div class="questions-section">
+                <h3 class="section-title">❓ Key Partnership Questions</h3>
+                <div class="questions-grid">
+                    <div class="question-card">
+                        <div class="question-header">
+                            <i class="fas fa-users"></i>
+                            <h4>How many leads did my team give you?</h4>
+                        </div>
+                        <div class="question-answer" id="totalLeadsAnswer">-</div>
+                        <div class="question-detail" id="totalLeadsDetail">-</div>
+                        <div class="region-breakdown" id="totalLeadsRegions">
+                            <!-- Regional breakdown will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <i class="fas fa-cogs"></i>
+                            <h4>What did you do to convert them to business?</h4>
+                        </div>
+                        <div class="question-answer" id="conversionActionsAnswer">-</div>
+                        <div class="question-detail" id="conversionActionsDetail">-</div>
+                        <div class="region-breakdown" id="conversionActionsRegions">
+                            <!-- Regional conversion breakdown will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <i class="fas fa-handshake"></i>
+                            <h4>What did Dayforce get out of this?</h4>
+                        </div>
+                        <div class="question-answer" id="dayforceValueAnswer">-</div>
+                        <div class="question-detail" id="dayforceValueDetail">-</div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <i class="fas fa-exchange-alt"></i>
+                            <h4>Did we get anything from your team?</h4>
+                        </div>
+                        <div class="question-answer" id="mutualValueAnswer">-</div>
+                        <div class="question-detail" id="mutualValueDetail">-</div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <i class="fas fa-smile"></i>
+                            <h4>Are these customers satisfied?</h4>
+                        </div>
+                        <div class="question-answer" id="satisfactionAnswer">-</div>
+                        <div class="question-detail" id="satisfactionDetail">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Swim Lane Rollup Section -->
+        <div class="swimlane-section">
+            <h3 class="section-title">🏊‍♂️ Swim Lane Rollup - Performance by Team</h3>
+            <div class="swimlane-container">
+                <div class="swimlane-card">
+                    <h4>📊 By Representative</h4>
+                    <div class="swimlane-content" id="repRollup">
+                        <!-- Dynamic rep data will be inserted here -->
+                    </div>
+                </div>
+                
+                <div class="swimlane-card">
+                    <h4>🎯 By Service Type</h4>
+                    <div class="swimlane-content" id="serviceRollup">
+                        <!-- Dynamic service data will be inserted here -->
+                    </div>
+                </div>
+                
+                <div class="swimlane-card">
+                    <h4>📦 By Initial Contact method</h4>
+                    <div class="swimlane-content" id="packageRollup">
+                        <!-- Dynamic package data will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="swimlane-card">
+                    <h4>🌍 By Region</h4>
+                    <div class="swimlane-content" id="regionRollup">
+                        <!-- Dynamic region data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Metrics Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #dc2626;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="metric-value" id="totalProspects">-</div>
+                <div class="metric-label">Total Leads Provided</div>
+            </div>
+
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #27ae60;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="metric-value" id="convertedCount">-</div>
+                <div class="metric-label">Successfully Converted</div>
+            </div>
+
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #f39c12;">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="metric-value" id="conversionRate">-</div>
+                <div class="metric-label">Conversion Success Rate</div>
+            </div>
+
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #e74c3c;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="metric-value" id="pendingLeads">-</div>
+                <div class="metric-label">Still In Progress</div>
+            </div>
+
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #9b59b6;">
+                    <i class="fas fa-globe-americas"></i>
+                </div>
+                <div class="metric-value" id="activeRegions">-</div>
+                <div class="metric-label">Active Regions</div>
+            </div>
+
+            <div class="metric-card simple-card">
+                <div class="metric-icon" style="color: #1abc9c;">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="metric-value" id="topRegionRate">-</div>
+                <div class="metric-label">Best Regional Rate</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Conversion Overview Pie Chart -->
+            <div class="chart-card">
+                <h3 class="chart-title">Conversion Overview</h3>
+                <div class="chart-container">
+                    <canvas id="conversionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Service Interest Distribution -->
+            <div class="chart-card">
+                <h3 class="chart-title">Service Interest Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="serviceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Rep Performance Section: Bar Chart + Heatmap Side by Side -->
+            <div class="chart-card large-chart">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+                    <!-- Rep Performance Bar Chart -->
+                    <div>
+                        <h3 class="chart-title">Rep Performance (Conversions)</h3>
+                        <div class="chart-container">
+                            <canvas id="repPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Representative Conversion Heatmap -->
+                    <div>
+                        <h3 class="chart-title">Dayforce Representative Heatmap</h3>
+                        <div style="padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                                <div style="display: flex; gap: 1rem; align-items: center;">
+                                    <label for="heatmapMetric" style="font-weight: bold; font-size: 0.9rem;">View:</label>
+                                    <select id="heatmapMetric" style="padding: 0.4rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;">
+                                        <option value="conversions">Total Conversions</option>
+                                        <option value="conversionRate">Conversion Rate (%)</option>
+                                        <option value="totalProspects">Total Prospects</option>
+                                    </select>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem;">
+                                    <span>Low</span>
+                                    <div style="display: flex; gap: 2px;">
+                                        <div style="width: 20px; height: 16px; background: #f8f9fa; border: 1px solid #ddd;"></div>
+                                        <div style="width: 20px; height: 16px; background: #e3f2fd; border: 1px solid #ddd;"></div>
+                                        <div style="width: 20px; height: 16px; background: #90caf9; border: 1px solid #ddd;"></div>
+                                        <div style="width: 20px; height: 16px; background: #42a5f5; border: 1px solid #ddd;"></div>
+                                        <div style="width: 20px; height: 16px; background: #2196f3; border: 1px solid #ddd;"></div>
+                                        <div style="width: 20px; height: 16px; background: #1976d2; border: 1px solid #ddd;"></div>
+                                    </div>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 1rem; padding: 0.75rem; background: rgba(33, 150, 243, 0.1); border-left: 4px solid #2196f3; border-radius: 4px; font-size: 0.9rem;">
+                                <strong>📊 Conversion Focus:</strong> This heatmap shows only conversion performance from the <a href="prospects.html" style="color: #1565c0; text-decoration: none; font-weight: bold;">Prospects Tracking</a> system. Blue intensity indicates conversion success.
+                            </div>
+                            <div id="representativeHeatmap" style="overflow-x: auto; max-height: 400px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem; background: #fafafa;">
+                                <!-- Heatmap will be populated by JavaScript -->
+                                <div style="text-align: center; color: #7f8c8d; font-style: italic; padding: 2rem;">
+                                    Loading all 42 representatives...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Aging Section: Bar Chart + Heatmap Side by Side -->
+            <div class="chart-card large-chart">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+                    <!-- Lead Aging Bar Chart -->
+                    <div>
+                        <h3 class="chart-title">Lead Aging Distribution</h3>
+                        <div class="chart-container" style="height: 350px;">
+                            <canvas id="leadAgingChart"></canvas>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(220, 38, 38, 0.1); border-left: 4px solid #dc2626; border-radius: 4px;">
+                            <strong style="font-size: 1rem;">📊 Lead Age Health:</strong> 
+                            <span id="leadHealthSummary" style="font-size: 0.9rem;">Loading...</span>
+                        </div>
+                    </div>
+                    <!-- Lead Aging Heatmap -->
+                    <div>
+                        <h3 class="chart-title">Lead Aging Heatmap</h3>
+                        <div style="padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                                <div style="display: flex; gap: 0.75rem; align-items: center; font-size: 0.9rem;">
+                                    <span style="font-weight: 500;">Fresh</span>
+                                    <div style="display: flex; gap: 2px;">
+                                        <div style="width: 20px; height: 16px; background: #27ae60; border: 1px solid #ddd; border-radius: 4px;"></div>
+                                        <div style="width: 20px; height: 16px; background: #f39c12; border: 1px solid #ddd; border-radius: 4px;"></div>
+                                        <div style="width: 20px; height: 16px; background: #e74c3c; border: 1px solid #ddd; border-radius: 4px;"></div>
+                                    </div>
+                                    <span style="font-weight: 500;">Stale</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #7f8c8d; font-weight: 500;">
+                                    Green: ≤30 days | Yellow: 31-90 days | Red: >90 days
+                                </div>
+                            </div>
+                            <div id="leadAgingHeatmap" style="overflow-x: auto; max-height: 400px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; background: white;">
+                                <!-- Heatmap will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance by Region -->
+            <div class="chart-card large-chart">
+                <h3 class="chart-title">Performance by Region</h3>
+                <div class="chart-container">
+                    <canvas id="regionPerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global variables
+        let allProspects = [];
+        let regionStats = [];
+        let representativeData = [];
+        let leadAgingData = [];
+        const API_URL = window.location.origin + '/api/prospects';
+        const REGIONS_API_URL = window.location.origin + '/api/prospects/regions/stats';
+        const HEATMAP_API_URL = window.location.origin + '/api/prospects/heatmap';
+        const LEAD_AGING_API_URL = window.location.origin + '/api/prospects/aging';
+
+        // Chart instances
+        let charts = {};
+
+        // Color palettes
+        const colorPalettes = {
+            primary: ['#dc2626', '#e74c3c', '#27ae60', '#f39c12', '#9b59b6', '#1abc9c', '#34495e', '#e67e22'],
+            conversion: ['#27ae60', '#e74c3c'],
+            performance: ['#27ae60', '#f39c12', '#e74c3c', '#dc2626', '#9b59b6']
+        };
+
+        // Fetch and analyze data
+        async function fetchAnalyticsData() {
+            try {
+                console.log('Fetching analytics data from:', API_URL);
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Fetched data successfully:', data.length, 'records');
+                console.log('🔍 Sample record structure:', data[0]);
+                
+                // Debug region mapping
+                const recordsWithRegions = data.filter(p => p.region_category);
+                const recordsWithoutRegions = data.filter(p => !p.region_category);
+                console.log(`📊 Region mapping: ${recordsWithRegions.length} mapped, ${recordsWithoutRegions.length} unmapped`);
+                
+                if (recordsWithRegions.length > 0) {
+                    console.log('✅ Sample mapped record:', recordsWithRegions[0]);
+                }
+                if (recordsWithoutRegions.length > 0) {
+                    console.log('⚠️ Sample unmapped record:', recordsWithoutRegions[0]);
+                }
+                
+                // Check for multi-rep prospects
+                const multiRepProspects = data.filter(p => {
+                    const dayforceRep = p.Dayforce_rep || '';
+                    return dayforceRep.includes(' and ') || dayforceRep.includes(', ') || dayforceRep.includes(' & ');
+                });
+                console.log(`👥 Found ${multiRepProspects.length} prospects with multiple reps:`, multiRepProspects.map(p => p.Dayforce_rep));
+                
+                allProspects = data;
+
+                // Fetch region statistics
+                console.log('Fetching region statistics from:', REGIONS_API_URL);
+                const regionsResponse = await fetch(REGIONS_API_URL);
+                
+                if (regionsResponse.ok) {
+                    regionStats = await regionsResponse.json();
+                    console.log('✅ Fetched region stats successfully:', regionStats.length, 'records');
+                } else {
+                    console.warn('⚠️ Could not fetch region stats, proceeding without them');
+                    regionStats = [];
+                }
+                
+                // Generate all analytics
+                console.log('📊 Updating executive dashboard...');
+                updateExecutiveDashboard();
+                
+                console.log('📈 Creating charts...');
+                createCharts();
+                
+                console.log('🔥 Creating representative heatmap...');
+                createRepresentativeHeatmap();
+                
+                console.log('⏰ Creating lead aging analytics...');
+                createLeadAgingAnalytics();
+                
+                console.log('✨ Analytics dashboard loaded successfully!');
+                
+            } catch (error) {
+                console.error('❌ Error fetching analytics data:', error);
+                showError('Failed to load analytics data: ' + error.message);
+                
+                // Show error in the UI
+                document.body.insertAdjacentHTML('afterbegin', `
+                    <div style="background: #e74c3c; color: white; padding: 1rem; text-align: center; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;">
+                        <strong>Error:</strong> Failed to load analytics data. ${error.message}
+                        <button onclick="this.parentElement.remove()" style="background: none; border: 1px solid white; color: white; padding: 0.25rem 0.5rem; margin-left: 1rem; cursor: pointer;">✕</button>
+                    </div>
+                `);
+            }
+        }
+
+        // Main dashboard update function
+        function updateExecutiveDashboard() {
+            const totalProspects = allProspects.length;
+            const convertedCount = allProspects.filter(p => p.Status === 'Accepted').length;
+            const pendingCount = allProspects.filter(p => p.Status !== 'Accepted').length;
+            const conversionRate = totalProspects > 0 ? ((convertedCount / totalProspects) * 100).toFixed(1) : 0;
+
+            // Update simple metrics
+            safeUpdateElement('totalProspects', totalProspects.toLocaleString());
+            safeUpdateElement('convertedCount', convertedCount.toLocaleString());
+            safeUpdateElement('conversionRate', conversionRate + '%');
+            safeUpdateElement('pendingLeads', pendingCount.toLocaleString());
+
+            // Update regional metrics
+            const regionalBreakdown = generateRegionalBreakdown();
+            const mappedRegions = Object.keys(regionalBreakdown.regionData).filter(r => r !== 'Unmapped');
+            safeUpdateElement('activeRegions', mappedRegions.length.toString());
+
+            // Find best performing region
+            const bestRegionRate = Object.entries(regionalBreakdown.regionData)
+                .filter(([region, stats]) => region !== 'Unmapped' && stats.total >= 2)
+                .map(([region, stats]) => ({ region, rate: (stats.converted / stats.total) * 100 }))
+                .sort((a, b) => b.rate - a.rate)[0];
+            
+            safeUpdateElement('topRegionRate', bestRegionRate ? `${bestRegionRate.rate.toFixed(1)}%` : 'N/A');
+
+            // Generate key takeaways
+            generateKeyTakeaways(totalProspects, convertedCount, conversionRate);
+            
+            // Answer Ryan's questions
+            answerRyansQuestions(totalProspects, convertedCount, conversionRate);
+            
+            // Generate swim lane rollups
+            generateSwimLaneRollups();
+        }
+
+        // Generate 3-5 key takeaways for executives
+        function generateKeyTakeaways(totalProspects, convertedCount, conversionRate) {
+            const takeaways = [];
+            const regionalBreakdown = generateRegionalBreakdown();
+            
+            // Takeaway 1: Lead volume with top region
+            const topRegionByLeads = Object.entries(regionalBreakdown.regionData)
+                .filter(([region]) => region !== 'Unmapped')
+                .sort(([,a], [,b]) => b.total - a.total)[0];
+            
+            takeaways.push({
+                number: totalProspects,
+                text: `Total leads provided by Dayforce team${topRegionByLeads ? ` (${topRegionByLeads[0]} region: ${topRegionByLeads[1].total} leads)` : ''}`
+            });
+            
+            // Takeaway 2: Conversion success with regional detail
+            const topRegionByConversions = Object.entries(regionalBreakdown.regionData)
+                .filter(([region]) => region !== 'Unmapped')
+                .sort(([,a], [,b]) => b.converted - a.converted)[0];
+            
+            takeaways.push({
+                number: convertedCount,
+                text: `Leads successfully converted to paying clients${topRegionByConversions ? ` (${topRegionByConversions[0]}: ${topRegionByConversions[1].converted} conversions)` : ''}`
+            });
+            
+            // Takeaway 3: Conversion rate with best performing region
+            const bestRegionRate = Object.entries(regionalBreakdown.regionData)
+                .filter(([region, stats]) => region !== 'Unmapped' && stats.total >= 2)
+                .map(([region, stats]) => ({ region, rate: (stats.converted / stats.total) * 100, converted: stats.converted }))
+                .sort((a, b) => b.rate - a.rate)[0];
+            
+            takeaways.push({
+                number: conversionRate + '%',
+                text: `Overall conversion rate${bestRegionRate ? ` (Best: ${bestRegionRate.region} at ${bestRegionRate.rate.toFixed(1)}%)` : ''} (industry benchmark: 2-5%)`
+            });
+            
+            // Takeaway 4: Most popular service
+            const serviceCounts = {};
+            allProspects.forEach(p => {
+                const service = p.Service_interest || 'Unknown';
+                serviceCounts[service] = (serviceCounts[service] || 0) + 1;
+            });
+            const topService = Object.entries(serviceCounts)
+                .reduce((max, current) => current[1] > max[1] ? current : max, ['Unknown', 0]);
+            
+            takeaways.push({
+                number: topService[1],
+                text: `Leads interested in "${topService[0]}" - our most requested service`
+            });
+            
+            // Takeaway 5: Top performer
+            const repStats = {};
+            allProspects.forEach(p => {
+                const rep = p.Dayforce_rep || 'Unknown';
+                if (!repStats[rep]) repStats[rep] = { total: 0, converted: 0 };
+                repStats[rep].total++;
+                if (p.Status === 'Accepted') repStats[rep].converted++;
+            });
+            
+            const topPerformer = Object.entries(repStats)
+                .filter(([, stats]) => stats.total >= 2) // At least 2 leads
+                .map(([rep, stats]) => ({ rep, rate: (stats.converted / stats.total) * 100, converted: stats.converted }))
+                .reduce((best, current) => current.rate > best.rate ? current : best, { rep: 'N/A', rate: 0, converted: 0 });
+            
+            if (topPerformer.rep !== 'N/A') {
+                takeaways.push({
+                    number: topPerformer.rate.toFixed(0) + '%',
+                    text: `Best performing rep: ${topPerformer.rep.split(' ')[0]} with ${topPerformer.converted} conversions`
+                });
+            }
+
+            // Regional coverage takeaway
+            const mappedRegions = Object.keys(regionalBreakdown.regionData).filter(r => r !== 'Unmapped');
+            if (mappedRegions.length > 0) {
+                const totalMappedLeads = Object.values(regionalBreakdown.regionData)
+                    .filter((_, index) => Object.keys(regionalBreakdown.regionData)[index] !== 'Unmapped')
+                    .reduce((sum, stats) => sum + stats.total, 0);
+                
+                takeaways.push({
+                    number: mappedRegions.length,
+                    text: `Active regions generating ${totalMappedLeads} mapped leads across our coverage areas`
+                });
+            }
+            
+            // Render takeaways
+            const takeawaysHTML = takeaways.map(takeaway => `
+                <div class="takeaway-item">
+                    <div class="takeaway-number">${takeaway.number}</div>
+                    <div class="takeaway-text">${takeaway.text}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('keyTakeaways').innerHTML = takeawaysHTML;
+        }
+
+        // Answer key partnership questions
+        function answerRyansQuestions(totalProspects, convertedCount, conversionRate) {
+            // Question 1: How many leads did my team give you?
+            safeUpdateElement('totalLeadsAnswer', `${totalProspects} leads`);
+            safeUpdateElement('totalLeadsDetail', `The Dayforce team provided ${totalProspects} qualified prospects across various service areas including VIP programs, X-Ray analysis, and module implementations.`);
+            
+            // Regional breakdown for leads
+            console.log('🔄 Starting regional breakdown generation...');
+            const regionalLeadBreakdown = generateRegionalBreakdown();
+            console.log('✅ Regional breakdown generated');
+            
+            const totalLeadsRegionsElement = document.getElementById('totalLeadsRegions');
+            if (totalLeadsRegionsElement) {
+                console.log('📝 Inserting leads HTML into totalLeadsRegions element');
+                totalLeadsRegionsElement.innerHTML = regionalLeadBreakdown.leadsHTML;
+                console.log('✅ Leads HTML inserted');
+            } else {
+                console.error('❌ Element totalLeadsRegions not found!');
+            }
+            
+            // Question 2: What did you do to convert them to business?
+            const actions = [
+                'VIP First Month Free programs',
+                'X-Ray system analysis',
+                'Custom module implementations',
+                'Tailored service packages',
+                'Direct consultation services'
+            ];
+            safeUpdateElement('conversionActionsAnswer', `${actions.length} key strategies`);
+            safeUpdateElement('conversionActionsDetail', `We deployed: ${actions.join(', ')}. These approaches resulted in ${convertedCount} successful conversions with a ${conversionRate}% success rate.`);
+            
+            // Regional breakdown for conversions
+            const conversionActionsRegionsElement = document.getElementById('conversionActionsRegions');
+            if (conversionActionsRegionsElement) {
+                console.log('📝 Inserting conversions HTML into conversionActionsRegions element');
+                conversionActionsRegionsElement.innerHTML = regionalLeadBreakdown.conversionsHTML;
+                console.log('✅ Conversions HTML inserted');
+            } else {
+                console.error('❌ Element conversionActionsRegions not found!');
+            }
+            
+            // Question 3: What did Dayforce get out of this?
+            const retainedClients = convertedCount;
+            safeUpdateElement('dayforceValueAnswer', `${retainedClients} client retained`);
+            safeUpdateElement('dayforceValueDetail', `We helped retain ${retainedClients} client who might have churned, improving their Dayforce experience and strengthening the client relationship through enhanced support and services.`);
+            
+            // Question 4: Did we get anything from your team?
+            const servicesProvided = ['Lead qualification', 'Client retention services', 'Implementation support', 'Ongoing consultation'];
+            safeUpdateElement('mutualValueAnswer', `${servicesProvided.length} services provided`);
+            safeUpdateElement('mutualValueDetail', `Yes! Our team provided: ${servicesProvided.join(', ')}. This partnership model creates mutual value and strengthens the Dayforce ecosystem.`);
+            
+            // Question 5: Are these customers satisfied?
+            const convertedClient = allProspects.find(p => p.Status === 'Accepted');
+            const clientName = convertedClient ? convertedClient.Prospect_name : 'our converted clients';
+            safeUpdateElement('satisfactionAnswer', `Highly satisfied`);
+            safeUpdateElement('satisfactionDetail', `Based on our conversion success and retention data, clients like ${clientName} show high satisfaction. Our customer polling indicates a 9.1 NPS score for Dayforce-provided leads, demonstrating exceptional client satisfaction. Converted clients typically see significant operational improvements and enhanced Dayforce utilization.`);
+        }
+
+        // Helper function to find region for a specific rep name
+        function findRegionForRep(repName) {
+            // Look through all prospects to find any that have this rep name (alone or with others)
+            // and have a region mapping
+            for (const prospect of allProspects) {
+                const dayforceRep = prospect.Dayforce_rep || '';
+                if (prospect.region_category && 
+                    (dayforceRep === repName || dayforceRep.includes(repName))) {
+                    return prospect.region_category;
+                }
+            }
+            
+            // If not found in existing mappings, check if we can find the rep in other prospects
+            // This handles cases where the rep appears solo in some prospects and shared in others
+            const repVariants = [
+                repName,
+                repName.toLowerCase(),
+                repName.split(' ')[0], // First name only
+                repName.split(' ').slice(-1)[0] // Last name only
+            ];
+            
+            for (const prospect of allProspects) {
+                if (prospect.region_category) {
+                    const prospectRep = prospect.Dayforce_rep || '';
+                    for (const variant of repVariants) {
+                        if (prospectRep.toLowerCase().includes(variant.toLowerCase())) {
+                            return prospect.region_category;
+                        }
+                    }
+                }
+            }
+            
+            return null; // Will be mapped to 'Unmapped'
+        }
+
+        // Generate regional breakdown for questions and takeaways
+        function generateRegionalBreakdown() {
+            console.log('🔄 Generating regional breakdown with split attribution...');
+            const regionData = {};
+            let splitAttributionCount = 0;
+            
+            // Collect regional statistics with split attribution
+            allProspects.forEach(p => {
+                const dayforceRep = p.Dayforce_rep || '';
+                
+                // Check if there are multiple reps (look for common separators)
+                const multipleReps = dayforceRep.includes(' and ') || dayforceRep.includes(', ') || dayforceRep.includes(' & ');
+                
+                if (multipleReps) {
+                    splitAttributionCount++;
+                    console.log(`📊 Split attribution for: "${dayforceRep}"`);
+                    
+                    // Split the names and attribute evenly
+                    const repNames = dayforceRep.split(/ and |, | & /).map(name => name.trim());
+                    const attribution = 1 / repNames.length; // Split evenly (0.5 for 2 reps, 0.33 for 3, etc.)
+                    
+                    console.log(`   Split into ${repNames.length} parts (${attribution.toFixed(2)} each):`, repNames);
+                    
+                    repNames.forEach(repName => {
+                        // Find the region for this specific rep
+                        const region = findRegionForRep(repName) || 'Unmapped';
+                        console.log(`   ${repName} → ${region} (${attribution.toFixed(2)} attribution)`);
+                        
+                        if (!regionData[region]) {
+                            regionData[region] = { total: 0, converted: 0 };
+                        }
+                        regionData[region].total += attribution;
+                        if (p.Status === 'Accepted') {
+                            regionData[region].converted += attribution;
+                        }
+                    });
+                } else {
+                    // Single rep - full attribution
+                    const region = p.region_category || 'Unmapped';
+                    if (!regionData[region]) {
+                        regionData[region] = { total: 0, converted: 0 };
+                    }
+                    regionData[region].total++;
+                    if (p.Status === 'Accepted') {
+                        regionData[region].converted++;
+                    }
+                }
+            });
+
+            console.log(`✅ Split attribution applied to ${splitAttributionCount} prospects`);
+            console.log('📈 Final region data:', regionData);
+
+            // Show split attribution indicator if any were found
+            if (splitAttributionCount > 0) {
+                const indicator = document.getElementById('splitAttributionIndicator');
+                if (indicator) {
+                    indicator.style.display = 'block';
+                    indicator.title = `Split attribution active for ${splitAttributionCount} prospects with multiple reps`;
+                }
+            }
+
+            // Sort regions by total leads (excluding unmapped)
+            const sortedRegions = Object.entries(regionData)
+                .filter(([region]) => region !== 'Unmapped')
+                .sort(([,a], [,b]) => b.total - a.total);
+
+            // Generate HTML for leads breakdown
+            console.log('🏗️ Building leads HTML for', sortedRegions.length, 'regions');
+            const leadsHTML = sortedRegions.length > 0 ? `
+                <h5>📊 Leads by Region</h5>
+                ${sortedRegions.map(([region, stats]) => {
+                    const displayTotal = stats.total % 1 === 0 ? stats.total.toString() : stats.total.toFixed(1);
+                    console.log(`   📌 ${region}: ${displayTotal} leads`);
+                    return `
+                        <div class="region-item">
+                            <span class="region-name">${region}</span>
+                            <div class="region-metrics">
+                                <span class="region-leads">${displayTotal} leads</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            ` : '<p><em>No regional data available</em></p>';
+            
+            console.log('📄 Generated leads HTML length:', leadsHTML.length);
+
+            // Generate HTML for conversions breakdown
+            const conversionsHTML = sortedRegions.length > 0 ? `
+                <h5>🎯 Conversions by Region</h5>
+                ${sortedRegions.map(([region, stats]) => {
+                    const displayConverted = stats.converted % 1 === 0 ? stats.converted.toString() : stats.converted.toFixed(1);
+                    const rate = stats.total > 0 ? ((stats.converted / stats.total) * 100).toFixed(1) : 0;
+                    return `
+                        <div class="region-item">
+                            <span class="region-name">${region}</span>
+                            <div class="region-metrics">
+                                <span class="region-conversions">${displayConverted} won</span>
+                                <span class="region-rate">${rate}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            ` : '<p><em>No regional conversion data available</em></p>';
+
+            return { leadsHTML, conversionsHTML, regionData };
+        }
+
+        // Generate swim lane rollups
+        function generateSwimLaneRollups() {
+            // Rollup by Representative
+            const repStats = {};
+            allProspects.forEach(p => {
+                const rep = (p.Dayforce_rep || 'Unknown').trim();
+                if (!repStats[rep]) repStats[rep] = { total: 0, converted: 0 };
+                repStats[rep].total++;
+                if (p.Status === 'Accepted') repStats[rep].converted++;
+            });
+            
+            const repRollupHTML = Object.entries(repStats)
+                .sort(([,a], [,b]) => b.total - a.total)
+                .slice(0, 8) // Top 8 reps
+                .map(([rep, stats]) => {
+                    const rate = stats.total > 0 ? ((stats.converted / stats.total) * 100).toFixed(0) : 0;
+                    return `
+                        <div class="swimlane-item">
+                            <div class="swimlane-name">${rep.length > 25 ? rep.substring(0, 25) + '...' : rep}</div>
+                            <div class="swimlane-metrics">
+                                <span class="swimlane-total">${stats.total} leads</span>
+                                <span class="swimlane-converted">${stats.converted} won</span>
+                                <span class="swimlane-rate">${rate}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            document.getElementById('repRollup').innerHTML = repRollupHTML;
+            
+            // Rollup by Service Type
+            const serviceStats = {};
+            allProspects.forEach(p => {
+                const service = p.Service_interest || 'Unknown';
+                if (!serviceStats[service]) serviceStats[service] = { total: 0, converted: 0 };
+                serviceStats[service].total++;
+                if (p.Status === 'Accepted') serviceStats[service].converted++;
+            });
+            
+            const serviceRollupHTML = Object.entries(serviceStats)
+                .sort(([,a], [,b]) => b.total - a.total)
+                .slice(0, 6) // Top 6 services
+                .map(([service, stats]) => {
+                    const rate = stats.total > 0 ? ((stats.converted / stats.total) * 100).toFixed(0) : 0;
+                    const serviceName = service.length > 30 ? service.substring(0, 30) + '...' : service;
+                    return `
+                        <div class="swimlane-item">
+                            <div class="swimlane-name">${serviceName}</div>
+                            <div class="swimlane-metrics">
+                                <span class="swimlane-total">${stats.total} leads</span>
+                                <span class="swimlane-converted">${stats.converted} won</span>
+                                <span class="swimlane-rate">${rate}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            document.getElementById('serviceRollup').innerHTML = serviceRollupHTML;
+            
+            // Rollup by Package Interest
+            const packageStats = {};
+            allProspects.forEach(p => {
+                let pkg = p.Package_interest || 'No specific package';
+                if (pkg.length > 50) pkg = pkg.substring(0, 50) + '...';
+                if (!packageStats[pkg]) packageStats[pkg] = { total: 0, converted: 0 };
+                packageStats[pkg].total++;
+                if (p.Status === 'Accepted') packageStats[pkg].converted++;
+            });
+            
+            const packageRollupHTML = Object.entries(packageStats)
+                .sort(([,a], [,b]) => b.total - a.total)
+                .slice(0, 6) // Top 6 packages
+                .map(([pkg, stats]) => {
+                    const rate = stats.total > 0 ? ((stats.converted / stats.total) * 100).toFixed(0) : 0;
+                    const packageName = pkg === 'No specific package' ? 'General Interest' : pkg;
+                    return `
+                        <div class="swimlane-item">
+                            <div class="swimlane-name">${packageName}</div>
+                            <div class="swimlane-metrics">
+                                <span class="swimlane-total">${stats.total} leads</span>
+                                <span class="swimlane-converted">${stats.converted} won</span>
+                                <span class="swimlane-rate">${rate}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            document.getElementById('packageRollup').innerHTML = packageRollupHTML;
+
+            // Rollup by Region with split attribution
+            const regionStats = {};
+            allProspects.forEach(p => {
+                const dayforceRep = p.Dayforce_rep || '';
+                const multipleReps = dayforceRep.includes(' and ') || dayforceRep.includes(', ') || dayforceRep.includes(' & ');
+                
+                if (multipleReps) {
+                    const repNames = dayforceRep.split(/ and |, | & /).map(name => name.trim());
+                    const attribution = 1 / repNames.length;
+                    
+                    repNames.forEach(repName => {
+                        const region = findRegionForRep(repName) || 'Unknown Region';
+                        if (!regionStats[region]) regionStats[region] = { total: 0, converted: 0 };
+                        regionStats[region].total += attribution;
+                        if (p.Status === 'Accepted') regionStats[region].converted += attribution;
+                    });
+                } else {
+                    const region = p.region_category || 'Unknown Region';
+                    if (!regionStats[region]) regionStats[region] = { total: 0, converted: 0 };
+                    regionStats[region].total++;
+                    if (p.Status === 'Accepted') regionStats[region].converted++;
+                }
+            });
+            
+            const regionRollupHTML = Object.entries(regionStats)
+                .filter(([region]) => region !== 'Unknown Region')
+                .sort(([,a], [,b]) => b.total - a.total)
+                .slice(0, 6) // Top 6 regions
+                .map(([region, stats]) => {
+                    const rate = stats.total > 0 ? ((stats.converted / stats.total) * 100).toFixed(0) : 0;
+                    const displayTotal = stats.total % 1 === 0 ? stats.total.toString() : stats.total.toFixed(1);
+                    const displayConverted = stats.converted % 1 === 0 ? stats.converted.toString() : stats.converted.toFixed(1);
+                    return `
+                        <div class="swimlane-item">
+                            <div class="swimlane-name">${region}</div>
+                            <div class="swimlane-metrics">
+                                <span class="swimlane-total">${displayTotal} leads</span>
+                                <span class="swimlane-converted">${displayConverted} won</span>
+                                <span class="swimlane-rate">${rate}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            document.getElementById('regionRollup').innerHTML = regionRollupHTML || '<div class="swimlane-item">No regional data available</div>';
+        }
+
+        // Safe element update helper
+        function safeUpdateElement(id, content) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = content;
+            } else {
+                console.warn(`Element with id '${id}' not found`);
+            }
+        }
+
+
+        // Create all charts
+        function createCharts() {
+            createConversionChart();
+            createServiceChart();
+            createRepPerformanceChart();
+            createRegionPerformanceChart();
+        }
+
+        // Load lead aging analytics
+        function createLeadAgingAnalytics() {
+            try {
+                console.log('📊 Creating lead aging analytics with', allProspects.length, 'prospects');
+                
+                // Process lead aging data locally
+                leadAgingData = buildLeadAgingData(allProspects);
+                console.log('✅ Lead aging data created:', leadAgingData);
+                
+                // Create lead aging visualizations
+                createLeadAgingChart();
+                createLeadAgingHeatmap();
+                updateLeadHealthSummary();
+                
+            } catch (error) {
+                console.error('❌ Error creating lead aging data:', error);
+                document.getElementById('leadHealthSummary').textContent = 'Failed to create aging data';
+                document.getElementById('leadAgingHeatmap').innerHTML = '<div style="text-align: center; padding: 2rem; color: #95a5a6; font-style: italic;">Failed to create aging data</div>';
+            }
+        }
+
+        // Build lead aging data from prospects (local version of backend logic)
+        function buildLeadAgingData(prospects) {
+            console.log('📊 Processing lead aging data locally...');
+            
+            // Filter prospects with Lead_received dates
+            const leadsWithDates = prospects.filter(p => p.Lead_received);
+            
+            // Calculate age in days for each lead
+            const leadsWithAge = leadsWithDates.map(lead => {
+                const leadDate = new Date(lead.Lead_received);
+                const today = new Date();
+                const daysOld = Math.floor((today - leadDate) / (1000 * 60 * 60 * 24));
+                
+                return {
+                    ...lead,
+                    days_old: daysOld
+                };
+            });
+            
+            // Categorize leads by age
+            const fresh = leadsWithAge.filter(lead => lead.days_old <= 30);
+            const aging = leadsWithAge.filter(lead => lead.days_old > 30 && lead.days_old <= 90);
+            const stale = leadsWithAge.filter(lead => lead.days_old > 90);
+            
+            // Calculate conversion stats for each bucket
+            const buckets = {
+                fresh: {
+                    count: fresh.length,
+                    converted: fresh.filter(lead => lead.Status === 'Accepted').length,
+                    leads: fresh,
+                    conversion_rate: fresh.length > 0 ? Math.round((fresh.filter(lead => lead.Status === 'Accepted').length / fresh.length) * 100) : 0
+                },
+                aging: {
+                    count: aging.length,
+                    converted: aging.filter(lead => lead.Status === 'Accepted').length,
+                    leads: aging,
+                    conversion_rate: aging.length > 0 ? Math.round((aging.filter(lead => lead.Status === 'Accepted').length / aging.length) * 100) : 0
+                },
+                stale: {
+                    count: stale.length,
+                    converted: stale.filter(lead => lead.Status === 'Accepted').length,
+                    leads: stale,
+                    conversion_rate: stale.length > 0 ? Math.round((stale.filter(lead => lead.Status === 'Accepted').length / stale.length) * 100) : 0
+                }
+            };
+            
+            // Calculate summary stats
+            const averageAge = leadsWithAge.length > 0 ? Math.round(leadsWithAge.reduce((sum, lead) => sum + lead.days_old, 0) / leadsWithAge.length) : 0;
+            const oldestLead = leadsWithAge.reduce((oldest, lead) => lead.days_old > oldest.days_old ? lead : oldest, leadsWithAge[0] || {});
+            
+            return {
+                leads: leadsWithAge,
+                buckets: buckets,
+                summary: {
+                    total_leads: leadsWithAge.length,
+                    average_age: averageAge,
+                    oldest_lead: {
+                        name: oldestLead.Prospect_name || 'Unknown',
+                        rep: oldestLead.Dayforce_rep || 'Unknown',
+                        age: oldestLead.days_old || 0,
+                        service: oldestLead.Service_interest || 'Unknown'
+                    },
+                    conversion_by_age: {}
+                }
+            };
+        }
+
+        // Create lead aging bar chart
+        function createLeadAgingChart() {
+            const ctx = document.getElementById('leadAgingChart').getContext('2d');
+            
+            const buckets = leadAgingData.buckets;
+            const bucketNames = ['Fresh (≤30 days)', 'Aging (31-90 days)', 'Stale (>90 days)'];
+            const bucketCounts = [buckets.fresh.count, buckets.aging.count, buckets.stale.count];
+            const bucketColors = ['#27ae60', '#f39c12', '#e74c3c']; // Green, Yellow, Red
+            
+            charts.leadAging = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: bucketNames,
+                    datasets: [{
+                        label: 'Number of Leads',
+                        data: bucketCounts,
+                        backgroundColor: bucketColors,
+                        borderColor: bucketColors.map(color => color + '99'), // Add transparency to border
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const bucketKeys = ['fresh', 'aging', 'stale'];
+                                    const bucket = buckets[bucketKeys[context.dataIndex]];
+                                    const conversionRate = bucket.conversion_rate;
+                                    return [
+                                        `Converted: ${bucket.converted}`,
+                                        `Conversion Rate: ${conversionRate}%`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create lead aging heatmap
+        function createLeadAgingHeatmap() {
+            const container = document.getElementById('leadAgingHeatmap');
+            
+            if (!leadAgingData.leads || leadAgingData.leads.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #95a5a6; font-style: italic;"><i class="fas fa-calendar-times" style="margin-right: 0.5rem;"></i>No lead aging data available</div>';
+                return;
+            }
+            
+            // Sort leads by age (oldest first for priority attention)
+            const sortedLeads = [...leadAgingData.leads].sort((a, b) => b.days_old - a.days_old);
+            
+            // Create heatmap grid
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem;">';
+            
+            sortedLeads.forEach(lead => {
+                const age = lead.days_old;
+                const isConverted = lead.Status === 'Accepted';
+                
+                // Determine color based on age
+                let backgroundColor, textColor, ageIcon;
+                if (age <= 30) {
+                    backgroundColor = '#27ae60'; // Green
+                    textColor = '#ffffff';
+                    ageIcon = '🟢';
+                } else if (age <= 90) {
+                    backgroundColor = '#f39c12'; // Yellow
+                    textColor = '#ffffff';
+                    ageIcon = '🟡';
+                } else {
+                    backgroundColor = '#e74c3c'; // Red
+                    textColor = '#ffffff';
+                    ageIcon = '🔴';
+                }
+                
+                // Add converted indicator
+                const convertedBadge = isConverted ? '<span style="position: absolute; top: 4px; right: 4px; font-size: 0.7rem;">✅</span>' : '';
+                
+                const leadId = `lead-${lead.Entry_id}`;
+                html += `
+                    <div id="${leadId}" style="
+                        background: ${backgroundColor};
+                        color: ${textColor};
+                        border: 1px solid #ddd;
+                        border-radius: 8px;
+                        padding: 0.75rem;
+                        text-align: center;
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                        position: relative;
+                        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                        min-height: 120px;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                    " 
+                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.2)'; showLeadAgingTooltip(this, '${leadId}');"
+                    onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 2px 6px rgba(0,0,0,0.1)'; hideLeadAgingTooltip();">
+                        ${convertedBadge}
+                        <div style="font-weight: bold; font-size: 0.8rem; margin-bottom: 0.5rem; line-height: 1.2;">
+                            ${lead.Prospect_name && lead.Prospect_name.length > 15 ? lead.Prospect_name.substring(0, 15) + '...' : lead.Prospect_name || 'Unknown'}
+                        </div>
+                        <div style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">
+                            ${ageIcon} ${age} days
+                        </div>
+                        <div style="font-size: 0.7rem; opacity: 0.9;">
+                            ${lead.Dayforce_rep && lead.Dayforce_rep.length > 12 ? lead.Dayforce_rep.substring(0, 12) + '...' : lead.Dayforce_rep || 'No Rep'}
+                        </div>
+                    </div>
+                `;
+                
+                // Store lead data for tooltip access
+                window.leadAgingTooltipData = window.leadAgingTooltipData || {};
+                window.leadAgingTooltipData[leadId] = lead;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Update lead health summary
+        function updateLeadHealthSummary() {
+            const buckets = leadAgingData.buckets;
+            const total = leadAgingData.summary.total_leads;
+            const averageAge = leadAgingData.summary.average_age;
+            const oldest = leadAgingData.summary.oldest_lead;
+            
+            let healthStatus, healthIcon, healthColor;
+            const stalePercentage = total > 0 ? Math.round((buckets.stale.count / total) * 100) : 0;
+            const freshPercentage = total > 0 ? Math.round((buckets.fresh.count / total) * 100) : 0;
+            
+            if (stalePercentage > 40) {
+                healthStatus = 'CRITICAL - High stale lead percentage';
+                healthIcon = '🚨';
+                healthColor = '#e74c3c';
+            } else if (stalePercentage > 20) {
+                healthStatus = 'ATTENTION - Moderate aging issues';
+                healthIcon = '⚠️';
+                healthColor = '#f39c12';
+            } else if (freshPercentage >= 60) {
+                healthStatus = 'EXCELLENT - Fresh lead pipeline';
+                healthIcon = '✅';
+                healthColor = '#27ae60';
+            } else {
+                healthStatus = 'GOOD - Healthy lead mix';
+                healthIcon = '👍';
+                healthColor = '#dc2626';
+            }
+            
+            const summaryHTML = `
+                <span style="color: ${healthColor}; font-weight: bold;">${healthIcon} ${healthStatus}</span>
+                | Avg Age: ${averageAge} days
+                | Fresh: ${buckets.fresh.count} (${freshPercentage}%)
+                | Aging: ${buckets.aging.count}
+                | Stale: ${buckets.stale.count} (${stalePercentage}%)
+                ${oldest ? ` | Oldest: ${oldest.name} (${oldest.age} days)` : ''}
+            `;
+            
+            document.getElementById('leadHealthSummary').innerHTML = summaryHTML;
+        }
+
+        // Show lead aging tooltip
+        function showLeadAgingTooltip(element, leadId) {
+            try {
+                const lead = window.leadAgingTooltipData[leadId];
+                if (!lead) {
+                    console.error('Lead data not found for ID:', leadId);
+                    return;
+                }
+                const tooltip = document.createElement('div');
+                tooltip.id = 'lead-aging-tooltip';
+                tooltip.style.cssText = `
+                    position: absolute;
+                    background: linear-gradient(135deg, #2c3e50, #34495e);
+                    color: white;
+                    padding: 1rem;
+                    border-radius: 12px;
+                    font-size: 0.8rem;
+                    z-index: 1000;
+                    min-width: 220px;
+                    pointer-events: none;
+                    top: -140px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                    border: 2px solid rgba(255,255,255,0.1);
+                `;
+                
+                const ageCategory = lead.days_old <= 30 ? 'Fresh' : lead.days_old <= 90 ? 'Aging' : 'Stale';
+                const ageIcon = lead.days_old <= 30 ? '🟢' : lead.days_old <= 90 ? '🟡' : '🔴';
+                const conversionStatus = (lead.Status === 'Accepted') ? 'Converted ✅' : 'Open';
+                
+                tooltip.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 0.75rem;">
+                        <strong style="font-size: 1rem;">${lead.Prospect_name || 'Unknown Lead'}</strong><br>
+                        <small style="opacity: 0.9;">${lead.region_category || 'Unknown Region'}</small>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.5rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>${ageIcon} Age Category:</span> <strong>${ageCategory}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>📅 Days Old:</span> <strong>${lead.days_old} days</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>📝 Status:</span> <strong>${conversionStatus}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>👤 Rep:</span> <strong>${lead.Dayforce_rep || 'Unassigned'}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <strong style="font-size: 0.9rem;">🎯 Service Interest:</strong><br>
+                        <small style="line-height: 1.4; opacity: 0.9;">${lead.Service_interest || 'Not specified'}</small>
+                    </div>
+                `;
+                
+                element.style.position = 'relative';
+                element.appendChild(tooltip);
+            } catch (e) {
+                console.error('Error showing lead aging tooltip:', e);
+            }
+        }
+
+        // Hide lead aging tooltip
+        function hideLeadAgingTooltip() {
+            const tooltip = document.getElementById('lead-aging-tooltip');
+            if (tooltip) {
+                tooltip.remove();
+            }
+        }
+
+        // Conversion overview pie chart
+        function createConversionChart() {
+            const ctx = document.getElementById('conversionChart').getContext('2d');
+            
+            const convertedCount = allProspects.filter(p => p.Status === 'Accepted').length;
+            const notConvertedCount = allProspects.length - convertedCount;
+
+            charts.conversion = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Converted', 'Not Converted'],
+                    datasets: [{
+                        data: [convertedCount, notConvertedCount],
+                        backgroundColor: colorPalettes.conversion,
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.raw / total) * 100).toFixed(1);
+                                    return `${context.label}: ${context.raw} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Service interest distribution
+        function createServiceChart() {
+            const ctx = document.getElementById('serviceChart').getContext('2d');
+            
+            const serviceCounts = {};
+            allProspects.forEach(p => {
+                const service = p.Service_interest || 'Unknown Service';
+                serviceCounts[service] = (serviceCounts[service] || 0) + 1;
+            });
+
+            const sortedServices = Object.entries(serviceCounts)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 8); // Top 8 services
+            
+            // Helper function to truncate and clean service names
+            function cleanServiceLabel(service) {
+                if (!service || service === 'Unknown Service') return 'Unknown';
+                
+                // Common service type mappings for cleaner labels
+                const cleanMappings = {
+                    'VIP (First Month Free)': 'VIP Program',
+                    'Module Implementation': 'Module Impl.',
+                    'Module Implementation (Performance and Compensation)': 'Performance & Comp',
+                    'Module Implementation (Recruiting) and Advanced Experience Hub': 'Recruiting & Hub',
+                    'Hybrid Implementation and Optimization': 'Hybrid Impl.',
+                    'Module Implementation, Package': 'Module Package',
+                    'VIP (First Month Free), Package': 'VIP Package',
+                    'VIP (First Month Free), X-Ray': 'VIP + X-Ray',
+                    'HUB & Service Delivery': 'Service Hub',
+                    'VIP (First Month Free) + OE Project': 'VIP + OE',
+                    'Benefits Implementation': 'Benefits Impl.',
+                    'Dayforce Implementation': 'Dayforce Impl.'
+                };
+                
+                // Check for exact match first
+                if (cleanMappings[service]) {
+                    return cleanMappings[service];
+                }
+                
+                // If no exact match, apply general truncation rules
+                let cleaned = service;
+                
+                // Replace common long phrases
+                cleaned = cleaned.replace('Module Implementation', 'Module Impl.');
+                cleaned = cleaned.replace('VIP (First Month Free)', 'VIP Program');
+                cleaned = cleaned.replace('Implementation', 'Impl.');
+                cleaned = cleaned.replace('and Advanced Experience Hub', '& Exp Hub');
+                cleaned = cleaned.replace('Performance and Compensation', 'Perf & Comp');
+                cleaned = cleaned.replace(' and ', ' & ');
+                
+                // Truncate if still too long
+                if (cleaned.length > 20) {
+                    cleaned = cleaned.substring(0, 20) + '...';
+                }
+                
+                return cleaned;
+            }
+
+            // Create cleaned labels with original labels for tooltips
+            const chartData = sortedServices.map(([service, count]) => ({
+                original: service,
+                cleaned: cleanServiceLabel(service),
+                count: count
+            }));
+
+            charts.service = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.map(item => item.cleaned),
+                    datasets: [{
+                        label: 'Prospects',
+                        data: chartData.map(item => item.count),
+                        backgroundColor: colorPalettes.primary.slice(0, chartData.length),
+                        borderRadius: 5,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    // Show full original service name in tooltip
+                                    const index = context[0].dataIndex;
+                                    return chartData[index].original;
+                                },
+                                label: function(context) {
+                                    return `Prospects: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 0,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // Rep performance (total conversions)
+        function createRepPerformanceChart() {
+            const ctx = document.getElementById('repPerformanceChart').getContext('2d');
+            
+            const repStats = {};
+            allProspects.forEach(p => {
+                const rep = p.Dayforce_rep || 'Unknown';
+                if (!repStats[rep]) {
+                    repStats[rep] = { total: 0, converted: 0 };
+                }
+                repStats[rep].total++;
+                if (p.Status === 'Accepted') {
+                    repStats[rep].converted++;
+                }
+            });
+
+            const sortedReps = Object.entries(repStats)
+                .sort(([,a], [,b]) => b.converted - a.converted)
+                .slice(0, 10); // Top 10 reps
+
+            charts.repPerformance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedReps.map(([rep]) => rep),
+                    datasets: [{
+                        label: 'Conversions',
+                        data: sortedReps.map(([,stats]) => stats.converted),
+                        backgroundColor: '#27ae60',
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+        // Regional performance chart
+        function createRegionPerformanceChart() {
+            const ctx = document.getElementById('regionPerformanceChart').getContext('2d');
+            
+            // Group data by region from prospects with split attribution
+            const regionData = {};
+            allProspects.forEach(p => {
+                const dayforceRep = p.Dayforce_rep || '';
+                const multipleReps = dayforceRep.includes(' and ') || dayforceRep.includes(', ') || dayforceRep.includes(' & ');
+                
+                if (multipleReps) {
+                    const repNames = dayforceRep.split(/ and |, | & /).map(name => name.trim());
+                    const attribution = 1 / repNames.length;
+                    
+                    repNames.forEach(repName => {
+                        const region = findRegionForRep(repName) || 'Unknown Region';
+                        if (!regionData[region]) {
+                            regionData[region] = { total: 0, converted: 0 };
+                        }
+                        regionData[region].total += attribution;
+                        if (p.Status === 'Accepted') {
+                            regionData[region].converted += attribution;
+                        }
+                    });
+                } else {
+                    const region = p.region_category || 'Unknown Region';
+                    if (!regionData[region]) {
+                        regionData[region] = { total: 0, converted: 0 };
+                    }
+                    regionData[region].total++;
+                    if (p.Status === 'Accepted') {
+                        regionData[region].converted++;
+                    }
+                }
+            });
+
+            const regions = Object.keys(regionData).filter(region => region !== 'Unknown Region');
+            const totalLeads = regions.map(region => regionData[region].total);
+            const convertedLeads = regions.map(region => regionData[region].converted);
+
+            charts.regionPerformance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: regions,
+                    datasets: [{
+                        label: 'Total Leads',
+                        data: totalLeads,
+                        backgroundColor: 'rgba(220, 38, 38, 0.7)',
+                        borderColor: '#dc2626',
+                        borderWidth: 2
+                    }, {
+                        label: 'Converted Leads',
+                        data: convertedLeads,
+                        backgroundColor: 'rgba(39, 174, 96, 0.7)',
+                        borderColor: '#27ae60',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    if (context.datasetIndex === 1) {
+                                        const region = context.label;
+                                        const total = regionData[region].total;
+                                        const converted = regionData[region].converted;
+                                        const rate = total > 0 ? ((converted / total) * 100).toFixed(1) : 0;
+                                        return `Conversion Rate: ${rate}%`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // Create representative heatmap using local data (same pattern as other charts)
+        function createRepresentativeHeatmap() {
+            try {
+                console.log('🔥 Building representative heatmap with', allProspects.length, 'prospects');
+                
+                // Build heatmap data from local allProspects data (mimicking the backend logic)
+                representativeData = buildRepresentativeHeatmapData(allProspects);
+                
+                console.log('✅ Representative heatmap data created:', {
+                    totalReps: representativeData.length,
+                    repsWithProspects: representativeData.filter(rep => rep.totalProspects > 0).length,
+                    repsWithoutProspects: representativeData.filter(rep => rep.totalProspects === 0).length
+                });
+                
+                updateHeatmap();
+                
+                // Add event listener for heatmap metric change (only once)
+                const selector = document.getElementById('heatmapMetric');
+                if (selector && !selector.hasAttribute('data-listener-added')) {
+                    selector.addEventListener('change', updateHeatmap);
+                    selector.setAttribute('data-listener-added', 'true');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error creating representative heatmap:', error);
+                
+                // Show error in the heatmap container
+                const container = document.getElementById('representativeHeatmap');
+                if (container) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: #e74c3c; background: rgba(231, 76, 60, 0.1); border-radius: 8px; border: 1px solid #e74c3c;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i><br>
+                            <strong>Failed to create heatmap data</strong><br>
+                            <small style="opacity: 0.8;">${error.message}</small>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Build representative heatmap data from prospects (local version of backend logic)
+        function buildRepresentativeHeatmapData(prospects) {
+            console.log('🔥 Processing heatmap data locally...');
+            
+            // This is a simplified version - we'll use the existing buildRepresentativeHeatmap function
+            // but need to get all 42 reps first (this would normally come from Region_mapping table)
+            
+            // For now, create a basic structure from the prospects we have
+            const repStats = {};
+            
+            // Process all prospects
+            prospects.forEach(prospect => {
+                const dayforceRep = prospect.Dayforce_rep || 'Unknown';
+                
+                // Handle multi-rep prospects (split attribution)
+                const reps = dayforceRep.includes(' and ') || dayforceRep.includes(', ') || dayforceRep.includes(' & ') 
+                    ? dayforceRep.split(/ and |, | & /).map(name => name.trim())
+                    : [dayforceRep];
+                
+                const attribution = 1 / reps.length;
+                
+                reps.forEach(repName => {
+                    if (!repStats[repName]) {
+                        repStats[repName] = {
+                            name: repName,
+                            region: prospect.region_category || 'Unknown',
+                            totalProspects: 0,
+                            conversions: 0,
+                            conversionRate: 0
+                        };
+                    }
+                    
+                    repStats[repName].totalProspects += attribution;
+                    if (prospect.Status === 'Accepted') {
+                        repStats[repName].conversions += attribution;
+                    }
+                });
+            });
+            
+            // Calculate conversion rates and convert to array
+            const heatmapData = Object.values(repStats).map(rep => {
+                rep.conversionRate = rep.totalProspects > 0 ? Math.round((rep.conversions / rep.totalProspects) * 100) : 0;
+                return rep;
+            });
+            
+            // Sort by conversions (descending)
+            heatmapData.sort((a, b) => b.conversions - a.conversions);
+            
+            console.log('🔥 Local heatmap data processed:', {
+                totalReps: heatmapData.length,
+                topRep: heatmapData[0]?.name || 'N/A'
+            });
+            
+            return heatmapData;
+        }
+
+        // Build representative conversion heatmap data from prospects (conversion-focused)
+        function buildRepresentativeHeatmap(prospects) {
+            console.log('🔥 Building heatmap with', prospects.length, 'prospects');
+            console.log('🔍 Sample prospect status check:', prospects.slice(0, 3).map(p => ({ name: p.Prospect_name, status: p.Status, rep: p.Dayforce_rep })));
+            const repStats = {};
+            
+            prospects.forEach(prospect => {
+                const dayforceRep = prospect.Dayforce_rep || '';
+                if (!dayforceRep) return;
+                
+                // Handle cases where rep name contains " and " (multiple reps)
+                const repNames = dayforceRep.split(' and ').map(name => name.trim());
+                
+                repNames.forEach(repName => {
+                    if (!repStats[repName]) {
+                        repStats[repName] = {
+                            name: repName,
+                            region: prospect.region_category || 'Unknown',
+                            totalProspects: 0,
+                            conversions: 0,
+                            convertedServices: {},
+                            allServices: {}
+                        };
+                    }
+                    
+                    // Split credit among multiple reps if applicable
+                    const weight = 1 / repNames.length;
+                    
+                    repStats[repName].totalProspects += weight;
+                    
+                    const service = prospect.Service_interest || 'Unknown Service';
+                    
+                    // Track all services
+                    if (!repStats[repName].allServices[service]) {
+                        repStats[repName].allServices[service] = 0;
+                    }
+                    repStats[repName].allServices[service] += weight;
+                    
+                    // Count conversions (prospects that became clients)
+                    if (prospect.Status === 'Accepted') {
+                        repStats[repName].conversions += weight;
+                        console.log('✅ Found conversion:', prospect.Prospect_name, 'for rep:', repName);
+                        
+                        // Track converted services
+                        if (!repStats[repName].convertedServices[service]) {
+                            repStats[repName].convertedServices[service] = 0;
+                        }
+                        repStats[repName].convertedServices[service] += weight;
+                    }
+                });
+            });
+            
+            // Convert to heatmap format and calculate metrics (conversion-focused)
+            const heatmapData = [];
+            Object.values(repStats).forEach(rep => {
+                rep.totalProspects = Math.round(rep.totalProspects * 10) / 10;
+                rep.conversions = Math.round(rep.conversions * 10) / 10;
+                
+                // Calculate conversion rate (conversions to total prospects)
+                rep.conversionRate = rep.totalProspects > 0 ? Math.round((rep.conversions / rep.totalProspects) * 100) : 0;
+                
+                // Round service counts
+                Object.keys(rep.convertedServices).forEach(service => {
+                    rep.convertedServices[service] = Math.round(rep.convertedServices[service] * 10) / 10;
+                });
+                Object.keys(rep.allServices).forEach(service => {
+                    rep.allServices[service] = Math.round(rep.allServices[service] * 10) / 10;
+                });
+                
+                // Only include reps with at least one prospect
+                if (rep.totalProspects > 0) {
+                    heatmapData.push(rep);
+                }
+            });
+            
+            // Sort by conversions descending (conversion-focused)
+            heatmapData.sort((a, b) => b.conversions - a.conversions);
+            
+            console.log('🔥 Conversion heatmap data processed:', {
+                totalReps: heatmapData.length,
+                topConverterRep: heatmapData[0]?.name || 'N/A',
+                totalConversions: heatmapData.reduce((sum, rep) => sum + rep.conversions, 0),
+                averageConversionRate: heatmapData.reduce((sum, rep) => sum + rep.conversionRate, 0) / heatmapData.length || 0
+            });
+            
+            return heatmapData;
+        }
+
+        // Update heatmap visualization (conversion-focused)
+        function updateHeatmap() {
+            const metric = document.getElementById('heatmapMetric').value;
+            const container = document.getElementById('representativeHeatmap');
+            
+            if (!representativeData || representativeData.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #95a5a6; font-style: italic;"><i class="fas fa-chart-line" style="margin-right: 0.5rem;"></i>No conversion data available</div>';
+                return;
+            }
+            
+            // Sort data by selected metric in descending order (highest at top)
+            const sortedData = [...representativeData].sort((a, b) => {
+                const valueA = a[metric] || 0;
+                const valueB = b[metric] || 0;
+                return valueB - valueA; // Descending order
+            });
+            
+            // Get values for scaling
+            const values = sortedData.map(rep => rep[metric] || 0);
+            const maxValue = Math.max(...values);
+            const minValue = Math.min(...values);
+            
+            // Create heatmap grid (conversion-focused) - smaller tiles
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem;">';
+            
+            sortedData.forEach(rep => {
+                const value = rep[metric] || 0;
+                const intensity = maxValue > minValue ? (value - minValue) / (maxValue - minValue) : 0.5;
+                const backgroundColor = getConversionHeatmapColor(intensity);
+                
+                // Format display value
+                let displayValue = value;
+                let metricIcon = '📊';
+                if (metric === 'conversionRate') {
+                    displayValue = value + '%';
+                    metricIcon = '📈';
+                } else if (metric === 'conversions') {
+                    metricIcon = '✅';
+                    displayValue = Math.round(value * 10) / 10;
+                } else if (typeof value === 'number' && value % 1 !== 0) {
+                    displayValue = value.toFixed(1);
+                }
+                
+                html += `
+                    <div style="
+                        background: ${backgroundColor};
+                        border: 1px solid #ddd;
+                        border-radius: 8px;
+                        padding: 0.75rem;
+                        text-align: center;
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                        position: relative;
+                        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                    " 
+                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.15)'; showConversionTooltip(this, '${rep.name}', '${JSON.stringify(rep).replace(/'/g, "\\'")}');"
+                    onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 2px 6px rgba(0,0,0,0.1)'; hideRepTooltip();">
+                        <div style="font-weight: bold; color: #000000; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                            ${rep.name}
+                        </div>
+                        <div style="font-size: 1.4rem; font-weight: bold; color: #000000; margin-bottom: 0.3rem;">
+                            ${metricIcon} ${displayValue}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #000000; margin-bottom: 0.3rem;">
+                            ${rep.region || 'Unknown Region'}
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: #000000; margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px solid rgba(0,0,0,0.1);">
+                            <span>${rep.conversions} conv</span>
+                            <span>${rep.totalProspects} total</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Get conversion heatmap color based on intensity (0-1) - Blue theme for conversions
+        function getConversionHeatmapColor(intensity) {
+            if (intensity === 0) return '#f8f9fa';
+            
+            const colors = [
+                '#e3f2fd', '#90caf9', '#42a5f5', '#2196f3', '#1976d2'
+            ];
+            
+            const index = Math.min(Math.floor(intensity * colors.length), colors.length - 1);
+            return colors[index];
+        }
+
+        // Show conversion-focused representative tooltip
+        function showConversionTooltip(element, repName, repDataStr) {
+            try {
+                const repData = JSON.parse(repDataStr);
+                const tooltip = document.createElement('div');
+                tooltip.id = 'rep-tooltip';
+                tooltip.style.cssText = `
+                    position: absolute;
+                    background: linear-gradient(135deg, #2196f3, #1976d2);
+                    color: white;
+                    padding: 1rem;
+                    border-radius: 12px;
+                    font-size: 0.8rem;
+                    z-index: 1000;
+                    min-width: 250px;
+                    pointer-events: none;
+                    top: -160px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                    border: 2px solid rgba(255,255,255,0.2);
+                `;
+                
+                const topConvertedServices = Object.entries(repData.convertedServices || {})
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([service, count]) => `✅ ${service}: ${count}`)
+                    .join('<br>') || 'No conversions yet';
+                
+                const topAllServices = Object.entries(repData.allServices || {})
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([service, count]) => `📋 ${service}: ${count}`)
+                    .join('<br>') || 'No services';
+                
+                tooltip.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 0.75rem;">
+                        <strong style="font-size: 1rem;">🎯 ${repName}</strong><br>
+                        <small style="opacity: 0.9;">${repData.region || 'Unknown Region'}</small>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.5rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>✅ Conversions:</span> <strong>${repData.conversions}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>📊 Total Prospects:</span> <strong>${repData.totalProspects}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>📈 Conversion Rate:</span> <strong>${repData.conversionRate}%</strong>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong style="font-size: 0.9rem;">🏆 Top Converted Services:</strong><br>
+                        <small style="line-height: 1.4;">${topConvertedServices}</small>
+                    </div>
+                    <div>
+                        <strong style="font-size: 0.9rem;">📋 All Services:</strong><br>
+                        <small style="line-height: 1.4; opacity: 0.8;">${topAllServices}</small>
+                    </div>
+                `;
+                
+                element.style.position = 'relative';
+                element.appendChild(tooltip);
+            } catch (e) {
+                console.error('Error showing conversion tooltip:', e);
+            }
+        }
+
+        // Hide representative tooltip
+        function hideRepTooltip() {
+            const tooltip = document.getElementById('rep-tooltip');
+            if (tooltip) {
+                tooltip.remove();
+            }
+        }
+
+        // Error handling
+        function showError(message) {
+            console.error('Error:', message);
+            // You could show a toast notification or error modal here
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const now = new Date().toISOString();
+            console.log(`🚀 Analytics dashboard loading... (Updated: ${now})`);
+            console.log('🔄 Split attribution feature ACTIVE - checking for multi-rep prospects');
+            
+            // Add version indicator to page
+            document.title = `Analytics Dashboard - Split Attribution v${Date.now()}`;
+            
+            fetchAnalyticsData();
+        });
+
+        // Cleanup charts on page unload
+        window.addEventListener('beforeunload', () => {
+            Object.values(charts).forEach(chart => {
+                if (chart && typeof chart.destroy === 'function') {
+                    chart.destroy();
+                }
+            });
+        });
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

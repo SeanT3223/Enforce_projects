@@ -1,0 +1,22 @@
+{
+    "name": "client-hours-dashboard",
+    "version": "1.0.0",
+    "description": "VIP Client Hours Dashboard",
+    "main": "server/server.js",
+    "scripts": {
+      "start": "node server/server.js",
+      "build": "cd client && npm install && npm run build",
+      "install-server": "cd server && npm install",
+      "install-client": "cd client && npm install",
+      "install-all": "npm run install-server && npm run install-client",
+      "dev:server": "cd server && npm run dev",
+      "dev:client": "cd client && npm start",
+      "deploy": "npm run install-all && npm run build && pm2 start ecosystem.config.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+      "pm2": "^5.3.0"
+    }
+  }

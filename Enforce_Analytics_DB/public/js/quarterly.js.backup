@@ -1,0 +1,283 @@
+// Quarterly Consultant Utilization Dashboard JavaScript
+
+console.log('🎯 Consultant Utilization Dashboard JavaScript loaded');
+
+// State
+let currentData = null;
+let allConsultants = [];
+
+// DOM Elements
+const yearFilter = document.getElementById('yearFilter');
+const quarterFilter = document.getElementById('quarterFilter');
+const refreshBtn = document.getElementById('refreshBtn');
+const searchInput = document.getElementById('searchConsultant');
+const utilizationTableBody = document.getElementById('utilizationTableBody');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const errorMessage = document.getElementById('errorMessage');
+const errorText = document.getElementById('errorText');
+const dismissError = document.getElementById('dismissError');
+
+// Summary elements
+const totalConsultantsEl = document.getElementById('totalConsultants');
+const totalItemsEl = document.getElementById('totalItems');
+const avgHoursEl = document.getElementById('avgHours');
+const avgAccuracyEl = document.getElementById('avgAccuracy');
+
+// Tier distribution elements
+const tier5CountEl = document.getElementById('tier5Count');
+const tier4CountEl = document.getElementById('tier4Count');
+const tier3CountEl = document.getElementById('tier3Count');
+const tier2CountEl = document.getElementById('tier2Count');
+const tier1CountEl = document.getElementById('tier1Count');
+
+// Event Listeners
+refreshBtn.addEventListener('click', loadConsultantUtilization);
+searchInput.addEventListener('input', filterTable);
+dismissError.addEventListener('click', hideError);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('✅ DOM loaded, ready for user input');
+});
+
+/**
+ * Load consultant utilization data from API
+ */
+async function loadConsultantUtilization() {
+    try {
+        showLoading();
+        hideError();
+
+        const year = yearFilter.value;
+        const quarter = quarterFilter.value;
+
+        console.log(`📊 Loading utilization for ${year} ${quarter}...`);
+
+        const response = await fetch(`/api/consultant-utilization?year=${year}&quarter=${quarter}`);
+
+        if (!response.ok) {
+            throw new Error(`API error: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        console.log('✅ Utilization data loaded:', data);
+
+        currentData = data;
+        allConsultants = data.consultants || [];
+
+        updateSummaryMetrics(data);
+        renderUtilizationTable(allConsultants);
+
+        hideLoading();
+
+    } catch (err) {
+        console.error('❌ Error loading utilization:', err);
+        showError(err.message);
+        hideLoading();
+    }
+}
+
+/**
+ * Update summary metrics cards
+ */
+function updateSummaryMetrics(data) {
+    // Total consultants
+    totalConsultantsEl.textContent = data.consultants.length || 0;
+
+    // Calculate total billable hours
+    const totalBillable = data.consultants.reduce((sum, c) => sum + c.billableHours, 0);
+    totalItemsEl.textContent = Math.round(totalBillable) + 'h';
+
+    // Average billable percentage
+    const avgBillable = data.consultants.length > 0
+        ? data.consultants.reduce((sum, c) => sum + c.billablePercentage, 0) / data.consultants.length
+        : 0;
+    avgHoursEl.textContent = avgBillable.toFixed(1) + '%';
+
+    // Working days
+    avgAccuracyEl.textContent = data.workingDays || 0;
+
+    // Update tier distribution based on billable %
+    const tiers = categorizeTiers(data.consultants);
+    tier5CountEl.textContent = tiers.exceptional;
+    tier4CountEl.textContent = tiers.high;
+    tier3CountEl.textContent = tiers.standard;
+    tier2CountEl.textContent = tiers.below;
+    tier1CountEl.textContent = tiers.needs;
+}
+
+/**
+ * Categorize consultants into tiers based on billable percentage
+ */
+function categorizeTiers(consultants) {
+    const tiers = { exceptional: 0, high: 0, standard: 0, below: 0, needs: 0 };
+
+    consultants.forEach(c => {
+        const pct = c.billablePercentage;
+        if (pct >= 90) tiers.exceptional++;
+        else if (pct >= 80) tiers.high++;
+        else if (pct >= 70) tiers.standard++;
+        else if (pct >= 60) tiers.below++;
+        else tiers.needs++;
+    });
+
+    return tiers;
+}
+
+/**
+ * Render utilization table
+ */
+function renderUtilizationTable(consultants) {
+    if (!consultants || consultants.length === 0) {
+        utilizationTableBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px; color: #6b7280;">
+                    No consultant data found for this quarter
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    utilizationTableBody.innerHTML = '';
+
+    consultants.forEach((consultant, index) => {
+        const row = document.createElement('tr');
+        row.id = `consultant-${consultant.consultant.replace(/\s+/g, '-')}`;
+
+        // Highlight top performers
+        if (index === 0) row.style.background = 'rgba(16, 185, 129, 0.1)';
+        if (index === 1) row.style.background = 'rgba(59, 130, 246, 0.1)';
+        if (index === 2) row.style.background = 'rgba(245, 158, 11, 0.1)';
+
+        // Consultant name
+        const nameCell = document.createElement('td');
+        nameCell.innerHTML = `<strong>${consultant.consultant}</strong>`;
+        if (index < 3) nameCell.innerHTML += ` <span style="color: #9ca3af;">🏆</span>`;
+        row.appendChild(nameCell);
+
+        // Billable hours
+        const billableCell = document.createElement('td');
+        billableCell.textContent = consultant.billableHours + 'h';
+        billableCell.style.fontWeight = 'bold';
+        row.appendChild(billableCell);
+
+        // PTO hours
+        const ptoCell = document.createElement('td');
+        ptoCell.textContent = consultant.ptoHours + 'h';
+        ptoCell.style.color = consultant.ptoHours > 0 ? '#b91c1c' : '#9ca3af';
+        row.appendChild(ptoCell);
+
+        // Total hours
+        const totalCell = document.createElement('td');
+        totalCell.textContent = consultant.totalHoursWorked + 'h';
+        row.appendChild(totalCell);
+
+        // Non-billable hours
+        const nonBillableCell = document.createElement('td');
+        nonBillableCell.textContent = consultant.nonBillableHours + 'h';
+        nonBillableCell.style.color = '#6b7280';
+        row.appendChild(nonBillableCell);
+
+        // Working days
+        const daysCell = document.createElement('td');
+        daysCell.textContent = consultant.workingDays;
+        daysCell.style.textAlign = 'center';
+        row.appendChild(daysCell);
+
+        // Billable percentage
+        const percentCell = document.createElement('td');
+        percentCell.innerHTML = formatBillablePercentage(consultant.billablePercentage);
+        percentCell.style.fontWeight = 'bold';
+        percentCell.style.fontSize = '1.1em';
+        row.appendChild(percentCell);
+
+        utilizationTableBody.appendChild(row);
+    });
+
+    console.log(`✅ Rendered ${consultants.length} consultant rows`);
+}
+
+/**
+ * Format billable percentage with color coding
+ */
+function formatBillablePercentage(percentage) {
+    let color = '#6b7280'; // Gray default
+    let emoji = '';
+
+    if (percentage >= 90) {
+        color = '#6b7280'; // Green
+        emoji = '🔥';
+    } else if (percentage >= 80) {
+        color = '#dc2626'; // Blue
+        emoji = '✨';
+    } else if (percentage >= 70) {
+        color = '#b91c1c'; // Orange
+        emoji = '👍';
+    } else if (percentage >= 60) {
+        color = '#dc2626'; // Red
+        emoji = '⚠️';
+    } else {
+        color = '#dc2626'; // Dark red
+        emoji = '❌';
+    }
+
+    return `<span style="color: ${color};">${percentage.toFixed(1)}% ${emoji}</span>`;
+}
+
+/**
+ * Filter table based on search input
+ */
+function filterTable() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    if (!searchTerm) {
+        renderUtilizationTable(allConsultants);
+        return;
+    }
+
+    const filtered = allConsultants.filter(consultant =>
+        consultant.consultant.toLowerCase().includes(searchTerm)
+    );
+
+    renderUtilizationTable(filtered);
+}
+
+/**
+ * Show loading overlay
+ */
+function showLoading() {
+    loadingOverlay.style.display = 'flex';
+}
+
+/**
+ * Hide loading overlay
+ */
+function hideLoading() {
+    loadingOverlay.style.display = 'none';
+}
+
+/**
+ * Show error message
+ */
+function showError(message) {
+    errorText.textContent = message;
+    errorMessage.style.display = 'flex';
+
+    // Auto-hide after 10 seconds
+    setTimeout(() => {
+        hideError();
+    }, 10000);
+}
+
+/**
+ * Hide error message
+ */
+function hideError() {
+    errorMessage.style.display = 'none';
+}

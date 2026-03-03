@@ -1,0 +1,12 @@
+# Python requirements for Dynamic Consultant Management
+# Install with: pip install -r requirements.txt
+
+# Database connectivity
+mysql-connector-python>=8.0.0
+
+# Environment variable management
+python-dotenv>=0.19.0
+
+# Additional utilities (optional but recommended)
+logging>=0.4.9.6
+pathlib>=1.0.1

@@ -1,0 +1,30 @@
+{
+    "versions": [
+        
+        {
+            "version": "0.70",
+            "date": "2025-05-07",
+            "title": "Patch Note Menu and Optimizations"
+        },
+        {
+            "version": "0.60",
+            "date": "2025-05-07",
+            "title": "Search Functionality Update"
+        },
+        {
+            "version": "0.50",
+            "date": "2025-05-06",
+            "title": "Home Screen Update"
+        },
+        {
+            "version": "0.40",
+            "date": "2025-05-02",
+            "title": "Introducing Home Screen and Sidebar"
+        },
+        {
+            "version": "0.1",
+            "date": "2025-05-05",
+            "title": "Initial Dashboard Implementation"
+        }
+    ]
+  }

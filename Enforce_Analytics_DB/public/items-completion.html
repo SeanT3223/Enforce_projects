@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarterly Items Completion - Consultant Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        /* Items Completion specific styles */
+        .completion-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .completion-table th,
+        .completion-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .completion-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #374151;
+            position: sticky;
+            top: 0;
+        }
+
+        .completion-table tbody tr:hover {
+            background-color: #f9fafb;
+            cursor: pointer;
+        }
+
+        .completion-table tbody tr.selected {
+            background-color: #dbeafe;
+        }
+
+        .number-cell {
+            text-align: center;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .consultant-name {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .domain-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            margin-left: 8px;
+        }
+
+        .view-details-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .view-details-btn:hover {
+            background: #2563eb;
+        }
+
+        .metric-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .badge-info {
+            background-color: #dbeafe;
+            color: #2c3e50;
+        }
+
+        .no-data-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .no-data-message i {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #9ca3af;
+        }
+
+        .info-section {
+            background: #f0f9ff;
+            border-left: 4px solid #dc2626;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .info-section h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .info-section p {
+            margin: 5px 0;
+            color: #374151;
+            font-size: 0.95em;
+        }
+
+        .validation-rules {
+            background: #fef3c7;
+            border-left: 4px solid #b91c1c;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .validation-rules h4 {
+            margin: 0 0 10px 0;
+            color: #92400e;
+        }
+
+        .validation-rules ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+
+        .validation-rules li {
+            color: #374151;
+            font-size: 0.95em;
+            margin: 5px 0;
+        }
+
+        /* Power Rankings specific styles */
+        #powerRankingsTable {
+            margin-bottom: 40px;
+        }
+
+        #powerRankingsTable .metric-badge {
+            font-size: 0.95em;
+            padding: 6px 12px;
+            min-width: 55px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        #powerRankingsTable .consultant-name {
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .detailed-metrics {
+            margin-bottom: 30px;
+        }
+
+        .table-header p {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Multi-Metric Explanation Box Styles */
+        .multimetric-explanation {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .multimetric-explanation h4 {
+            margin: 0 0 15px 0;
+            font-size: 1.1em;
+            color: white;
+        }
+
+        .multimetric-explanation p {
+            margin: 5px 0;
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+
+        .metric-card-explain {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #9ca3af;
+        }
+
+        .metric-card-explain h5 {
+            margin: 0 0 10px 0;
+            font-size: 1em;
+            color: #fef3c7;
+        }
+
+        .metric-card-explain p {
+            margin: 5px 0;
+            font-size: 0.85em;
+        }
+
+        .metric-card-explain strong {
+            color: #fef3c7;
+        }
+
+        .performance-good {
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .performance-bad {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .performance-neutral {
+            color: #6b7280;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1><i class="fas fa-tasks"></i> Quarterly Items Completion Dashboard</h1>
+            <div class="header-subtitle">Track Closed Tickets & Completed Tasks • Data Since Oct 1, 2025</div>
+            <div class="header-controls">
+                <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <i class="fas fa-calendar-alt"></i>
+                        <!-- Year Selection -->
+                        <select id="yearSelect" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d1d5db; background: white; font-size: 14px; font-weight: 600;">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+
+                        <!-- Period Type Selection -->
+                        <div style="display: flex; align-items: center; gap: 8px; background: white; padding: 5px 10px; border-radius: 4px; border: 1px solid #d1d5db;">
+                            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                <input type="radio" name="periodType" value="quarter" checked style="cursor: pointer;"> Quarter
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                <input type="radio" name="periodType" value="month" style="cursor: pointer;"> Month
+                            </label>
+                        </div>
+
+                        <!-- Quarter Selection (shown when period type is quarter) -->
+                        <select id="quarterSelect" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d1d5db; background: white; font-size: 14px; font-weight: 600;">
+                            <option value="Q1">Q1 (Jan-Mar)</option>
+                            <option value="Q2">Q2 (Apr-Jun)</option>
+                            <option value="Q3">Q3 (Jul-Sep)</option>
+                            <option value="Q4">Q4 (Oct-Dec)</option>
+                        </select>
+
+                        <!-- Month Selection (hidden by default, shown when period type is month) -->
+                        <select id="monthSelect" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d1d5db; background: white; font-size: 14px; font-weight: 600; display: none;">
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+
+                        <!-- Week Selection -->
+                        <select id="weekSelect" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d1d5db; background: white; font-size: 14px; font-weight: 600;">
+                            <option value="all">All Weeks</option>
+                        </select>
+                    </div>
+                    <button id="refreshBtn" class="refresh-btn">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button id="exportBtn" class="refresh-btn" style="background: #059669; margin-left: 10px;" title="Export all tables to Excel">
+                        <i class="fas fa-file-excel"></i> Export to Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <!-- Validation Rules Info -->
+        <div class="validation-rules">
+            <h4><i class="fas fa-shield-alt"></i> Data Validation Rules</h4>
+            <ul>
+                <li><strong>Consultants:</strong> Only active consultants (is_active=1) from Consultant_Activity table</li>
+                <li><strong>Tickets:</strong> Status = 'Closed' AND updated_at within quarter date range</li>
+                <li><strong>Tasks:</strong> Status = 'Completed' AND updated_at within quarter date range</li>
+                <li><strong>Billable Hours:</strong> Only entries with billable='Yes' AND date_performed within quarter</li>
+                <li><strong>Historical Data:</strong> Currently tracking from October 1, 2025 onwards</li>
+            </ul>
+        </div>
+
+        <!-- Summary Metrics -->
+        <section class="metrics-overview">
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-users"></i></div>
+                <div class="metric-content">
+                    <h3>Active Consultants</h3>
+                    <span class="metric-value" id="totalConsultants">-</span>
+                    <p class="metric-label">With Completed Items</p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-ticket-alt"></i></div>
+                <div class="metric-content">
+                    <h3>Tickets Closed</h3>
+                    <span class="metric-value" id="totalTickets">-</span>
+                    <p class="metric-label">This Quarter</p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-check-square"></i></div>
+                <div class="metric-content">
+                    <h3>Tasks Completed</h3>
+                    <span class="metric-value" id="totalTasks">-</span>
+                    <p class="metric-label">This Quarter</p>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-clock"></i></div>
+                <div class="metric-content">
+                    <h3>Total Billable Hours</h3>
+                    <span class="metric-value" id="totalHours">-</span>
+                    <p class="metric-label">Logged This Quarter</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h4><i class="fas fa-info-circle"></i> About This Dashboard</h4>
+            <p><strong>Purpose:</strong> Track and validate consultant completion of tickets and tasks on a quarterly basis.</p>
+            <p><strong>Date Logic:</strong> Tickets are considered "closed" when Status='Closed' using the updated_at date. Tasks are considered "completed" when Status='Completed' using the updated_at date.</p>
+            <p><strong>Click any consultant row</strong> to view detailed validation report with individual tickets, tasks, and time entries.</p>
+        </div>
+
+        <!-- Items Completion Table -->
+        <section class="detailed-metrics">
+            <div class="table-header">
+                <h2><i class="fas fa-table"></i> Consultant Items Completion</h2>
+                <div class="table-controls">
+                    <input type="text" id="searchConsultant" placeholder="🔍 Search consultants...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="completion-table" id="completionTable">
+                    <thead>
+                        <tr>
+                            <th>Consultant</th>
+                            <th>Domain</th>
+                            <th title="Tickets with Status='Closed' in quarter">Tickets Closed</th>
+                            <th title="Tasks with Status='Completed' in quarter">Tasks Completed</th>
+                            <th title="Total tickets + tasks completed">Total Items</th>
+                            <th title="Billable hours directly attributed to completed items">Hours Billed to Completed Items</th>
+                            <th title="All billable hours logged in this quarter (regardless of completion status)">Billable Hours This Quarter</th>
+                            <th title="Non-billable hours logged in this quarter (excluding PTO)">Non-Billable Hours This Quarter</th>
+                            <th title="Average hours per item completed">Hours/Item</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="completionTableBody">
+                        <tr>
+                            <td colspan="10" class="no-data-message">
+                                <i class="fas fa-chart-line"></i>
+                                <p>Select a quarter and click "Load Data" to begin</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Complexity-Adjusted Stats -->
+        <section class="detailed-metrics">
+            <div class="table-header">
+                <h2><i class="fas fa-balance-scale"></i> Complexity-Adjusted Stats</h2>
+                <p style="font-size: 0.9em; color: #6b7280; margin-top: 5px;">Performance normalized to remove work complexity differences</p>
+            </div>
+
+            <!-- Explanation Box -->
+            <div class="multimetric-explanation">
+                <h4><i class="fas fa-info-circle"></i> What Are Complexity-Adjusted Stats?</h4>
+                <p><strong>The Problem:</strong> Some consultants handle complex work (slow, high hours/item) while others handle simple work (fast, low hours/item). Raw item counts don't reflect this difference.</p>
+
+                <p style="margin-top: 15px;"><strong>The Solution:</strong> We normalize everyone to the <strong>same hours per item</strong> and calculate two key metrics:</p>
+
+                <div style="margin-top: 15px; padding: 15px; background: rgba(255, 255, 255, 0.95); border-left: 4px solid #dc2626; border-radius: 4px; color: #1f2937;">
+                    <h5 style="margin: 0 0 10px 0; color: #2c3e50;">📐 The Formulas</h5>
+                    <p style="margin: 5px 0; color: #1f2937;"><strong>1. Complexity-Adjusted Items = Hours Billed to Completed Items ÷ Team Avg hrs/item</strong></p>
+                    <p style="margin: 5px 0 10px 0; font-size: 0.9em; color: #374151;">Shows: "How many items would you have completed at average complexity?"</p>
+
+                    <p style="margin: 15px 0 5px 0; color: #1f2937;"><strong>2. Potential Items = Total Billable Hours This Quarter ÷ Team Avg hrs/item</strong></p>
+                    <p style="margin: 5px 0; font-size: 0.9em; color: #374151;">Shows: "How many items' worth of work did you bill this quarter?"</p>
+                </div>
+
+                <div style="margin-top: 15px; padding: 10px; background: rgba(255, 255, 255, 0.95); border-left: 4px solid #b91c1c; border-radius: 4px; color: #1f2937;">
+                    <strong>Team Benchmark:</strong> <span id="teamBenchmarkValue">Loading...</span> hours/item average
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="completion-table" id="complexityAdjustedTable">
+                    <thead>
+                        <tr>
+                            <th>Consultant</th>
+                            <th>Domain</th>
+                            <th title="Tickets adjusted for complexity">Adjusted Tickets Closed</th>
+                            <th title="Tasks adjusted for complexity">Adjusted Tasks Completed</th>
+                            <th title="Total items adjusted for complexity">Adjusted Total Items</th>
+                            <th title="Items' worth of work based on total billable hours">Potential Items</th>
+                            <th title="Billable hours directly attributed to completed items (NOT adjusted)">Hours Billed to Completed Items</th>
+                            <th title="All billable hours logged in this quarter (NOT adjusted)">Billable Hours This Quarter</th>
+                            <th title="Non-billable hours logged in this quarter (excluding PTO, NOT adjusted)">Non-Billable Hours This Quarter</th>
+                            <th title="Average hours per item completed (NOT adjusted)">Hours/Item</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complexityAdjustedTableBody">
+                        <tr>
+                            <td colspan="10" class="no-data-message">
+                                <i class="fas fa-chart-line"></i>
+                                <p>Complexity-adjusted stats will appear after loading data</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Consultant Utilization Table -->
+        <section class="detailed-metrics">
+            <div class="table-header">
+                <h2><i class="fas fa-percentage"></i> Consultant Utilization Metrics</h2>
+                <p style="font-size: 0.9em; color: #6b7280; margin-top: 5px;">Billable percentage calculated with 8-hour daily cap (unless billable hours exceed 8)</p>
+            </div>
+
+            <div class="table-container">
+                <table class="completion-table" id="utilizationMetricsTable">
+                    <thead>
+                        <tr>
+                            <th>Consultant</th>
+                            <th title="Total billable hours logged this quarter">Billable Hours</th>
+                            <th title="Non-billable hours (excluding PTO)">Non-Billable</th>
+                            <th title="PTO hours taken this quarter">PTO Hours</th>
+                            <th title="Total hours logged (billable + non-billable + PTO)">Total Hours</th>
+                            <th title="Available hours = (Working Days in Quarter × 8) - PTO Hours">Available Hours</th>
+                            <th title="Utilization = Billable Hours / Available Hours">Utilization</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="utilizationMetricsTableBody">
+                        <tr>
+                            <td colspan="8" class="no-data-message">
+                                <i class="fas fa-chart-line"></i>
+                                <p>Utilization metrics will appear after loading data</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading items completion data...</p>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="error-message">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="errorText"></span>
+        <button id="dismissError">&times;</button>
+    </div>
+
+    <footer class="dashboard-footer">
+        <p>&copy; 2025 Consultant Dashboard • Quarterly Items Completion Tracking • Valid Data Since Oct 1, 2025</p>
+    </footer>
+
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="js/items-completion.js"></script>
+</body>
+</html>

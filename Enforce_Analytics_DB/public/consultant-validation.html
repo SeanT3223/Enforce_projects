@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultant Performance Validation - Detailed Breakdown</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .consultant-name {
+            font-size: 2rem;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            color: #2c3e50;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #dc2626;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6b7280;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .data-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            color: #374151;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-closed {
+            background: #6b7280;
+            color: white;
+        }
+
+        .badge-completed {
+            background: #dc2626;
+            color: white;
+        }
+
+        .badge-open {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .score-breakdown {
+            background: #f9fafb; border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .score-breakdown h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .score-item:last-child {
+            border-bottom: none;
+        }
+
+        .score-label {
+            font-weight: 500;
+        }
+
+        .score-value {
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .positive { color: #6b7280; }
+        .neutral { color: #9ca3af; }
+        .negative { color: #2c3e50; }
+
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: white;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section {
+            background: white;
+            color: #2c3e50;
+                padding: 1.5rem;
+            }
+
+            .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+                position: static;
+                margin-bottom: 2rem;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back to Rankings
+    </button>
+
+    <div class="header">
+        <h1><i class="fas fa-user-check"></i> Performance Validation</h1>
+        <div class="consultant-name" id="consultantName">Loading...</div>
+        <p class="subtitle" id="periodInfo">Loading period information...</p>
+    </div>
+
+    <div class="container">
+        <!-- Summary Stats -->
+        <div class="section" id="summarySection">
+            <h2><i class="fas fa-chart-bar"></i> Performance Summary</h2>
+            <div class="loading">Loading summary data...</div>
+        </div>
+
+        <!-- Score Breakdown -->
+        <div class="section" id="scoreSection">
+            <h2><i class="fas fa-calculator"></i> Score Breakdown</h2>
+            <div class="loading">Calculating scores...</div>
+        </div>
+
+        <!-- Tickets -->
+        <div class="section" id="ticketsSection">
+            <h2><i class="fas fa-ticket-alt"></i> Freshdesk Tickets Closed</h2>
+            <div class="loading">Loading tickets data...</div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="section" id="tasksSection">
+            <h2><i class="fas fa-tasks"></i> Kantata Tasks Completed</h2>
+            <div class="loading">Loading tasks data...</div>
+        </div>
+
+        <!-- Time Entries -->
+        <div class="section" id="timeEntriesSection">
+            <h2><i class="fas fa-clock"></i> Time Entries</h2>
+            <div class="loading">Loading time entries data...</div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const consultantName = urlParams.get('name');
+        const year = urlParams.get('year') || '2025';
+        const quarter = urlParams.get('quarter');
+        const month = urlParams.get('month');
+        const startDate = urlParams.get('startDate');
+        const endDate = urlParams.get('endDate');
+
+        // Build period label
+        function getPeriodLabel() {
+            if (startDate && endDate) {
+                return `Week ${startDate} to ${endDate}`;
+            } else if (month) {
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                                    'July', 'August', 'September', 'October', 'November', 'December'];
+                return `${monthNames[parseInt(month) - 1]} ${year}`;
+            } else if (quarter) {
+                return `${year} ${quarter}`;
+            }
+            return `${year} Q4`; // Default
+        }
+
+        // Build API URL with parameters
+        function buildApiUrl() {
+            let url = `/api/quarterly/consultant/${encodeURIComponent(consultantName)}?year=${year}`;
+            if (startDate && endDate) {
+                url += `&startDate=${startDate}&endDate=${endDate}`;
+            } else if (month) {
+                url += `&month=${month}`;
+            } else if (quarter) {
+                url += `&quarter=${quarter}`;
+            } else {
+                url += `&quarter=Q4`; // Default
+            }
+            return url;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!consultantName) {
+                showError('No consultant name provided in URL');
+                return;
+            }
+
+            document.getElementById('consultantName').textContent = consultantName;
+            document.getElementById('periodInfo').textContent = getPeriodLabel();
+
+            loadConsultantDetails();
+        });
+
+        async function loadConsultantDetails() {
+            try {
+                const apiUrl = buildApiUrl();
+                console.log(`Loading details for ${consultantName} - ${getPeriodLabel()}`);
+                console.log(`API URL: ${apiUrl}`);
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Failed to load data');
+                }
+
+                console.log('Loaded consultant data:', data);
+
+                renderSummary(data);
+                renderScoreBreakdown(data);
+                renderTickets(data);
+                renderTasks(data);
+                renderTimeEntries(data);
+
+            } catch (error) {
+                console.error('Error loading consultant details:', error);
+                showError(`Failed to load consultant details: ${error.message}`);
+            }
+        }
+
+        function renderSummary(data) {
+            const section = document.getElementById('summarySection');
+            const { consultant, peerComparison, detailedBreakdown } = data;
+
+            section.innerHTML = `
+                <h2><i class="fas fa-chart-bar"></i> Performance Summary</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">#${peerComparison.rank}</div>
+                        <div class="stat-label">Rank (out of ${peerComparison.totalConsultants})</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${peerComparison.percentile}%</div>
+                        <div class="stat-label">Percentile</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${consultant.scores.composite.tierLabel}</div>
+                        <div class="stat-label">Performance Tier (${consultant.scores.composite.tier}/5)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${detailedBreakdown.summary.avgHoursPerWeek}</div>
+                        <div class="stat-label">Avg Hours/Week</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${detailedBreakdown.summary.totalBillableHours.toFixed(1)}</div>
+                        <div class="stat-label">Total Billable Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${detailedBreakdown.summary.totalTickets}</div>
+                        <div class="stat-label">Tickets Closed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${detailedBreakdown.summary.totalTasks}</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${detailedBreakdown.summary.totalTimeEntries}</div>
+                        <div class="stat-label">Time Entries</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderScoreBreakdown(data) {
+            const section = document.getElementById('scoreSection');
+            const { scores } = data.consultant;
+
+            const getScoreClass = (zScore) => {
+                if (zScore > 0.5) return 'positive';
+                if (zScore < -0.5) return 'negative';
+                return 'neutral';
+            };
+
+            section.innerHTML = `
+                <h2><i class="fas fa-calculator"></i> Score Breakdown</h2>
+                <div class="score-breakdown">
+                    <h3>Individual Metrics (Z-Scores)</h3>
+
+                    <div class="score-item">
+                        <div class="score-label">
+                            <i class="fas fa-clock"></i> Billable Hours/Week (30% weight)
+                        </div>
+                        <div class="score-value ${getScoreClass(scores.hours.zScore)}">
+                            ${scores.hours.value} hrs/wk → Z-score: ${scores.hours.zScore}
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-label">
+                            <i class="fas fa-tasks"></i> Items Completed (30% weight)
+                        </div>
+                        <div class="score-value ${getScoreClass(scores.items.zScore)}">
+                            ${scores.items.value} items → Z-score: ${scores.items.zScore}
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-label">
+                            <i class="fas fa-bullseye"></i> Estimate Accuracy (25% weight)
+                        </div>
+                        <div class="score-value ${getScoreClass(scores.accuracy.zScore)}">
+                            ${scores.accuracy.value.toFixed(1)}/100 → Z-score: ${scores.accuracy.zScore}
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-label">
+                            <i class="fas fa-tachometer-alt"></i> Efficiency (15% weight)
+                        </div>
+                        <div class="score-value ${getScoreClass(scores.efficiency.zScore)}">
+                            ${scores.efficiency.value.toFixed(1)} hrs/item → Z-score: ${scores.efficiency.zScore} <small>(lower is better)</small>
+                        </div>
+                    </div>
+
+                    <div class="score-item" style="border-top: 2px solid rgba(255,255,255,0.3); margin-top: 1rem; padding-top: 1rem;">
+                        <div class="score-label" style="font-size: 1.2rem;">
+                            <i class="fas fa-trophy"></i> <strong>Composite Score</strong>
+                        </div>
+                        <div class="score-value ${getScoreClass(scores.composite.zScore)}" style="font-size: 1.5rem;">
+                            Z-score: ${scores.composite.zScore}
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> Z-scores show how far above/below average each metric is.
+                    Z > 0.5 is above average, Z < -0.5 is below average.
+                </p>
+            `;
+        }
+
+        function renderTickets(data) {
+            const section = document.getElementById('ticketsSection');
+            const tickets = data.detailedBreakdown.tickets;
+
+            if (!tickets || tickets.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-ticket-alt"></i> Freshdesk Tickets Closed</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No tickets closed in this quarter</p>
+                `;
+                return;
+            }
+
+            const ticketsHtml = tickets.map(ticket => `
+                <tr>
+                    <td>${ticket.Ticket_id}</td>
+                    <td>${ticket.Subject || 'N/A'}</td>
+                    <td>${ticket.Company || 'N/A'}</td>
+                    <td><span class="badge badge-closed">${ticket.Status}</span></td>
+                    <td>${ticket.Updated_at ? new Date(ticket.Updated_at).toLocaleDateString() : 'N/A'}</td>
+                    <td>${ticket.Actual_hours || 0} hrs</td>
+                    <td>${ticket.Hours_Estimate || 'N/A'} hrs</td>
+                </tr>
+            `).join('');
+
+            section.innerHTML = `
+                <h2><i class="fas fa-ticket-alt"></i> Freshdesk Tickets Closed (${tickets.length})</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Closed Date</th>
+                                <th>Actual Hours</th>
+                                <th>Estimated Hours</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ticketsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderTasks(data) {
+            const section = document.getElementById('tasksSection');
+            const tasks = data.detailedBreakdown.tasks;
+
+            if (!tasks || tasks.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-tasks"></i> Kantata Tasks Completed</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No tasks completed in this quarter</p>
+                `;
+                return;
+            }
+
+            const tasksHtml = tasks.map(task => {
+                const isMultiOwner = task.isMultiOwner || false;
+                const proportion = task.proportionOfWork || 1.0;
+                const hoursWorked = task.hoursWorked || 0;
+                const totalHours = task.totalTaskHours || 0;
+
+                const proportionBadge = proportion < 1.0 ?
+                    `<span class="badge badge-open" style="font-size: 0.85em;">
+                        ${(proportion * 100).toFixed(0)}% credit (${hoursWorked.toFixed(1)}h / ${totalHours.toFixed(1)}h)
+                    </span>` :
+                    `<span class="badge badge-completed" style="font-size: 0.85em;">100% solo</span>`;
+
+                return `
+                    <tr style="${isMultiOwner ? 'background: rgba(100, 150, 250, 0.05);' : ''}">
+                        <td>${task.Task_id}</td>
+                        <td>
+                            ${task.Task_title || 'N/A'}
+                            ${isMultiOwner ? '<br><small style="color: #2c3e50;"><i class="fas fa-users"></i> Multi-owner task</small>' : ''}
+                        </td>
+                        <td>${task.Project || 'N/A'}</td>
+                        <td><span class="badge badge-completed">${task.Status}</span></td>
+                        <td>${task.Due_Date ? new Date(task.Due_Date).toLocaleDateString() : 'N/A'}</td>
+                        <td>${hoursWorked > 0 ? hoursWorked.toFixed(1) : (task['Billable hours'] || 0)} hrs</td>
+                        <td>${task['Task Est. Hours'] || 'N/A'} hrs</td>
+                        <td>${proportionBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Calculate total fractional completions
+            const totalCredit = tasks.reduce((sum, task) => sum + (task.proportionOfWork || 1.0), 0);
+
+            section.innerHTML = `
+                <h2><i class="fas fa-tasks"></i> Kantata Tasks Completed</h2>
+                <p style="margin-bottom: 1rem; opacity: 0.9;">
+                    <strong>Total Credit: ${totalCredit.toFixed(2)} tasks</strong>
+                    (${tasks.length} tasks, some shared with others)
+                </p>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Task ID</th>
+                                <th>Title</th>
+                                <th>Project</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Your Hours</th>
+                                <th>Estimated</th>
+                                <th>Your Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tasksHtml}
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 1rem; opacity: 0.7; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> Tasks are credited proportionally based on billable hours worked.
+                    Multi-owner tasks are split among all contributors.
+                </p>
+            `;
+        }
+
+        function renderTimeEntries(data) {
+            const section = document.getElementById('timeEntriesSection');
+            const timeEntries = data.detailedBreakdown.timeEntries;
+
+            if (!timeEntries || timeEntries.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-clock"></i> Time Entries</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No time entries in this quarter</p>
+                `;
+                return;
+            }
+
+            // Group by week for better visualization
+            const entriesByWeek = {};
+            timeEntries.forEach(entry => {
+                const date = new Date(entry.date_performed);
+                const weekStart = new Date(date);
+                weekStart.setDate(date.getDate() - date.getDay()); // Start of week (Sunday)
+                const weekKey = weekStart.toISOString().split('T')[0];
+
+                if (!entriesByWeek[weekKey]) {
+                    entriesByWeek[weekKey] = [];
+                }
+                entriesByWeek[weekKey].push(entry);
+            });
+
+            const timeEntriesHtml = timeEntries.map(entry => `
+                <tr>
+                    <td>${new Date(entry.date_performed).toLocaleDateString()}</td>
+                    <td>${entry.project_name || 'N/A'}</td>
+                    <td>${entry.task_name || 'N/A'}</td>
+                    <td>${parseFloat(entry.hours).toFixed(2)} hrs</td>
+                    <td><span class="badge ${entry.billable === 'Yes' ? 'badge-completed' : 'badge-open'}">${entry.billable || 'N/A'}</span></td>
+                    <td>${entry.notes || '-'}</td>
+                </tr>
+            `).join('');
+
+            // Calculate weekly summary
+            const weeklySummary = Object.entries(entriesByWeek).map(([week, entries]) => {
+                const totalHours = entries.reduce((sum, e) => sum + parseFloat(e.hours), 0);
+                return { week, hours: totalHours.toFixed(2), count: entries.length };
+            }).sort((a, b) => new Date(b.week) - new Date(a.week));
+
+            const weeklySummaryHtml = weeklySummary.map(week => `
+                <div class="stat-card">
+                    <div class="stat-value">${week.hours}</div>
+                    <div class="stat-label">Week of ${new Date(week.week).toLocaleDateString()} (${week.count} entries)</div>
+                </div>
+            `).join('');
+
+            section.innerHTML = `
+                <h2><i class="fas fa-clock"></i> Time Entries (${timeEntries.length})</h2>
+
+                <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">Weekly Breakdown</h3>
+                <div class="stats-grid">
+                    ${weeklySummaryHtml}
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem;">All Time Entries</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Task</th>
+                                <th>Hours</th>
+                                <th>Billable</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${timeEntriesHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i><br><br>
+                        ${message}
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

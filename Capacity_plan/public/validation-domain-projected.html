@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Projected Hours Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #dc2626;
+            padding-bottom: 0.5rem;
+        }
+
+        .section h3 {
+            font-size: 1.4rem;
+            margin: 1.5rem 0 1rem 0;
+            color: #2c3e50;
+        }
+
+        .summary-box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .summary-box .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .formula-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            color: #78350f;
+            font-family: 'Courier New', monospace;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table th {
+            background: #f3f4f6;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #dc2626;
+        }
+
+        table td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        table tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-high { background: #fee2e2; color: #991b1b; }
+        .badge-medium { background: #fef3c7; color: #92400e; }
+        .badge-low { background: #d1fae5; color: #065f46; }
+
+        .number-positive { color: #059669; font-weight: 600; }
+        .number-negative { color: #dc2626; font-weight: 600; }
+        .number-neutral { color: #6b7280; font-weight: 600; }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #2c3e50;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metric-card {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .metric-card h4 {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-card .value {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .export-btn {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .section-header {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+            flex: 1;
+        }
+    </style>
+    <!-- SheetJS library for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-button">← Back to Dashboard</a>
+
+        <div class="header">
+            <h1>📊 Domain Historical Analysis</h1>
+            <p>VIP/MAS Time Entry History & Capacity Health Trends</p>
+        </div>
+
+        <div id="content">
+            <div class="loading">Loading validation data...</div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const month = urlParams.get('month') || '2025-01';
+        const days = urlParams.get('days') || '30';
+        const workFilter = urlParams.get('workFilter') || 'all';
+        const selectedDomain = urlParams.get('domain'); // Optional: filter to specific domain
+
+        async function loadValidationData() {
+            try {
+                const params = new URLSearchParams({ month, days });
+                if (workFilter === 'workable') params.append('workableOnly', 'true');
+                if (workFilter === 'unworkable') params.append('unworkableOnly', 'true');
+
+                const response = await fetch(`/api/capacity/domain-projected?${params}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load data');
+                }
+
+                renderValidation(result.data);
+            } catch (error) {
+                document.getElementById('content').innerHTML = `
+                    <div class="section error">
+                        <h2>Error Loading Data</h2>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderValidation(data) {
+            let { domains, meta } = data;
+
+            // Filter to specific domain if requested
+            if (selectedDomain) {
+                domains = domains.filter(d => d.domain === selectedDomain);
+            }
+
+            // Note: Period filtering is now handled by the backend (rolling 30-day periods ending on today)
+
+            const html = `
+                <!-- Contract-Based Allocation Notice -->
+                <div class="section" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e;">
+                    <h2 style="color: #166534; border-bottom-color: #22c55e;">🎫 Contract-Based Hour Allocation (Current Method)</h2>
+                    <p style="color: #166534; margin-bottom: 1rem;">
+                        <strong>Note:</strong> The main dashboard now uses a <strong>Contract-Based Allocation</strong> method for ticket hours:
+                    </p>
+                    <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <ol style="color: #166534; margin-left: 1.5rem; line-height: 1.8;">
+                            <li><strong>100% of Contracted Hours</strong> from VIP clients (no utilization adjustment)</li>
+                            <li>Each domain receives: <code style="background: white; padding: 0.2rem 0.4rem; border-radius: 4px;">(Avg Hours per Ticket Type × Open Ticket Count) / Total Weighted × Contracted Hours</code></li>
+                            <li>Avg Hours per Ticket Type comes from the <strong>Ticket_Type_Averages</strong> table (closed tickets from Jan 2025+)</li>
+                        </ol>
+                    </div>
+                    <p style="color: #166534; font-style: italic;">
+                        The historical data below is preserved for capacity health analysis and trend monitoring, but the main allocation now uses the contract-based method above.
+                    </p>
+                </div>
+
+                <div class="section">
+                    <h2>📋 Historical Analysis Summary${selectedDomain ? ` - ${selectedDomain}` : ''}</h2>
+                    <div class="summary-box">
+                        <div class="info-row">
+                            <span>Time Horizon:</span>
+                            <strong>${meta.timeHorizon} days</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Projection Multiplier:</span>
+                            <strong>${meta.projectionMultiplier.toFixed(2)}x</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Current VIP Capacity:</span>
+                            <strong>${meta.totalVIPCapacity}h/month</strong>
+                        </div>
+                        ${meta.historicalVIPCapacity ? `
+                        <div class="info-row">
+                            <span>Historical VIP Capacity:</span>
+                            <strong>${meta.historicalVIPCapacity}h/month</strong>
+                        </div>
+                        ` : ''}
+                        ${meta.scalingApplied ? `
+                        <div class="info-row" style="background: #fef3c7; padding: 0.5rem; border-radius: 6px; margin-top: 0.5rem;">
+                            <span style="color: #92400e; font-weight: 600;">⚡ Capacity Scaling Factor:</span>
+                            <strong style="color: #92400e;">${meta.capacityScalingFactor.toFixed(3)}x (${((meta.capacityScalingFactor - 1) * 100).toFixed(2)}% ${meta.capacityScalingFactor > 1 ? 'increase' : 'decrease'})</strong>
+                        </div>
+                        ` : ''}
+                        <div class="info-row">
+                            <span>Workable Filter:</span>
+                            <strong>${meta.workableFilter}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Month:</span>
+                            <strong>${meta.month}</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-box" style="margin-top: 1.5rem; background: #e0f2fe; border-color: #0ea5e9;">
+                        <h3 style="color: #0c4a6e; margin-bottom: 1rem;">📅 Historical Time Entry Analysis</h3>
+                        <div class="info-row">
+                            <span>First Entry Date:</span>
+                            <strong>${meta.timeEntryDateRange ? new Date(meta.timeEntryDateRange.firstDate).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) : 'N/A'}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Last Entry Date:</span>
+                            <strong>${meta.timeEntryDateRange ? new Date(meta.timeEntryDateRange.lastDate).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) : 'N/A'}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Date Range:</span>
+                            <strong>${meta.timeEntryDateRange && meta.timeEntryDateRange.firstDate && meta.timeEntryDateRange.lastDate ? Math.ceil((new Date(meta.timeEntryDateRange.lastDate) - new Date(meta.timeEntryDateRange.firstDate)) / (1000 * 60 * 60 * 24)) + ' days' : 'N/A'}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Total VIP/MAS Time Entries:</span>
+                            <strong>${meta.timeEntryDateRange ? meta.timeEntryDateRange.totalEntries.toLocaleString() : 'N/A'}</strong>
+                        </div>
+                        <div class="info-row" style="background: #fef3c7; padding: 0.5rem; border-radius: 6px; margin-top: 0.5rem;">
+                            <span style="color: #92400e; font-weight: 600;">📊 Lookback Period for Averaging:</span>
+                            <strong style="color: #92400e;">${meta.lookbackPeriods} most recent periods (${meta.lookbackPeriods} months)</strong>
+                        </div>
+                    </div>
+
+                    <div class="formula-box">
+                        <strong>Projection Formula:</strong><br>
+                        Base Projection = (Historical 30-day Average) × (${meta.projectionMultiplier.toFixed(2)})<br>
+                        ${meta.scalingApplied ? `<strong style="color: #92400e;">Scaled Projection = Base Projection × ${meta.capacityScalingFactor.toFixed(3)} (capacity growth adjustment)</strong><br>` : ''}
+                        Total Domain Hours = ${meta.scalingApplied ? 'Scaled' : 'Base'} Projection + Actual Task Hours
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2>📊 Domain Projections</h2>
+                        <button class="export-btn" onclick="exportTable(0, 'Domain_Projections')">📥 Export</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Domain</th>
+                                <th>Projected Tickets</th>
+                                <th>Actual Tickets</th>
+                                <th>Actual Tasks</th>
+                                <th>Total Hours</th>
+                                <th>Historical Periods</th>
+                                <th>Time Entries</th>
+                                <th>Avg/30 Days</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${domains.map(d => `
+                                <tr>
+                                    <td><strong>${d.domain}</strong></td>
+                                    <td class="number-positive">${d.ticket_hours.toFixed(2)}h</td>
+                                    <td class="number-neutral">${d.actual_ticket_hours !== null && d.actual_ticket_hours !== undefined ? d.actual_ticket_hours.toFixed(2) + 'h' : '-'}</td>
+                                    <td class="number-neutral">${d.task_hours.toFixed(2)}h</td>
+                                    <td><strong>${d.total_hours.toFixed(2)}h</strong></td>
+                                    <td>${d.historical_data ? d.historical_data.periodCount : 'N/A'}</td>
+                                    <td>${d.historical_data ? d.historical_data.timeEntryCount.toLocaleString() : 'N/A'}</td>
+                                    <td>${d.historical_data ? d.historical_data.avgPer30Days.toFixed(2) + 'h' : 'N/A'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2>🏥 Capacity Health & Sustainability</h2>
+                        <button class="export-btn" onclick="exportTable(1, 'Capacity_Health')">📥 Export</button>
+                    </div>
+                    <p style="color: #64748b; margin-bottom: 1rem;">
+                        This table shows whether each domain can sustain its current workload. <strong>Net Flux</strong> indicates if new work is coming in faster than completion (positive = growing backlog). <strong>Weeks of Backlog</strong> shows how long it would take to clear current work at the current pace.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Domain</th>
+                                <th>Current Backlog</th>
+                                <th>New Work Rate (30d avg)</th>
+                                <th>Completion Rate (30d avg)</th>
+                                <th>Net Flux</th>
+                                <th>Weeks of Backlog</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${domains.map(d => {
+                                if (!d.capacity_health) return '';
+                                const health = d.capacity_health;
+                                const statusColor = health.health_status === 'critical' ? '#dc2626' :
+                                                    health.health_status === 'warning' ? '#f59e0b' : '#10b981';
+                                const statusIcon = health.health_status === 'critical' ? '🔴' :
+                                                   health.health_status === 'warning' ? '🟡' : '🟢';
+                                const statusText = health.health_status === 'critical' ? 'Critical - Backlog Growing' :
+                                                   health.health_status === 'warning' ? 'Warning - At Capacity' : 'Healthy - Sustainable';
+
+                                return `
+                                <tr style="border-left: 4px solid ${statusColor};">
+                                    <td><strong>${d.domain}</strong></td>
+                                    <td style="text-align: right;">${health.current_backlog.toFixed(2)}h</td>
+                                    <td style="text-align: right; ${health.new_work_rate > health.completion_rate ? 'color: #dc2626; font-weight: 600;' : ''}">${health.new_work_rate.toFixed(2)}h/month</td>
+                                    <td style="text-align: right;">${health.completion_rate.toFixed(2)}h/month</td>
+                                    <td style="text-align: right; font-weight: 600; color: ${health.net_flux > 50 ? '#dc2626' : health.net_flux > 0 ? '#f59e0b' : '#10b981'};">
+                                        ${health.net_flux >= 0 ? '+' : ''}${health.net_flux.toFixed(2)}h/month
+                                    </td>
+                                    <td style="text-align: right; ${health.weeks_of_backlog > 12 ? 'color: #dc2626; font-weight: 600;' : health.weeks_of_backlog > 8 ? 'color: #f59e0b;' : ''}">${health.weeks_of_backlog.toFixed(2)} weeks</td>
+                                    <td style="color: ${statusColor}; font-weight: 600;">${statusIcon} ${statusText}</td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 1rem; padding: 1rem; background: #f8fafc; border-left: 4px solid #3b82f6; border-radius: 6px;">
+                        <strong style="color: #1e40af;">💡 Interpreting Capacity Health:</strong>
+                        <ul style="margin: 0.5rem 0 0 1.5rem; color: #64748b; line-height: 1.6;">
+                            <li><strong>Net Flux</strong>: Difference between new work coming in and work being completed. Positive = backlog is growing.</li>
+                            <li><strong>🟢 Healthy</strong>: Net flux ≤ 0 (completing more than incoming) - Can take on more work</li>
+                            <li><strong>🟡 Warning</strong>: Net flux 0-50h/month (at capacity) - Monitor closely, minimal new capacity</li>
+                            <li><strong>🔴 Critical</strong>: Net flux > 50h/month (backlog growing fast) - Stop new clients, reallocate resources</li>
+                            <li><strong>Weeks of Backlog</strong>: Current remaining work ÷ weekly completion rate. Healthy range: 4-8 weeks. >12 weeks = danger zone.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2>📈 Historical Analysis Details</h2>
+                        <button class="export-btn" onclick="exportHistoricalTable()">📥 Export</button>
+                    </div>
+                    ${domains.filter(d => d.historical_data).map(d => `
+                        <div class="metric-card" style="margin-bottom: 1.5rem;">
+                            <h3>${d.domain}</h3>
+                            <div class="metric-grid">
+                                <div class="metric-card">
+                                    <h4>Total Historical Hours</h4>
+                                    <div class="value">${d.historical_data.totalHistoricalHours.toFixed(0)}h</div>
+                                </div>
+                                <div class="metric-card">
+                                    <h4>Periods Analyzed</h4>
+                                    <div class="value">${d.historical_data.periodCount}</div>
+                                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">(using last ${d.historical_data.periodsUsedForAverage})</div>
+                                </div>
+                                <div class="metric-card">
+                                    <h4>Average per 30 Days</h4>
+                                    <div class="value">${d.historical_data.avgPer30Days.toFixed(2)}h</div>
+                                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">last ${d.historical_data.periodsUsedForAverage} periods</div>
+                                </div>
+                                <div class="metric-card">
+                                    <h4>Projected (${meta.timeHorizon}d)</h4>
+                                    <div class="value">${d.ticket_hours.toFixed(2)}h</div>
+                                </div>
+                            </div>
+
+                            ${d.historical_data.periodBreakdown && d.historical_data.periodBreakdown.length > 0 ? `
+                                <div style="margin-top: 1.5rem;">
+                                    <h4 style="color: #0c4a6e; margin-bottom: 0.75rem;">📊 Rolling 30-Day Period Breakdown (VIP vs MAS)</h4>
+                                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;">
+                                        Showing ${d.historical_data.periodBreakdown.length} rolling 30-day period(s). Most recent period ends today (${new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}), with each prior period going back 30 days. The last ${d.historical_data.periodsUsedForAverage} period(s) are used for projection calculations.
+                                    </p>
+                                    <table style="width: 100%; font-size: 0.9rem;">
+                                        <thead>
+                                            <tr style="background: #f0f9ff; border-bottom: 2px solid #0ea5e9;">
+                                                <th style="padding: 0.5rem; text-align: left;">Period</th>
+                                                <th style="padding: 0.5rem; text-align: left;">Date Range</th>
+                                                <th style="padding: 0.5rem; text-align: right;">Time Entries</th>
+                                                <th style="padding: 0.5rem; text-align: right;">VIP Hours</th>
+                                                <th style="padding: 0.5rem; text-align: right;">MAS Hours</th>
+                                                <th style="padding: 0.5rem; text-align: right;">Total Hours</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${d.historical_data.periodBreakdown.map((p, idx) => {
+                                                const detailId = `period-detail-${d.domain.replace(/\s+/g, '-')}-${p.period}`;
+                                                return `
+                                                <tr style="border-bottom: 1px solid #e0f2fe; cursor: pointer;" onclick="document.getElementById('${detailId}').style.display = document.getElementById('${detailId}').style.display === 'none' ? 'table-row' : 'none'">
+                                                    <td style="padding: 0.5rem;"><strong>▶ Period ${p.period}</strong></td>
+                                                    <td style="padding: 0.5rem;">${new Date(p.startDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})} - ${new Date(p.endDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}</td>
+                                                    <td style="padding: 0.5rem; text-align: right; color: #64748b;">${p.entryCount}</td>
+                                                    <td style="padding: 0.5rem; text-align: right; color: #1e40af; font-weight: 600;">${p.vipHours}h</td>
+                                                    <td style="padding: 0.5rem; text-align: right; color: #7c2d12; font-weight: 600;">${p.masHours}h</td>
+                                                    <td style="padding: 0.5rem; text-align: right; font-weight: bold;">${p.totalHours}h</td>
+                                                </tr>
+                                                <tr id="${detailId}" style="display: none; background: #f8fafc;">
+                                                    <td colspan="6" style="padding: 1rem;">
+                                                        <strong style="color: #0c4a6e;">Time Entries for Period ${p.period}:</strong>
+                                                        <table style="width: 100%; margin-top: 0.5rem; font-size: 0.85rem;">
+                                                            <thead>
+                                                                <tr style="background: #e0f2fe; border-bottom: 1px solid #0ea5e9;">
+                                                                    <th style="padding: 0.3rem; text-align: left;">Date</th>
+                                                                    <th style="padding: 0.3rem; text-align: left;">Agent</th>
+                                                                    <th style="padding: 0.3rem; text-align: left;">Task Name</th>
+                                                                    <th style="padding: 0.3rem; text-align: center;">Business Group</th>
+                                                                    <th style="padding: 0.3rem; text-align: left;">Notes</th>
+                                                                    <th style="padding: 0.3rem; text-align: right;">Hours</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                ${p.entries && p.entries.length > 0 ? p.entries.map(entry => `
+                                                                    <tr style="border-bottom: 1px solid #e0f2fe;">
+                                                                        <td style="padding: 0.3rem;">${new Date(entry.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}</td>
+                                                                        <td style="padding: 0.3rem; font-weight: 600; color: #334155;">${entry.agent || '-'}</td>
+                                                                        <td style="padding: 0.3rem;">${entry.taskName}</td>
+                                                                        <td style="padding: 0.3rem; text-align: center;">
+                                                                            <span style="background: ${entry.businessGroup === 'VIP' ? '#dbeafe' : '#fef3c7'}; color: ${entry.businessGroup === 'VIP' ? '#1e40af' : '#92400e'}; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">
+                                                                                ${entry.businessGroup}
+                                                                            </span>
+                                                                        </td>
+                                                                        <td style="padding: 0.3rem; color: #64748b; font-size: 0.8rem; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${entry.notes ? entry.notes.substring(0, 50) : '-'}</td>
+                                                                        <td style="padding: 0.3rem; text-align: right; font-weight: 600;">${entry.hours.toFixed(2)}h</td>
+                                                                    </tr>
+                                                                `).join('') : '<tr><td colspan="6" style="padding: 0.5rem; text-align: center; color: #64748b;">No entries</td></tr>'}
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr style="background: #f8fafc; border-top: 2px solid #0ea5e9; font-weight: bold;">
+                                                <td colspan="2" style="padding: 0.5rem;">Total / Average</td>
+                                                ${(() => {
+                                                    // Use the already-filtered periodBreakdown (completed periods only)
+                                                    const displayedPeriods = d.historical_data.periodBreakdown;
+                                                    const entryTotal = displayedPeriods.reduce((sum, p) => sum + (p.entryCount || 0), 0);
+                                                    const vipTotal = displayedPeriods.reduce((sum, p) => sum + p.vipHours, 0);
+                                                    const masTotal = displayedPeriods.reduce((sum, p) => sum + p.masHours, 0);
+                                                    const totalTotal = displayedPeriods.reduce((sum, p) => sum + p.totalHours, 0);
+                                                    const vipAvg = displayedPeriods.length > 0 ? vipTotal / displayedPeriods.length : 0;
+                                                    const masAvg = displayedPeriods.length > 0 ? masTotal / displayedPeriods.length : 0;
+                                                    const overallAvg = displayedPeriods.length > 0 ? totalTotal / displayedPeriods.length : 0;
+                                                    return `
+                                                        <td style="padding: 0.5rem; text-align: right; color: #64748b;">${entryTotal}</td>
+                                                        <td style="padding: 0.5rem; text-align: right; color: #1e40af;">${vipTotal.toFixed(2)}h (avg: ${vipAvg.toFixed(2)}h)</td>
+                                                        <td style="padding: 0.5rem; text-align: right; color: #7c2d12;">${masTotal.toFixed(2)}h (avg: ${masAvg.toFixed(2)}h)</td>
+                                                        <td style="padding: 0.5rem; text-align: right;">${totalTotal.toFixed(2)}h (avg: ${overallAvg.toFixed(2)}h)</td>
+                                                    `;
+                                                })()}
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2>📥 New Ticket Creation Analysis</h2>
+                        <button class="export-btn" onclick="exportCreationTable()">📥 Export</button>
+                    </div>
+                    <p style="color: #64748b; margin-bottom: 1rem;">
+                        This section shows when new tickets are created by domain. Click on a period to see the detailed ticket list for that period.
+                    </p>
+                    ${domains.filter(d => d.capacity_health && Object.keys(d.capacity_health.creation_breakdown).length > 0).map(d => `
+                        <div class="metric-card" style="margin-bottom: 1.5rem;">
+                            <h3>${d.domain} - New Ticket Creation</h3>
+                            <div style="margin-top: 1rem;">
+                                <table style="width: 100%; font-size: 0.9rem;">
+                                    <thead>
+                                        <tr style="background: #fef3c7; border-bottom: 2px solid #f59e0b;">
+                                            <th style="padding: 0.5rem; text-align: left;">Period</th>
+                                            <th style="padding: 0.5rem; text-align: left;">Date Range</th>
+                                            <th style="padding: 0.5rem; text-align: right;">Tickets Created</th>
+                                            <th style="padding: 0.5rem; text-align: right;">Est. Hours</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${Object.values(d.capacity_health.creation_breakdown).sort((a, b) => a.period - b.period).map(p => {
+                                            const detailId = `creation-detail-${d.domain.replace(/\s+/g, '-')}-${p.period}`;
+                                            return `
+                                            <tr style="border-bottom: 1px solid #fef3c7; cursor: pointer;" onclick="document.getElementById('${detailId}').style.display = document.getElementById('${detailId}').style.display === 'none' ? 'table-row' : 'none'">
+                                                <td style="padding: 0.5rem;"><strong>▶ Period ${p.period}</strong></td>
+                                                <td style="padding: 0.5rem;">${new Date(p.startDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})} - ${new Date(p.endDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}</td>
+                                                <td style="padding: 0.5rem; text-align: right; font-weight: 600;">${p.ticketCount}</td>
+                                                <td style="padding: 0.5rem; text-align: right; font-weight: bold; color: #92400e;">${p.totalHours.toFixed(2)}h</td>
+                                            </tr>
+                                            <tr id="${detailId}" style="display: none; background: #fffbeb;">
+                                                <td colspan="4" style="padding: 1rem;">
+                                                    <strong style="color: #92400e;">Tickets Created in Period ${p.period}:</strong>
+                                                    <table style="width: 100%; margin-top: 0.5rem; font-size: 0.85rem;">
+                                                        <thead>
+                                                            <tr style="background: #fef3c7; border-bottom: 1px solid #f59e0b;">
+                                                                <th style="padding: 0.3rem; text-align: left;">Ticket ID</th>
+                                                                <th style="padding: 0.3rem; text-align: left;">Created Date</th>
+                                                                <th style="padding: 0.3rem; text-align: left;">Status</th>
+                                                                <th style="padding: 0.3rem; text-align: right;">Est. Hours</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            ${p.tickets && p.tickets.length > 0 ? p.tickets.map(ticket => `
+                                                                <tr style="border-bottom: 1px solid #fef3c7;">
+                                                                    <td style="padding: 0.3rem; font-weight: 600;">#${ticket.ticketId}</td>
+                                                                    <td style="padding: 0.3rem;">${new Date(ticket.createdDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}</td>
+                                                                    <td style="padding: 0.3rem; color: #64748b;">${ticket.status}</td>
+                                                                    <td style="padding: 0.3rem; text-align: right; font-weight: 600;">${ticket.hoursEstimated.toFixed(2)}h</td>
+                                                                </tr>
+                                                            `).join('') : '<tr><td colspan="4" style="padding: 0.5rem; text-align: center; color: #64748b;">No tickets</td></tr>'}
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="section">
+                    <h2>ℹ️ How This Historical Analysis Works</h2>
+                    <div style="color: #2c3e50; line-height: 1.8;">
+                        <div style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #22c55e;">
+                            <strong style="color: #166534;">📊 Current Allocation Method (Main Dashboard):</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #166534;">
+                                The main dashboard now uses <strong>Contract-Based Allocation</strong>:
+                                100% of contracted hours allocated by (Avg Hours per Ticket Type × Open Ticket Count).
+                                This page shows historical time entry data for trend analysis and capacity health monitoring.
+                            </p>
+                        </div>
+
+                        <h3>Historical Time Entry Analysis (This Page):</h3>
+                        <ol style="padding-left: 2rem;">
+                            <li>Query all VIP/MAS time entries from the last <strong>12 periods (1 year)</strong></li>
+                            <li>Parse domain from task_name (looks for keywords like "WFM", "Payroll", etc.)</li>
+                            <li>Group entries into rolling 30-day periods by domain (most recent period ends today)</li>
+                            <li><strong style="color: #92400e;">Use only the most recent ${meta.lookbackPeriods} periods for averaging</strong> (ignores older data to focus on current capacity trends)</li>
+                            <li><strong style="color: #0ea5e9;">Calculate WEIGHTED average: Recent periods get more weight than older periods</strong> (Most recent period has highest weight, decreasing linearly for older periods)</li>
+                            <li>Project forward: multiply by time horizon ratio (e.g., 60 days = 2x, 90 days = 3x)</li>
+                            ${meta.scalingApplied ? `<li><strong style="color: #92400e;">Apply capacity scaling factor: ${meta.capacityScalingFactor.toFixed(3)}x to account for client contract growth</strong></li>` : ''}
+                        </ol>
+
+                        <p style="padding-left: 2rem; margin-top: 1rem; background: #fef3c7; padding: 1rem; border-radius: 6px; border-left: 4px solid #f59e0b;">
+                            <strong style="color: #92400e;">📊 Rolling Period & Weighting Strategy:</strong><br>
+                            <strong>Rolling Periods:</strong> The system creates rolling 30-day periods ending on TODAY (Dec 4, 2025). Only the last <strong>12 periods (1 year)</strong> are analyzed.<br>
+                            <strong>Weighted Averaging:</strong> Recent periods receive higher weight in the average calculation. If using ${meta.lookbackPeriods} periods, the most recent period gets weight ${meta.lookbackPeriods}, the next gets ${meta.lookbackPeriods - 1}, down to the oldest which gets weight 1. This ensures projections emphasize current capacity levels and recent trends.<br>
+                            You can adjust the lookback window with the <code>?lookback=N</code> query parameter (e.g., <code>?lookback=6</code> for 6 months, <code>?lookback=12</code> for full year).
+                        </p>
+
+                        <h3 style="margin-top: 1.5rem;">Task Hour Calculation:</h3>
+                        <ol style="padding-left: 2rem;">
+                            <li>Query actual open tasks with due dates within the time horizon</li>
+                            <li>Calculate remaining hours (estimated - billable)</li>
+                            <li>Group by domain from task's Domain field</li>
+                            <li>Apply workable/unworkable filter if selected</li>
+                        </ol>
+
+                        <h3 style="margin-top: 1.5rem;">VIP Capacity Tracking & Scaling:</h3>
+                        <p style="padding-left: 2rem;">
+                            The current total VIP capacity (${meta.totalVIPCapacity}h/month) comes from the Clients_Table
+                            in VIP_Tracking database (sum of all Monthly_Hours for active clients).
+                            ${meta.scalingApplied ? `
+                            <br><br>
+                            <strong style="color: #92400e;">⚡ Capacity Scaling Active:</strong><br>
+                            Historical capacity was ${meta.historicalVIPCapacity}h/month, which has changed to ${meta.totalVIPCapacity}h/month
+                            (${((meta.capacityScalingFactor - 1) * 100).toFixed(2)}% ${meta.capacityScalingFactor > 1 ? 'increase' : 'decrease'}).
+                            All ticket projections are scaled by ${meta.capacityScalingFactor.toFixed(3)}x to reflect this capacity change.
+                            This ensures projections adjust when new clients are added or existing client contracts change.
+                            ` : `
+                            <br><br>
+                            To enable capacity scaling, run the <code>/api/capacity/create-vip-capacity-history</code> endpoint
+                            to start tracking historical capacity snapshots. Then run <code>/api/capacity/add-vip-capacity-snapshot</code>
+                            on the 1st of each month to maintain the history.
+                            `}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Upcoming PTO & Holidays Section -->
+                <div class="section" style="border-left: 4px solid #3b82f6;">
+                    <h2 style="color: #3b82f6; border-bottom-color: #3b82f6;">📅 Upcoming PTO & Holidays</h2>
+                    <p style="color: #64748b; margin-bottom: 1rem;">
+                        Time off and company holidays within the ${meta.timeHorizon}-day time horizon that affect domain capacity.
+                    </p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <!-- Company Holidays -->
+                        <div style="background: rgba(59, 130, 246, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                            <h3 style="color: #3b82f6; margin-bottom: 0.75rem; font-size: 1.1rem;">🎉 Company Holidays</h3>
+                            ${data.upcomingHolidays && data.upcomingHolidays.length > 0 ? `
+                            <table style="width: 100%; font-size: 0.9em;">
+                                <thead>
+                                    <tr style="background: rgba(59, 130, 246, 0.1);">
+                                        <th style="padding: 0.5rem; text-align: left; color: #1d4ed8;">Date</th>
+                                        <th style="padding: 0.5rem; text-align: left; color: #1d4ed8;">Holiday</th>
+                                        <th style="padding: 0.5rem; text-align: right; color: #1d4ed8;">Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.upcomingHolidays.map(h => `
+                                    <tr>
+                                        <td style="padding: 0.4rem 0.5rem; color: #374151;">${h.date}</td>
+                                        <td style="padding: 0.4rem 0.5rem; color: #374151; font-weight: 500;">${h.name}</td>
+                                        <td style="padding: 0.4rem 0.5rem; text-align: right; color: #3b82f6; font-weight: bold;">${h.hours}h</td>
+                                    </tr>
+                                    `).join('')}
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background: rgba(59, 130, 246, 0.1); font-weight: bold;">
+                                        <td colspan="2" style="padding: 0.5rem; text-align: right;">Total:</td>
+                                        <td style="padding: 0.5rem; text-align: right; color: #3b82f6;">${data.upcomingHolidays.reduce((sum, h) => sum + h.hours, 0)}h</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            ` : '<p style="color: #64748b; text-align: center; padding: 1rem;">No holidays in this time horizon</p>'}
+                        </div>
+
+                        <!-- All Consultants PTO -->
+                        <div style="background: rgba(16, 185, 129, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                            <h3 style="color: #10b981; margin-bottom: 0.75rem; font-size: 1.1rem;">🏖️ Team PTO</h3>
+                            <p style="color: #64748b; font-size: 0.85em; margin-bottom: 0.5rem;">All consultants with scheduled PTO</p>
+                            ${data.upcomingPTO && data.upcomingPTO.length > 0 ? `
+                            <div style="max-height: 300px; overflow-y: auto;">
+                                <table style="width: 100%; font-size: 0.9em;">
+                                    <thead style="position: sticky; top: 0; background: white;">
+                                        <tr style="background: rgba(16, 185, 129, 0.1);">
+                                            <th style="padding: 0.5rem; text-align: left; color: #047857;">Date</th>
+                                            <th style="padding: 0.5rem; text-align: left; color: #047857;">Consultant</th>
+                                            <th style="padding: 0.5rem; text-align: right; color: #047857;">Hours</th>
+                                            <th style="padding: 0.5rem; text-align: left; color: #047857;">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.upcomingPTO.map(p => `
+                                        <tr>
+                                            <td style="padding: 0.4rem 0.5rem; color: #374151;">${p.date}</td>
+                                            <td style="padding: 0.4rem 0.5rem; color: #374151; font-weight: 500;">${p.consultant}</td>
+                                            <td style="padding: 0.4rem 0.5rem; text-align: right; color: #10b981; font-weight: bold;">${p.hours}h</td>
+                                            <td style="padding: 0.4rem 0.5rem; color: #6b7280; font-size: 0.85em;">${p.notes || '-'}</td>
+                                        </tr>
+                                        `).join('')}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="background: rgba(16, 185, 129, 0.1); font-weight: bold;">
+                                            <td style="padding: 0.5rem; text-align: right;">Total:</td>
+                                            <td style="padding: 0.5rem;">${[...new Set(data.upcomingPTO.map(p => p.consultant))].length} consultants</td>
+                                            <td style="padding: 0.5rem; text-align: right; color: #10b981;">${data.upcomingPTO.reduce((sum, p) => sum + p.hours, 0)}h</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            ` : '<p style="color: #64748b; text-align: center; padding: 1rem;">No PTO scheduled in this time horizon</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // ============= EXPORT FUNCTIONS =============
+
+        // Generic export to Excel function
+        function exportToExcel(data, filename, sheetName, title = '') {
+            if (!data || data.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+
+            let finalData = data;
+            if (title) {
+                const titleRow = [title, ...new Array(data[0].length - 1).fill('')];
+                finalData = [titleRow, ...data];
+            }
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(finalData);
+
+            const colWidths = data[0].map((header, i) => {
+                let maxLength = String(header).length;
+                data.forEach(row => {
+                    if (row[i] && String(row[i]).length > maxLength) {
+                        maxLength = String(row[i]).length;
+                    }
+                });
+                return { wch: Math.min(maxLength + 2, 50) };
+            });
+            ws['!cols'] = colWidths;
+
+            if (title) {
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: range.e.c } }];
+            }
+
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+        }
+
+        // Export table by index
+        function exportTable(tableIndex, sheetName) {
+            const tables = document.querySelectorAll('#content .section table');
+            const table = tables[tableIndex];
+            if (!table) {
+                alert('No table data available');
+                return;
+            }
+
+            const data = [];
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            data.push(headers);
+
+            table.querySelectorAll('tbody > tr:not([id])').forEach(tr => {
+                const rowData = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+                if (rowData.length > 0 && rowData.length === headers.length) data.push(rowData);
+            });
+
+            const filename = `Domain_Projected_${sheetName}_${month}_${days}days.xlsx`;
+            exportToExcel(data, filename, sheetName, `Domain Projected - ${sheetName} (${days}-Day Horizon)`);
+        }
+
+        // Export historical analysis data
+        function exportHistoricalTable() {
+            const tables = document.querySelectorAll('#content .section table');
+            const data = [['Domain', 'Period', 'Date Range', 'Time Entries', 'VIP Hours', 'MAS Hours', 'Total Hours']];
+
+            tables.forEach(table => {
+                const thead = table.querySelector('thead th');
+                if (thead && thead.textContent.includes('Period')) {
+                    const domainCard = table.closest('.metric-card');
+                    const domain = domainCard ? domainCard.querySelector('h3')?.textContent : 'Unknown';
+
+                    table.querySelectorAll('tbody > tr:not([id])').forEach(tr => {
+                        const cells = tr.querySelectorAll('td');
+                        if (cells.length >= 6) {
+                            data.push([
+                                domain,
+                                cells[0].textContent.trim(),
+                                cells[1].textContent.trim(),
+                                cells[2].textContent.trim(),
+                                cells[3].textContent.trim(),
+                                cells[4].textContent.trim(),
+                                cells[5].textContent.trim()
+                            ]);
+                        }
+                    });
+                }
+            });
+
+            const filename = `Domain_Historical_Analysis_${month}_${days}days.xlsx`;
+            exportToExcel(data, filename, 'Historical Analysis', `Domain Projected - Historical Analysis (${days}-Day Horizon)`);
+        }
+
+        // Export new ticket creation data
+        function exportCreationTable() {
+            const data = [['Domain', 'Period', 'Date Range', 'Tickets Created', 'Est. Hours']];
+
+            document.querySelectorAll('.metric-card').forEach(card => {
+                const h3 = card.querySelector('h3');
+                if (h3 && h3.textContent.includes('New Ticket Creation')) {
+                    const domain = h3.textContent.replace(' - New Ticket Creation', '').trim();
+                    card.querySelectorAll('tbody > tr:not([id])').forEach(tr => {
+                        const cells = tr.querySelectorAll('td');
+                        if (cells.length >= 4) {
+                            data.push([
+                                domain,
+                                cells[0].textContent.trim(),
+                                cells[1].textContent.trim(),
+                                cells[2].textContent.trim(),
+                                cells[3].textContent.trim()
+                            ]);
+                        }
+                    });
+                }
+            });
+
+            const filename = `Domain_Ticket_Creation_${month}_${days}days.xlsx`;
+            exportToExcel(data, filename, 'Ticket Creation', `Domain Projected - Ticket Creation Analysis (${days}-Day Horizon)`);
+        }
+
+        // Load data on page load
+        loadValidationData();
+    </script>
+</body>
+</html>

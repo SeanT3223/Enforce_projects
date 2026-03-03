@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.production
+
+# Credentials and tokens
+credentials.json
+token*.pickle
+*.pickle
+*.pkl
+
+# Logs
+logs/
+*.log
+
+# Cache files
+cache/
+*_cache.json
+*_cache.pkl
+
+# Build outputs
+build/
+dist/
+
+# Data exports (large files)
+excel_exports/
+uploads/
+outputs/
+
+# OS files
+.DS_Store
+Thumbs.db
+nul
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# Large binary files
+*.mp4
+*.pbix
+*.xlsx
+*.xls
+*.pptx
+
+# Package lock files (regenerated on install)
+package-lock.json

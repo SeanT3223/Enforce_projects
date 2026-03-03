@@ -1,0 +1,40 @@
+{
+  "name": "early-warning-system",
+  "version": "1.0.0",
+  "description": "Early Warning System - Project Hour Tracking Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "pm2 start ecosystem.config.js --env production",
+    "dev": "pm2 start ecosystem.config.js --env development --watch",
+    "stop": "pm2 stop early-warning-system",
+    "restart": "pm2 restart early-warning-system",
+    "delete": "pm2 delete early-warning-system",
+    "status": "pm2 status",
+    "logs": "pm2 logs early-warning-system",
+    "monit": "pm2 monit",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "early-warning",
+    "project-tracking",
+    "dashboard",
+    "analytics",
+    "hours",
+    "kantata",
+    "mavenlink"
+  ],
+  "author": "Early Warning Analytics Team",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mysql2": "^3.14.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

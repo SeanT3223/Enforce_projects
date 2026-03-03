@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Accounts Tracking Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Additional styles for saved accounts */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .back-btn, .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover, .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .satisfaction-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .nps-input {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nps-input input {
+            width: 80px;
+        }
+
+        .retention-badge {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .satisfaction-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-shield-alt"></i> Saved Accounts Tracking</h1>
+            <div class="nav-buttons">
+                <a href="tracking-hub.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Tracking Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Add New Saved Account Form -->
+        <div class="add-prospect-section">
+            <div class="form-header" onclick="toggleSavedAccountForm()">
+                <h2><i class="fas fa-plus-circle"></i> Add New Saved Account</h2>
+                <i class="fas fa-chevron-down" id="savedAccountFormToggle"></i>
+            </div>
+            <div class="form-container" id="savedAccountFormContainer" style="display: none;">
+                <form id="addSavedAccountForm" class="prospect-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerName">Customer Name <span class="required">*</span></label>
+                            <input type="text" id="customerName" name="customerName" required placeholder="Enter customer company name">
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">Start Date for Work with Enforce <span class="required">*</span></label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row satisfaction-inputs">
+                        <div class="form-group">
+                            <label for="satisfactionBefore">Dayforce Satisfaction Level Before (1-10) <span class="required">*</span></label>
+                            <input type="number" id="satisfactionBefore" name="satisfactionBefore" min="1" max="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentSatisfaction">Current Dayforce Satisfaction Level (1-10) <span class="required">*</span></label>
+                            <input type="number" id="currentSatisfaction" name="currentSatisfaction" min="1" max="10" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="enforceNPS">Enforce NPS (-100 to 100) <span class="required">*</span></label>
+                            <div class="nps-input">
+                                <input type="number" id="enforceNPS" name="enforceNPS" min="-100" max="100" required placeholder="Enter Enforce NPS score">
+                                <small>Net Promoter Score for Enforce</small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="pepmanannualized">PEPM Annualized ($) <span class="required">*</span></label>
+                            <input type="number" id="pepmanannualized" name="pepmanannualized" step="0.01" required placeholder="Annual per employee per month value">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerQuotes">Customer Quotes</label>
+                            <textarea id="customerQuotes" name="customerQuotes" placeholder="Enter customer testimonials or quotes about the experience" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dayforceCSM">Dayforce CSM <span class="required">*</span></label>
+                            <input type="text" id="dayforceCSM" name="dayforceCSM" required placeholder="Customer Success Manager name">
+                        </div>
+                        <div class="form-group">
+                            <label for="dayforceCEAE">Dayforce CEAE <span class="required">*</span></label>
+                            <input type="text" id="dayforceCEAE" name="dayforceCEAE" required placeholder="Customer Enterprise Account Executive name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group form-actions">
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-plus"></i>
+                                Add Saved Account
+                            </button>
+                            <button type="button" class="cancel-btn" onclick="resetSavedAccountForm()" style="display: none;">
+                                <i class="fas fa-times"></i>
+                                Cancel Edit
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="savedAccountSuccessMessage" class="message success-message" style="display: none;"></div>
+        <div id="savedAccountErrorMessage" class="message error-message" style="display: none;"></div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="🔍 Search saved accounts...">
+                <button id="searchBtn"><i class="fa fa-search"></i></button>
+            </div>
+            <div class="filter-options">
+                <select id="filterCSM">
+                    <option value="">👤 All CSMs</option>
+                </select>
+                <select id="filterCEAE">
+                    <option value="">👤 All CEAEs</option>
+                </select>
+                <select id="filterSatisfactionImprovement">
+                    <option value="">📈 All Improvements</option>
+                    <option value="high">High Improvement (5+ points)</option>
+                    <option value="medium">Medium Improvement (2-4 points)</option>
+                    <option value="low">Low Improvement (1 point)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="data-container">
+            <table id="savedAccountsTable">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Start Date</th>
+                        <th>Satisfaction Before</th>
+                        <th>Current Satisfaction</th>
+                        <th>Enforce NPS</th>
+                        <th>PEPM Annualized</th>
+                        <th>Customer Quotes</th>
+                        <th>Dayforce CSM</th>
+                        <th>Dayforce CEAE</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="savedAccountsTableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+            <div id="loadingIndicator">Loading saved accounts...</div>
+            <div id="errorMessage"></div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button id="prevPage" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </button>
+            <select id="pageSelector" style="margin: 0 1rem; padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd; background: white;">
+                <option value="1">Page 1 of 1</option>
+            </select>
+            <button id="nextPage">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Saved Accounts Dashboard • Powered by customer success</p>
+    </footer>
+
+    <script>
+        // State variables
+        let allSavedAccounts = [];
+        let filteredSavedAccounts = [];
+        let uniqueCSMs = new Set();
+        let uniqueCEAEs = new Set();
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let editingSavedAccountId = null;
+
+        // API URL
+        const API_URL = window.location.origin + '/api/saved-accounts';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🏠 Saved Accounts Dashboard loaded');
+            loadSavedAccountsData();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Form submission
+            document.getElementById('addSavedAccountForm').addEventListener('submit', handleSavedAccountFormSubmit);
+            
+            // Search and filters
+            document.getElementById('searchBtn').addEventListener('click', filterSavedAccounts);
+            document.getElementById('searchInput').addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') filterSavedAccounts();
+            });
+            document.getElementById('filterCSM').addEventListener('change', filterSavedAccounts);
+            document.getElementById('filterCEAE').addEventListener('change', filterSavedAccounts);
+            document.getElementById('filterSatisfactionImprovement').addEventListener('change', filterSavedAccounts);
+            
+            // Pagination
+            document.getElementById('prevPage').addEventListener('click', () => changePage('prev'));
+            document.getElementById('nextPage').addEventListener('click', () => changePage('next'));
+            
+            // Page selector dropdown
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.addEventListener('change', (e) => {
+                    const selectedPage = parseInt(e.target.value);
+                    if (selectedPage && selectedPage > 0) {
+                        console.log('📄 Page selector changed to:', selectedPage);
+                        goToPage(selectedPage);
+                    }
+                });
+            }
+        }
+
+        // Toggle form visibility
+        function toggleSavedAccountForm() {
+            const container = document.getElementById('savedAccountFormContainer');
+            const toggle = document.getElementById('savedAccountFormToggle');
+            const header = document.querySelector('.form-header');
+            
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block';
+                toggle.classList.add('fa-chevron-up');
+                toggle.classList.remove('fa-chevron-down');
+                header.classList.add('expanded');
+            } else {
+                container.style.display = 'none';
+                toggle.classList.add('fa-chevron-down');
+                toggle.classList.remove('fa-chevron-up');
+                header.classList.remove('expanded');
+            }
+        }
+
+        // Load saved accounts data
+        async function loadSavedAccountsData() {
+            try {
+                console.log('📊 Loading saved accounts data...');
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                allSavedAccounts = await response.json();
+                console.log(`✅ Loaded ${allSavedAccounts.length} saved accounts`);
+                
+                filteredSavedAccounts = [...allSavedAccounts];
+                extractUniqueValues();
+                populateFilterDropdowns();
+                renderTable();
+                
+            } catch (error) {
+                console.error('❌ Error loading saved accounts:', error);
+                showError('Failed to load saved accounts data');
+                // Show empty state
+                allSavedAccounts = [];
+                filteredSavedAccounts = [];
+                renderTable();
+            }
+        }
+
+        // Extract unique values for filters
+        function extractUniqueValues() {
+            uniqueCSMs.clear();
+            uniqueCEAEs.clear();
+            allSavedAccounts.forEach(account => {
+                if (account.dayforce_csm) {
+                    uniqueCSMs.add(account.dayforce_csm);
+                }
+                if (account.dayforce_ceae) {
+                    uniqueCEAEs.add(account.dayforce_ceae);
+                }
+            });
+        }
+
+        // Populate filter dropdowns
+        function populateFilterDropdowns() {
+            const csmFilter = document.getElementById('filterCSM');
+            const ceaeFilter = document.getElementById('filterCEAE');
+            
+            csmFilter.innerHTML = '<option value="">👤 All CSMs</option>';
+            ceaeFilter.innerHTML = '<option value="">👤 All CEAEs</option>';
+            
+            uniqueCSMs.forEach(csm => {
+                const option = document.createElement('option');
+                option.value = csm;
+                option.textContent = csm;
+                csmFilter.appendChild(option);
+            });
+            
+            uniqueCEAEs.forEach(ceae => {
+                const option = document.createElement('option');
+                option.value = ceae;
+                option.textContent = ceae;
+                ceaeFilter.appendChild(option);
+            });
+        }
+
+        // Filter saved accounts
+        function filterSavedAccounts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const csmFilter = document.getElementById('filterCSM').value;
+            const ceaeFilter = document.getElementById('filterCEAE').value;
+            const satisfactionFilter = document.getElementById('filterSatisfactionImprovement').value;
+            
+            filteredSavedAccounts = allSavedAccounts.filter(account => {
+                const matchesSearch = searchTerm === '' || 
+                    (account.customer_name && account.customer_name.toLowerCase().includes(searchTerm)) ||
+                    (account.dayforce_csm && account.dayforce_csm.toLowerCase().includes(searchTerm)) ||
+                    (account.dayforce_ceae && account.dayforce_ceae.toLowerCase().includes(searchTerm));
+                
+                const matchesCSM = csmFilter === '' || account.dayforce_csm === csmFilter;
+                const matchesCEAE = ceaeFilter === '' || account.dayforce_ceae === ceaeFilter;
+                
+                let matchesSatisfaction = true;
+                if (satisfactionFilter) {
+                    const improvement = account.current_satisfaction - account.satisfaction_before;
+                    if (satisfactionFilter === 'high') matchesSatisfaction = improvement >= 5;
+                    else if (satisfactionFilter === 'medium') matchesSatisfaction = improvement >= 2 && improvement < 5;
+                    else if (satisfactionFilter === 'low') matchesSatisfaction = improvement >= 1 && improvement < 2;
+                }
+                
+                return matchesSearch && matchesCSM && matchesCEAE && matchesSatisfaction;
+            });
+            
+            currentPage = 1;
+            renderTable();
+        }
+
+        // Render table
+        function renderTable() {
+            const tableBody = document.getElementById('savedAccountsTableBody');
+            tableBody.innerHTML = '';
+            
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+            const paginatedAccounts = filteredSavedAccounts.slice(startIndex, endIndex);
+            
+            if (paginatedAccounts.length === 0) {
+                const noResultsRow = document.createElement('tr');
+                noResultsRow.innerHTML = `<td colspan="10" style="text-align: center;">No saved accounts found</td>`;
+                tableBody.appendChild(noResultsRow);
+            } else {
+                paginatedAccounts.forEach(account => {
+                    const row = document.createElement('tr');
+                    const improvement = account.current_satisfaction - account.satisfaction_before;
+                    const improvementClass = improvement >= 5 ? 'retention-badge' : '';
+                    
+                    // Truncate customer quotes for table display
+                    const truncatedQuotes = account.customer_quotes && account.customer_quotes.length > 50 
+                        ? account.customer_quotes.substring(0, 50) + '...' 
+                        : account.customer_quotes || 'N/A';
+                    
+                    row.innerHTML = `
+                        <td>${account.customer_name || 'N/A'}</td>
+                        <td>${formatDate(account.start_date)}</td>
+                        <td>${account.satisfaction_before || 'N/A'}</td>
+                        <td><span class="${improvementClass}">${account.current_satisfaction || 'N/A'}</span></td>
+                        <td>${account.enforce_nps || 'N/A'}</td>
+                        <td>$${account.pepm_annualized ? account.pepm_annualized.toLocaleString() : '0'}</td>
+                        <td title="${account.customer_quotes || 'N/A'}">${truncatedQuotes}</td>
+                        <td>${account.dayforce_csm || 'N/A'}</td>
+                        <td>${account.dayforce_ceae || 'N/A'}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editSavedAccount(${account.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteSavedAccount(${account.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            updatePagination();
+        }
+
+        // Pagination functions
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredSavedAccounts.length / rowsPerPage) || 1;
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            
+            // Update page selector dropdown
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.innerHTML = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Page ${i} of ${totalPages}`;
+                    if (i === currentPage) {
+                        option.selected = true;
+                    }
+                    pageSelector.appendChild(option);
+                }
+            }
+        }
+
+        // Go to specific page
+        function goToPage(pageNumber) {
+            const totalPages = Math.ceil(filteredSavedAccounts.length / rowsPerPage) || 1;
+            
+            if (pageNumber >= 1 && pageNumber <= totalPages) {
+                currentPage = pageNumber;
+                renderTable();
+                
+                // Scroll to top of table
+                document.querySelector('.data-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredSavedAccounts.length / rowsPerPage) || 1;
+            if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            } else if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            }
+            renderTable();
+        }
+
+        // Form handling
+        async function handleSavedAccountFormSubmit(event) {
+            event.preventDefault();
+            
+            try {
+                const formData = new FormData(event.target);
+                const data = Object.fromEntries(formData);
+                
+                console.log('📝 Submitting saved account:', data);
+                
+                const url = editingSavedAccountId ? 
+                    `${API_URL}/${editingSavedAccountId}` : 
+                    API_URL;
+                    
+                const method = editingSavedAccountId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to save account');
+                }
+                
+                const result = await response.json();
+                console.log('✅ Saved account saved successfully:', result);
+                
+                showSuccess(editingSavedAccountId ? 
+                    'Saved account updated successfully!' : 
+                    'Saved account created successfully!');
+                
+                // Reset form and reload data
+                resetSavedAccountForm();
+                toggleSavedAccountForm();
+                await loadSavedAccountsData();
+                
+            } catch (error) {
+                console.error('❌ Error saving saved account:', error);
+                showError('Failed to save account: ' + error.message);
+            }
+        }
+
+        // Edit and delete functions
+        async function editSavedAccount(id) {
+            try {
+                console.log(`📝 Editing saved account ID: ${id}`);
+                
+                const response = await fetch(`${API_URL}/${id}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch account details');
+                }
+                
+                const account = await response.json();
+                
+                // Populate form with account data
+                document.getElementById('customerName').value = account.customer_name || '';
+                document.getElementById('startDate').value = account.start_date || '';
+                document.getElementById('satisfactionBefore').value = account.satisfaction_before || '';
+                document.getElementById('currentSatisfaction').value = account.current_satisfaction || '';
+                document.getElementById('enforceNPS').value = account.enforce_nps || '';
+                document.getElementById('pepmanannualized').value = account.pepm_annualized || '';
+                document.getElementById('customerQuotes').value = account.customer_quotes || '';
+                document.getElementById('dayforceCSM').value = account.dayforce_csm || '';
+                document.getElementById('dayforceCEAE').value = account.dayforce_ceae || '';
+                
+                // Set editing mode
+                editingSavedAccountId = id;
+                
+                // Show form and update UI
+                document.getElementById('savedAccountFormContainer').style.display = 'block';
+                document.querySelector('.form-header h2').innerHTML = '<i class="fas fa-edit"></i> Edit Saved Account';
+                document.querySelector('.submit-btn').innerHTML = '<i class="fas fa-save"></i> Update Saved Account';
+                document.querySelector('.cancel-btn').style.display = 'inline-block';
+                
+                // Scroll to form
+                document.getElementById('savedAccountFormContainer').scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('❌ Error editing saved account:', error);
+                showError('Failed to load account details for editing');
+            }
+        }
+
+        async function deleteSavedAccount(id) {
+            if (!confirm('Are you sure you want to delete this saved account record? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                console.log(`🗑️ Deleting saved account ID: ${id}`);
+                
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to delete account');
+                }
+                
+                console.log('✅ Saved account deleted successfully');
+                showSuccess('Saved account deleted successfully!');
+                
+                // Reload data
+                await loadSavedAccountsData();
+                
+            } catch (error) {
+                console.error('❌ Error deleting saved account:', error);
+                showError('Failed to delete account: ' + error.message);
+            }
+        }
+
+        // Reset form
+        function resetSavedAccountForm() {
+            document.getElementById('addSavedAccountForm').reset();
+            editingSavedAccountId = null;
+            
+            // Reset form UI to add mode
+            document.querySelector('.form-header h2').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Saved Account';
+            document.querySelector('.submit-btn').innerHTML = '<i class="fas fa-plus"></i> Add Saved Account';
+            document.querySelector('.cancel-btn').style.display = 'none';
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString();
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('savedAccountSuccessMessage');
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+            setTimeout(() => successEl.style.display = 'none', 5000);
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('savedAccountErrorMessage');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => errorEl.style.display = 'none', 8000);
+        }
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

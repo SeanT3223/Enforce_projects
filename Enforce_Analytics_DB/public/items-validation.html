@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Items Completion Validation - Detailed Breakdown</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .consultant-name {
+            font-size: 2rem;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            color: #2c3e50;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #dc2626;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6b7280;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .data-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            color: #374151;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-closed {
+            background: #6b7280;
+            color: white;
+        }
+
+        .badge-completed {
+            background: #dc2626;
+            color: white;
+        }
+
+        .badge-billable {
+            background: #6b7280;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box h4 {
+            margin-bottom: 0.5rem;
+            color: #9ca3af;
+        }
+
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: white;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section {
+            background: white;
+            color: #2c3e50;
+                padding: 1.5rem;
+            }
+
+            .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+                position: static;
+                margin-bottom: 2rem;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.location.href='/'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </button>
+
+    <button id="exportBtn" style="position: fixed; top: 2rem; right: 2rem; background: #059669; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 25px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: all 0.3s ease; z-index: 1000; display: inline-flex; align-items: center; gap: 0.5rem;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#059669'">
+        <i class="fas fa-file-excel"></i> Export to Excel
+    </button>
+
+    <div class="header">
+        <h1><i class="fas fa-clipboard-check"></i> Items Completion Validation</h1>
+        <div class="consultant-name" id="consultantName">Loading...</div>
+        <p class="subtitle" id="periodInfo">Loading period information...</p>
+    </div>
+
+    <div class="container">
+        <!-- Summary Stats -->
+        <div class="section" id="summarySection">
+            <h2><i class="fas fa-chart-bar"></i> Summary</h2>
+            <div class="loading">Loading summary data...</div>
+        </div>
+
+        <!-- Validation Rules Info -->
+        <div class="info-box">
+            <h4><i class="fas fa-info-circle"></i> Data Validation & Credit Calculation Rules</h4>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.6;">
+                <li><strong>Tickets:</strong> Status = 'Closed', Hours Estimate > 0, Type not null, updated_at within quarter</li>
+                <li><strong>Tasks:</strong> Status = 'Completed', Task Est. Hours > 0, Domain/Start/Due dates not null, updated_at within quarter</li>
+                <li><strong>Time Entries:</strong> billable = 'Yes' AND date_performed within quarter</li>
+                <li><strong>⭐ Proportional Credit:</strong> You receive credit based on your hours billed divided by total hours billed to that item. Example: If an item has 3 total hours and you billed 2 hours, you receive 66.7% credit (0.67 items completed).</li>
+                <li><strong>Highlighted rows:</strong> Yellow background shows partial credit (&lt;100%)</li>
+            </ul>
+        </div>
+
+        <!-- Tickets -->
+        <div class="section" id="ticketsSection">
+            <h2><i class="fas fa-ticket-alt"></i> Closed Tickets</h2>
+            <div class="loading">Loading tickets data...</div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="section" id="tasksSection">
+            <h2><i class="fas fa-tasks"></i> Completed Tasks</h2>
+            <div class="loading">Loading tasks data...</div>
+        </div>
+
+        <!-- Time Entries -->
+        <div class="section" id="timeEntriesSection">
+            <h2><i class="fas fa-clock"></i> Billable Time Entries</h2>
+            <div class="loading">Loading time entries data...</div>
+        </div>
+
+        <!-- Non-Billable Time Entries -->
+        <div class="section" id="nonBillableSection">
+            <h2><i class="fas fa-clock"></i> Non-Billable Time Entries</h2>
+            <div class="loading">Loading non-billable time entries data...</div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const consultantName = urlParams.get('consultant');
+        const year = urlParams.get('year') || '2025';
+        const quarter = urlParams.get('quarter');
+        const month = urlParams.get('month');
+        const startDate = urlParams.get('startDate');
+        const endDate = urlParams.get('endDate');
+
+        // Build period label
+        function getPeriodLabel() {
+            if (startDate && endDate) {
+                return `Week ${startDate} to ${endDate}`;
+            } else if (month) {
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                                    'July', 'August', 'September', 'October', 'November', 'December'];
+                return `${monthNames[parseInt(month) - 1]} ${year}`;
+            } else if (quarter) {
+                return `${year} ${quarter}`;
+            }
+            return `${year} Q4`; // Default
+        }
+
+        // Build API URL with parameters
+        function buildApiUrl() {
+            let url = `/api/items-completion/consultant/${encodeURIComponent(consultantName)}?year=${year}`;
+            if (startDate && endDate) {
+                url += `&startDate=${startDate}&endDate=${endDate}`;
+            } else if (month) {
+                url += `&month=${month}`;
+            } else if (quarter) {
+                url += `&quarter=${quarter}`;
+            } else {
+                url += `&quarter=Q4`; // Default
+            }
+            return url;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!consultantName) {
+                showError('No consultant name provided in URL');
+                return;
+            }
+
+            document.getElementById('consultantName').textContent = consultantName;
+
+            // Only show "Data Since Oct 1, 2025" for full quarter views
+            let periodText = getPeriodLabel();
+            if (!month && !startDate && quarter) {
+                periodText += ' - Data Since Oct 1, 2025';
+            }
+            document.getElementById('periodInfo').textContent = periodText;
+
+            loadConsultantDetails();
+        });
+
+        async function loadConsultantDetails() {
+            try {
+                const apiUrl = buildApiUrl();
+                console.log(`Loading items details for ${consultantName} - ${getPeriodLabel()}`);
+                console.log(`API URL: ${apiUrl}`);
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load data');
+                }
+
+                console.log('Loaded consultant items data:', result.data);
+
+                renderSummary(result.data);
+                renderTickets(result.data);
+                renderTasks(result.data);
+                renderTimeEntries(result.data);
+                renderNonBillableEntries(result.data);
+
+            } catch (error) {
+                console.error('Error loading consultant details:', error);
+                showError(`Failed to load consultant details: ${error.message}`);
+            }
+        }
+
+        function renderSummary(data) {
+            const section = document.getElementById('summarySection');
+            const { summary, consultant } = data;
+
+            const avgHoursPerItem = summary.total_items > 0
+                ? (parseFloat(summary.total_billable_hours) / summary.total_items).toFixed(2)
+                : '0.00';
+
+            section.innerHTML = `
+                <h2><i class="fas fa-chart-bar"></i> Summary</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">${summary.tickets_completed || 0}</div>
+                        <div class="stat-label">Tickets Closed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${summary.tasks_completed || 0}</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${summary.total_items || 0}</div>
+                        <div class="stat-label">Total Items</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${parseFloat(summary.total_quarterly_billable_hours || 0).toFixed(1)} hrs</div>
+                        <div class="stat-label">Total Billable Hours</div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #b91c1c;">
+                        <div class="stat-value">${parseFloat(summary.hours_per_item || 0).toFixed(1)} hrs</div>
+                        <div class="stat-label">Hours Per Item</div>
+                        <div style="margin-top: 0.5rem; font-size: 0.9em; opacity: 0.8;">
+                            Total hours / Total items
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #6b7280;">
+                        <div class="stat-value">${parseFloat(summary.hours_billed_to_tickets || 0).toFixed(1)} hrs</div>
+                        <div class="stat-label">Hours Billed to Tickets</div>
+                        <div style="margin-top: 0.5rem; font-size: 0.9em; opacity: 0.8;">
+                            Avg ${parseFloat(summary.avg_hours_per_ticket || 0).toFixed(1)} hrs per ticket
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #dc2626;">
+                        <div class="stat-value">${parseFloat(summary.hours_billed_to_tasks || 0).toFixed(1)} hrs</div>
+                        <div class="stat-label">Hours Billed to Tasks</div>
+                        <div style="margin-top: 0.5rem; font-size: 0.9em; opacity: 0.8;">
+                            Avg ${parseFloat(summary.avg_hours_per_task || 0).toFixed(1)} hrs per task
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; padding: 1rem; background: #f9fafb; border-radius: 8px;">
+                    <p><strong>Consultant:</strong> ${consultant.consultant_name}</p>
+                    <p><strong>Email:</strong> ${consultant.email || 'N/A'}</p>
+                    <p><strong>Domain:</strong> ${consultant.domain || 'N/A'}</p>
+                    <p><strong>Utilization Target:</strong> ${consultant.utilization_percentage || 0}%</p>
+                </div>
+            `;
+        }
+
+        function renderTickets(data) {
+            const section = document.getElementById('ticketsSection');
+            const tickets = data.tickets;
+
+            if (!tickets || tickets.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-ticket-alt"></i> Closed Tickets</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No tickets closed in this quarter</p>
+                `;
+                return;
+            }
+
+            const ticketsHtml = tickets.map(ticket => {
+                const creditPercentage = parseFloat(ticket.credit_percentage || 100);
+                const isPartialCredit = creditPercentage < 100;
+
+                const creditBadge = isPartialCredit ?
+                    `<br><small style="color: #9ca3af;"><i class="fas fa-percentage"></i> ${creditPercentage}% credit (${ticket.consultant_hours}/${ticket.total_hours} hrs)</small>` : '';
+
+                return `
+                    <tr style="${isPartialCredit ? 'background: rgba(251, 191, 36, 0.08);' : ''}">
+                        <td>${ticket.Ticket_id}</td>
+                        <td>
+                            ${ticket.Subject || 'N/A'}
+                            ${creditBadge}
+                        </td>
+                        <td>${ticket.Company || 'N/A'}</td>
+                        <td><span class="badge badge-closed">${ticket.Status}</span></td>
+                        <td>${ticket.Created_at ? new Date(ticket.Created_at).toLocaleDateString() : 'N/A'}</td>
+                        <td>${ticket.Updated_at ? new Date(ticket.Updated_at).toLocaleDateString() : 'N/A'}</td>
+                        <td>${parseFloat(ticket.consultant_hours || ticket.Actual_hours || 0).toFixed(1)} hrs</td>
+                        <td>${ticket['Hours Estimate'] || 'N/A'} hrs</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalTicketCredit = tickets.reduce((sum, t) => sum + parseFloat(t.credit_percentage || 100) / 100, 0);
+
+            // Build ticket calculation breakdown
+            const ticketCalculationDetails = tickets.map((t, idx) => {
+                const credit = parseFloat(t.credit_percentage || 100) / 100;
+                return `${idx + 1}. Ticket ${t.Ticket_id}: ${t.consultant_hours || t.Actual_hours} hrs / ${t.total_hours || t.Actual_hours} hrs = ${credit.toFixed(3)} credit`;
+            }).join('<br>');
+
+            section.innerHTML = `
+                <h2><i class="fas fa-ticket-alt"></i> Closed Tickets</h2>
+                <p style="margin-bottom: 1rem; opacity: 0.9;">
+                    <strong>${tickets.length}</strong> tickets worked on, <strong>${totalTicketCredit.toFixed(2)}</strong> total ticket credits earned
+                </p>
+                <details style="margin-bottom: 1rem; background: rgba(59, 130, 246, 0.15); padding: 1rem; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    <summary style="cursor: pointer; font-weight: bold; margin-bottom: 0.5rem;">
+                        <i class="fas fa-calculator"></i> Show Detailed Calculation Breakdown
+                    </summary>
+                    <div style="margin-top: 1rem; font-family: monospace; font-size: 0.9em; line-height: 1.8;">
+                        ${ticketCalculationDetails}
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 2px solid rgba(255,255,255,0.3); font-weight: bold;">
+                            TOTAL: ${totalTicketCredit.toFixed(3)} tickets completed
+                        </div>
+                    </div>
+                </details>
+                <p style="margin-bottom: 1rem; opacity: 0.9; font-size: 0.9em;">
+                    Tickets with Status='Closed' where updated_at is between ${data.quarter.start_date} and ${data.quarter.end_date}.
+                    Credit is proportional to hours billed vs total hours billed to ticket (linked via time entry notes).
+                </p>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Closed Date</th>
+                                <th>Actual Hours</th>
+                                <th>Estimated Hours</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ticketsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderTasks(data) {
+            const section = document.getElementById('tasksSection');
+            const tasks = data.tasks;
+
+            if (!tasks || tasks.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-tasks"></i> Completed Tasks</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No tasks completed in this quarter</p>
+                `;
+                return;
+            }
+
+            const tasksHtml = tasks.map(task => {
+                const creditPercentage = parseFloat(task.credit_percentage || 100);
+                const isPartialCredit = creditPercentage < 100;
+
+                const creditBadge = isPartialCredit ?
+                    `<br><small style="color: #9ca3af;"><i class="fas fa-percentage"></i> ${creditPercentage}% credit (${task.consultant_hours}/${task.total_hours} hrs)</small>` : '';
+
+                return `
+                    <tr style="${isPartialCredit ? 'background: rgba(251, 191, 36, 0.08);' : ''}">
+                        <td>${task.Task_id}</td>
+                        <td>
+                            ${task.Task_title || 'N/A'}
+                            ${creditBadge}
+                        </td>
+                        <td>${task['Project Name'] || 'N/A'}</td>
+                        <td><span class="badge badge-completed">${task.Status}</span></td>
+                        <td>${task.Start_Date ? new Date(task.Start_Date).toLocaleDateString() : 'N/A'}</td>
+                        <td>${task.updated_at ? new Date(task.updated_at).toLocaleDateString() : 'N/A'}</td>
+                        <td>${parseFloat(task.consultant_hours || 0).toFixed(1)} hrs</td>
+                        <td>${task['Task Est. Hours'] || 'N/A'} hrs</td>
+                        <td style="font-size: 0.85em;">${task.Owner || 'N/A'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalCredit = tasks.reduce((sum, t) => sum + parseFloat(t.credit_percentage || 100) / 100, 0);
+
+            // Build detailed calculation breakdown
+            const calculationDetails = tasks.map((t, idx) => {
+                const credit = parseFloat(t.credit_percentage || 100) / 100;
+                return `${idx + 1}. Task ${t.Task_id}: ${t.consultant_hours} hrs / ${t.total_hours} hrs = ${credit.toFixed(3)} credit`;
+            }).join('<br>');
+
+            section.innerHTML = `
+                <h2><i class="fas fa-tasks"></i> Completed Tasks</h2>
+                <p style="margin-bottom: 1rem; opacity: 0.9;">
+                    <strong>${tasks.length}</strong> tasks worked on, <strong>${totalCredit.toFixed(2)}</strong> total task credits earned
+                </p>
+                <details style="margin-bottom: 1rem; background: rgba(59, 130, 246, 0.15); padding: 1rem; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    <summary style="cursor: pointer; font-weight: bold; margin-bottom: 0.5rem;">
+                        <i class="fas fa-calculator"></i> Show Detailed Calculation Breakdown
+                    </summary>
+                    <div style="margin-top: 1rem; font-family: monospace; font-size: 0.9em; line-height: 1.8;">
+                        ${calculationDetails}
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 2px solid rgba(255,255,255,0.3); font-weight: bold;">
+                            TOTAL: ${totalCredit.toFixed(3)} tasks completed
+                        </div>
+                    </div>
+                </details>
+                <p style="margin-bottom: 1rem; opacity: 0.9; font-size: 0.9em;">
+                    Tasks with Status='Completed' where updated_at is between ${data.quarter.start_date} and ${data.quarter.end_date}.
+                    Credit is proportional to hours billed vs total task hours.
+                </p>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Task ID</th>
+                                <th>Title</th>
+                                <th>Project</th>
+                                <th>Status</th>
+                                <th>Start Date</th>
+                                <th>Completed Date</th>
+                                <th>Your Hours</th>
+                                <th>Estimated</th>
+                                <th>Owner(s)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tasksHtml}
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 1rem; opacity: 0.7; font-size: 0.9rem;">
+                    <i class="fas fa-percentage"></i> Yellow-highlighted rows show partial credit tasks where you didn't bill 100% of the hours.
+                </p>
+            `;
+        }
+
+        function renderTimeEntries(data) {
+            const section = document.getElementById('timeEntriesSection');
+            // Combine BOTH task and ticket time entries
+            const taskTimeEntries = data.task_time_entries || [];
+            const ticketTimeEntries = data.ticket_time_entries || [];
+            const timeEntries = [...taskTimeEntries, ...ticketTimeEntries];
+
+            if (!timeEntries || timeEntries.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-clock"></i> Billable Time Entries</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No billable time entries for completed items in this quarter</p>
+                `;
+                return;
+            }
+
+            // Group by week
+            const entriesByWeek = {};
+            timeEntries.forEach(entry => {
+                const date = new Date(entry.date_performed);
+                const weekStart = new Date(date);
+                weekStart.setDate(date.getDate() - date.getDay());
+                const weekKey = weekStart.toISOString().split('T')[0];
+
+                if (!entriesByWeek[weekKey]) {
+                    entriesByWeek[weekKey] = [];
+                }
+                entriesByWeek[weekKey].push(entry);
+            });
+
+            const timeEntriesHtml = timeEntries.map(entry => `
+                <tr>
+                    <td>${entry.date_performed ? new Date(entry.date_performed).toLocaleDateString() : 'N/A'}</td>
+                    <td>${entry.project_title || entry.project_name || 'N/A'}</td>
+                    <td>${entry.story_title || entry.task_name || 'N/A'}</td>
+                    <td>${parseFloat(entry.hours || 0).toFixed(2)} hrs</td>
+                    <td><span class="badge badge-billable">${entry.billable || 'N/A'}</span></td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${entry.notes || '-'}</td>
+                </tr>
+            `).join('');
+
+            // Weekly summary
+            const weeklySummary = Object.entries(entriesByWeek).map(([week, entries]) => {
+                const totalHours = entries.reduce((sum, e) => sum + parseFloat(e.hours), 0);
+                return { week, hours: totalHours.toFixed(2), count: entries.length };
+            }).sort((a, b) => new Date(b.week) - new Date(a.week));
+
+            const weeklySummaryHtml = weeklySummary.map(week => `
+                <div class="stat-card">
+                    <div class="stat-value">${week.hours}</div>
+                    <div class="stat-label">Week of ${new Date(week.week).toLocaleDateString()} (${week.count} entries)</div>
+                </div>
+            `).join('');
+
+            section.innerHTML = `
+                <h2><i class="fas fa-clock"></i> Billable Time Entries (${timeEntries.length})</h2>
+                <p style="margin-bottom: 1rem; opacity: 0.9;">
+                    Time entries linked to completed items (${taskTimeEntries.length} from tasks, ${ticketTimeEntries.length} from tickets)
+                </p>
+                <p style="margin-bottom: 1rem; opacity: 0.7; font-size: 0.9em;">
+                    These are billable time entries that contributed to the tickets and tasks you completed this quarter.
+                </p>
+
+                <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">Weekly Breakdown</h3>
+                <div class="stats-grid">
+                    ${weeklySummaryHtml}
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem;">All Time Entries</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Task</th>
+                                <th>Hours</th>
+                                <th>Billable</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${timeEntriesHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderNonBillableEntries(data) {
+            const section = document.getElementById('nonBillableSection');
+            const nonBillableEntries = data.nonbillable_time_entries || [];
+
+            if (!nonBillableEntries || nonBillableEntries.length === 0) {
+                section.innerHTML = `
+                    <h2><i class="fas fa-clock"></i> Non-Billable Time Entries</h2>
+                    <p style="text-align: center; padding: 2rem; opacity: 0.7;">No non-billable time entries in this quarter</p>
+                `;
+                return;
+            }
+
+            const nonBillableHtml = nonBillableEntries.map(entry => `
+                <tr>
+                    <td>${entry.date_performed ? new Date(entry.date_performed).toLocaleDateString() : 'N/A'}</td>
+                    <td>${entry.project_title || entry.project_name || 'N/A'}</td>
+                    <td>${entry.story_title || entry.task_name || 'N/A'}</td>
+                    <td>${parseFloat(entry.hours || 0).toFixed(2)} hrs</td>
+                    <td><span class="badge" style="background: #dc2626;">${entry.billable || 'No'}</span></td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${entry.notes || '-'}</td>
+                </tr>
+            `).join('');
+
+            const totalNonBillableHours = nonBillableEntries.reduce((sum, e) => sum + parseFloat(e.hours || 0), 0);
+
+            section.innerHTML = `
+                <h2><i class="fas fa-clock"></i> Non-Billable Time Entries (${nonBillableEntries.length})</h2>
+                <p style="margin-bottom: 1rem; opacity: 0.9;">
+                    Total non-billable hours: <strong>${totalNonBillableHours.toFixed(1)} hours</strong>
+                </p>
+                <p style="margin-bottom: 1rem; opacity: 0.9; font-size: 0.9em;">
+                    Time entries where billable != 'Yes' and date_performed is between ${data.quarter.start_date} and ${data.quarter.end_date}
+                </p>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem;">All Non-Billable Entries</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Task</th>
+                                <th>Hours</th>
+                                <th>Billable</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${nonBillableHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i><br><br>
+                        ${message}
+                    </div>
+                `;
+            });
+        }
+
+        // ========================================
+        // EXCEL EXPORT FUNCTIONALITY
+        // ========================================
+
+        // Store loaded data globally for export
+        let loadedData = null;
+
+        // Override loadConsultantDetails to store data
+        const originalLoadConsultantDetails = loadConsultantDetails;
+        loadConsultantDetails = async function() {
+            try {
+                const apiUrl = buildApiUrl();
+                console.log(`Loading items details for ${consultantName} - ${getPeriodLabel()}`);
+                console.log(`API URL: ${apiUrl}`);
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load data');
+                }
+
+                console.log('Loaded consultant items data:', result.data);
+
+                // Store data for export
+                loadedData = result.data;
+
+                renderSummary(result.data);
+                renderTickets(result.data);
+                renderTasks(result.data);
+                renderTimeEntries(result.data);
+                renderNonBillableEntries(result.data);
+
+            } catch (error) {
+                console.error('Error loading consultant details:', error);
+                showError(`Failed to load consultant details: ${error.message}`);
+            }
+        };
+
+        document.getElementById('exportBtn').addEventListener('click', exportItemsValidationToExcel);
+
+        function exportItemsValidationToExcel() {
+            if (!loadedData) {
+                alert('Please wait for data to load before exporting.');
+                return;
+            }
+
+            try {
+                const { summary, consultant, tickets, tasks, task_time_entries, ticket_time_entries, nonbillable_time_entries, quarter } = loadedData;
+
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+
+                // Sheet 1: Summary
+                const summaryData = [
+                    ['Items Completion Validation Report'],
+                    ['Consultant', consultantName],
+                    ['Period', getPeriodLabel()],
+                    ['Date Range', `${quarter.start_date} to ${quarter.end_date}`],
+                    [''],
+                    ['SUMMARY METRICS'],
+                    ['Metric', 'Value'],
+                    ['Tickets Closed', summary.tickets_completed || 0],
+                    ['Tasks Completed', summary.tasks_completed || 0],
+                    ['Total Items', summary.total_items || 0],
+                    ['Total Billable Hours', parseFloat(summary.total_quarterly_billable_hours || 0).toFixed(1)],
+                    ['Hours Per Item', parseFloat(summary.hours_per_item || 0).toFixed(1)],
+                    ['Hours Billed to Tickets', parseFloat(summary.hours_billed_to_tickets || 0).toFixed(1)],
+                    ['Hours Billed to Tasks', parseFloat(summary.hours_billed_to_tasks || 0).toFixed(1)],
+                    [''],
+                    ['CONSULTANT INFO'],
+                    ['Email', consultant.email || 'N/A'],
+                    ['Domain', consultant.domain || 'N/A'],
+                    ['Utilization Target', (consultant.utilization_percentage || 0) + '%']
+                ];
+                const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+                ws1['!cols'] = [{ wch: 25 }, { wch: 30 }];
+                XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+                // Sheet 2: Tickets
+                if (tickets && tickets.length > 0) {
+                    const ticketsData = [
+                        ['CLOSED TICKETS'],
+                        ['Ticket ID', 'Subject', 'Company', 'Status', 'Created', 'Closed', 'Your Hours', 'Total Hours', 'Credit %']
+                    ];
+                    tickets.forEach(t => {
+                        ticketsData.push([
+                            t.Ticket_id,
+                            t.Subject || 'N/A',
+                            t.Company || 'N/A',
+                            t.Status,
+                            t.Created_at ? new Date(t.Created_at).toLocaleDateString() : 'N/A',
+                            t.Updated_at ? new Date(t.Updated_at).toLocaleDateString() : 'N/A',
+                            parseFloat(t.consultant_hours || t.Actual_hours || 0),
+                            parseFloat(t.total_hours || t.Actual_hours || 0),
+                            parseFloat(t.credit_percentage || 100)
+                        ]);
+                    });
+                    const totalTicketCredit = tickets.reduce((sum, t) => sum + parseFloat(t.credit_percentage || 100) / 100, 0);
+                    ticketsData.push(['']);
+                    ticketsData.push(['TOTAL CREDIT', '', '', '', '', '', '', '', totalTicketCredit.toFixed(2)]);
+
+                    const ws2 = XLSX.utils.aoa_to_sheet(ticketsData);
+                    ws2['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 20 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }];
+                    XLSX.utils.book_append_sheet(wb, ws2, 'Tickets');
+                }
+
+                // Sheet 3: Tasks
+                if (tasks && tasks.length > 0) {
+                    const tasksData = [
+                        ['COMPLETED TASKS'],
+                        ['Task ID', 'Title', 'Project', 'Status', 'Start Date', 'Completed', 'Your Hours', 'Total Hours', 'Credit %', 'Owner']
+                    ];
+                    tasks.forEach(t => {
+                        tasksData.push([
+                            t.Task_id,
+                            t.Task_title || 'N/A',
+                            t['Project Name'] || 'N/A',
+                            t.Status,
+                            t.Start_Date ? new Date(t.Start_Date).toLocaleDateString() : 'N/A',
+                            t.updated_at ? new Date(t.updated_at).toLocaleDateString() : 'N/A',
+                            parseFloat(t.consultant_hours || 0),
+                            parseFloat(t.total_hours || 0),
+                            parseFloat(t.credit_percentage || 100),
+                            t.Owner || 'N/A'
+                        ]);
+                    });
+                    const totalTaskCredit = tasks.reduce((sum, t) => sum + parseFloat(t.credit_percentage || 100) / 100, 0);
+                    tasksData.push(['']);
+                    tasksData.push(['TOTAL CREDIT', '', '', '', '', '', '', '', totalTaskCredit.toFixed(2), '']);
+
+                    const ws3 = XLSX.utils.aoa_to_sheet(tasksData);
+                    ws3['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 20 }];
+                    XLSX.utils.book_append_sheet(wb, ws3, 'Tasks');
+                }
+
+                // Sheet 4: Billable Time Entries
+                const allBillableEntries = [...(task_time_entries || []), ...(ticket_time_entries || [])];
+                if (allBillableEntries.length > 0) {
+                    const timeData = [
+                        ['BILLABLE TIME ENTRIES'],
+                        ['Date', 'Project', 'Task', 'Hours', 'Billable', 'Notes']
+                    ];
+                    allBillableEntries.forEach(e => {
+                        timeData.push([
+                            e.date_performed ? new Date(e.date_performed).toLocaleDateString() : 'N/A',
+                            e.project_title || e.project_name || 'N/A',
+                            e.story_title || e.task_name || 'N/A',
+                            parseFloat(e.hours || 0),
+                            e.billable || 'Yes',
+                            e.notes || '-'
+                        ]);
+                    });
+                    const totalBillableHours = allBillableEntries.reduce((sum, e) => sum + parseFloat(e.hours || 0), 0);
+                    timeData.push(['']);
+                    timeData.push(['TOTAL', '', '', totalBillableHours.toFixed(1), '', '']);
+
+                    const ws4 = XLSX.utils.aoa_to_sheet(timeData);
+                    ws4['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 30 }, { wch: 8 }, { wch: 10 }, { wch: 50 }];
+                    XLSX.utils.book_append_sheet(wb, ws4, 'Billable Time');
+                }
+
+                // Sheet 5: Non-Billable Time Entries
+                if (nonbillable_time_entries && nonbillable_time_entries.length > 0) {
+                    const nonBillData = [
+                        ['NON-BILLABLE TIME ENTRIES'],
+                        ['Date', 'Project', 'Task', 'Hours', 'Billable', 'Notes']
+                    ];
+                    nonbillable_time_entries.forEach(e => {
+                        nonBillData.push([
+                            e.date_performed ? new Date(e.date_performed).toLocaleDateString() : 'N/A',
+                            e.project_title || e.project_name || 'N/A',
+                            e.story_title || e.task_name || 'N/A',
+                            parseFloat(e.hours || 0),
+                            e.billable || 'No',
+                            e.notes || '-'
+                        ]);
+                    });
+                    const totalNonBillableHours = nonbillable_time_entries.reduce((sum, e) => sum + parseFloat(e.hours || 0), 0);
+                    nonBillData.push(['']);
+                    nonBillData.push(['TOTAL', '', '', totalNonBillableHours.toFixed(1), '', '']);
+
+                    const ws5 = XLSX.utils.aoa_to_sheet(nonBillData);
+                    ws5['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 30 }, { wch: 8 }, { wch: 10 }, { wch: 50 }];
+                    XLSX.utils.book_append_sheet(wb, ws5, 'Non-Billable Time');
+                }
+
+                // Generate filename
+                const periodLabel = getPeriodLabel().replace(/[^a-zA-Z0-9]/g, '_');
+                const filename = `Items_Validation_${consultantName.replace(/[^a-zA-Z0-9]/g, '_')}_${periodLabel}.xlsx`;
+
+                // Download
+                XLSX.writeFile(wb, filename);
+
+                console.log(`✅ Exported to ${filename}`);
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting to Excel: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

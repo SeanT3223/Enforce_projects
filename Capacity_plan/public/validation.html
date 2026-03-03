@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacity Hours Validation - Detailed Breakdown</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            color: #2c3e50;
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #dc2626;
+            padding-bottom: 0.5rem;
+        }
+
+        .section h3 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            color: #2c3e50;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .breakdown-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .breakdown-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .explanation {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid #dc2626;
+            color: #2c3e50;
+        }
+
+        .explanation h4 {
+            margin-bottom: 1rem;
+            color: #dc2626;
+        }
+
+        .explanation ul {
+            margin-left: 1.5rem;
+            line-height: 1.8;
+            color: #2c3e50;
+        }
+
+        .explanation li {
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        .data-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .data-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: white;
+            border: 2px solid #dc2626;
+            color: #2c3e50;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .summary-box h3 {
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .back-button {
+                position: static;
+                margin-bottom: 2rem;
+            }
+        }
+
+        .export-btn {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    </style>
+    <!-- SheetJS library for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <button class="back-button" onclick="window.close() || history.back()">← Back to Dashboard</button>
+
+    <div class="header">
+        <h1>📊 Capacity Hours Validation</h1>
+        <p class="subtitle">Detailed breakdown of where your capacity planning hours come from</p>
+        <p id="currentMonth" class="subtitle"></p>
+    </div>
+
+    <div class="container">
+        <!-- VIP Hours Section -->
+        <div class="section" id="vipSection">
+            <h2>💎 VIP Hours Breakdown</h2>
+            <div class="loading">🔍 Loading VIP hours data...</div>
+        </div>
+
+        <!-- Task Hours Section -->
+        <div class="section" id="taskSection">
+            <h2>📋 Mavenlink Task Hours Breakdown</h2>
+            <div class="loading">🔍 Loading task hours data...</div>
+        </div>
+
+        <!-- Consultant Breakdown Section -->
+        <div class="section" id="consultantSection">
+            <h2>👥 Consultant Capacity Analysis</h2>
+            <div class="loading">🔍 Loading consultant data...</div>
+        </div>
+
+        <!-- Domain Breakdown Section -->
+        <div class="section" id="domainSection">
+            <h2>🎯 Domain Allocation Analysis</h2>
+            <div class="loading">🔍 Loading domain data...</div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="section" id="summarySection">
+            <h2>📈 Overall Capacity Summary</h2>
+            <div class="loading">🔍 Calculating summary metrics...</div>
+        </div>
+
+        <!-- PTO & Holidays Section -->
+        <div class="section" id="ptoSection">
+            <h2>📅 Upcoming PTO & Holidays</h2>
+            <div class="loading">🔍 Loading PTO and holiday data...</div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentMonth = urlParams.get('month') || new Date().toISOString().slice(0, 7);
+        const days = urlParams.get('days') || '30';
+        const workableOnly = urlParams.get('workableOnly') === 'true';
+        const unworkableOnly = urlParams.get('unworkableOnly') === 'true';
+
+        // Display filter info
+        const workFilterLabel = workableOnly ? 'Workable Only' : unworkableOnly ? 'Unworkable Only' : 'All Work';
+        document.getElementById('currentMonth').textContent = `Data for ${currentMonth} (${days}-day horizon) - ${workFilterLabel}`;
+
+        // Load validation data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔍 Loading validation data...');
+            loadAllValidationData();
+        });
+
+        async function loadAllValidationData() {
+            try {
+                // Build query params with filter support
+                const params = new URLSearchParams({
+                    month: currentMonth,
+                    days: days
+                });
+                if (workableOnly) params.append('workableOnly', 'true');
+                if (unworkableOnly) params.append('unworkableOnly', 'true');
+
+                // Load data from the main API endpoint with filters
+                const response = await fetch(`/api/capacity/vip-metrics?${params.toString()}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log('✅ Data loaded successfully');
+
+                    // DEBUG: Log full response data
+                    console.log('🔍 MAIN VALIDATION PAGE - Full API Response:', data.data);
+                    console.log('👥 Consultant Breakdown:', data.data.consultantBreakdown);
+                    console.log('🎯 Domain Breakdown:', data.data.domainBreakdown);
+                    console.log('📊 Summary:', data.data.summary);
+
+                    populateVipSection(data.data);
+                    populateTaskSection(data.data);
+                    populateConsultantSection(data.data);
+                    populateDomainSection(data.data);
+                    populateSummarySection(data.data);
+                    populatePtoSection(data.data);
+                } else {
+                    throw new Error(data.error || 'Failed to load data');
+                }
+            } catch (error) {
+                console.error('❌ Error loading validation data:', error);
+                showError('Failed to load capacity data: ' + error.message);
+            }
+        }
+
+        function populateVipSection(data) {
+            const section = document.getElementById('vipSection');
+            const vip = data.vipTrackingData;
+
+            section.innerHTML = `
+                <h2>💎 VIP Hours Breakdown</h2>
+
+                <div class="summary-box">
+                    <h3>Total VIP Hours: ${vip.totalAvailableHours.toLocaleString()}</h3>
+                    <p>Available capacity from all active VIP clients</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${vip.monthlyHours.toLocaleString()}</div>
+                            <div class="stat-label">Monthly Retainer Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${vip.rolloverHours.toLocaleString()}</div>
+                            <div class="stat-label">Rollover Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${vip.clientCount}</div>
+                            <div class="stat-label">Active Clients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explanation">
+                    <h4>🔍 How VIP Hours Are Calculated</h4>
+                    <ul>
+                        <li><strong>Monthly Retainer Hours (${vip.monthlyHours}h):</strong> Contracted monthly support hours from all active VIP clients</li>
+                        <li><strong>Rollover Hours (${vip.rolloverHours}h):</strong> Unused hours from previous months that clients can carry forward</li>
+                        <li><strong>Total Available (${vip.totalAvailableHours}h):</strong> Monthly + Rollover = Total VIP capacity available this month</li>
+                        <li><strong>Active Clients Only:</strong> Only includes clients with 'Active' status in the VIP tracking system</li>
+                    </ul>
+                </div>
+
+                <h3>📊 VIP Hours Source Details</h3>
+                <p>The ${vip.totalAvailableHours} total VIP hours represent contractual commitments from ${vip.clientCount} active clients.
+                This includes ${vip.monthlyHours} hours of regular monthly retainers plus ${vip.rolloverHours} hours of rollover
+                allowances from unused time in previous months.</p>
+
+                <div class="breakdown-card">
+                    <h4>💡 What This Means</h4>
+                    <div class="metric">
+                        <span class="metric-label">Guaranteed Work:</span>
+                        <span class="metric-value">${vip.monthlyHours}h</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Potential Extra Work:</span>
+                        <span class="metric-value">${vip.rolloverHours}h</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Average Hours/Client:</span>
+                        <span class="metric-value">${Math.round(vip.totalAvailableHours / vip.clientCount)}h</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function populateTaskSection(data) {
+            const section = document.getElementById('taskSection');
+            const kantata = data.kantataSummary;
+            const projects = data.kantataProjectCapacity;
+
+            section.innerHTML = `
+                <div class="section-header">
+                    <h2>📋 Mavenlink Task Hours Breakdown</h2>
+                    <button class="export-btn" onclick="exportTable('taskSection', 'Projects')">📥 Export</button>
+                </div>
+
+                <div class="summary-box">
+                    <h3>Total Remaining Work: ${kantata.totalRemainingHours.toLocaleString()} Hours</h3>
+                    <p>Outstanding work across all active Mavenlink projects</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${kantata.activeTasks}</div>
+                            <div class="stat-label">Active Tasks</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${kantata.totalLoggedHours.toLocaleString()}</div>
+                            <div class="stat-label">Hours Logged</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${kantata.activeProjects}</div>
+                            <div class="stat-label">Active Projects</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${kantata.taskOwners}</div>
+                            <div class="stat-label">Task Owners</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explanation">
+                    <h4>⚡ How Task Hours Are Calculated</h4>
+                    <ul>
+                        <li><strong>Estimated Hours:</strong> Original time estimates for each Mavenlink task</li>
+                        <li><strong>Actual Hours Logged (${kantata.totalLoggedHours}h):</strong> Time already logged by consultants</li>
+                        <li><strong>Remaining Hours (${kantata.totalRemainingHours}h):</strong> Estimated - Actual = Work still to be completed</li>
+                        <li><strong>Active Tasks Only:</strong> Excludes completed, done, or closed tasks</li>
+                        <li><strong>Excluded Consultants:</strong> Filters out management and inactive team members</li>
+                    </ul>
+                </div>
+
+                <h3>🎯 Top Projects by Remaining Work</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Active Tasks</th>
+                            <th>Team Members</th>
+                            <th>Estimated Hours</th>
+                            <th>Remaining Hours</th>
+                            <th>% Complete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${projects.slice(0, 10).map(project => `
+                            <tr>
+                                <td style="font-weight: bold;">${project.projectName}</td>
+                                <td>${project.activeTasks}</td>
+                                <td>${project.teamMembers}</td>
+                                <td>${project.totalEstimatedHours}h</td>
+                                <td style="font-weight: bold; color: #4facfe;">${project.remainingHours}h</td>
+                                <td>${project.completionPercentage}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function populateConsultantSection(data) {
+            const section = document.getElementById('consultantSection');
+            const consultants = data.consultantBreakdown;
+            const pool = data.projectedHoursPool || {};
+            const utilization = data.utilizationData || {};
+
+            // Calculate totals - use projected ticket hours (now based on ticket count per domain)
+            // Helper: get projected ticket hours, properly handling 0 values (0 tickets = 0 hours)
+            const getProjectedTicketHours = (c) => c.projectedTicketHours !== undefined ? c.projectedTicketHours : (c.ticketHours || 0);
+            const totalProjectedTicketHours = consultants.reduce((sum, c) => sum + getProjectedTicketHours(c), 0);
+            const totalTicketCount = consultants.reduce((sum, c) => sum + (c.ticketCount || c.openTicketCount || 0), 0); // Total ticket count
+            const totalTaskHours = consultants.reduce((sum, c) => sum + (c.taskHours || 0), 0);
+            const totalHours = consultants.reduce((sum, c) => sum + getProjectedTicketHours(c) + (c.taskHours || 0), 0);
+            const overAllocatedCount = consultants.filter(c => c.isOverAllocated).length;
+
+            // DEBUG: Log consultant data
+            console.log('👥 CONSULTANT SECTION - Totals:', {
+                totalProjectedTicketHours,
+                totalTicketCount,
+                totalTaskHours,
+                totalHours,
+                consultantCount: consultants.length,
+                overAllocatedCount,
+                pool,
+                utilization
+            });
+
+            section.innerHTML = `
+                <div class="section-header">
+                    <h2>👥 Consultant Capacity Analysis</h2>
+                    <button class="export-btn" onclick="exportTable('consultantSection', 'Consultants')">📥 Export</button>
+                </div>
+
+                <div class="summary-box">
+                    <h3>Team Capacity: ${Math.round(totalHours).toLocaleString()} Hours</h3>
+                    <p>Total workload across ${consultants.length} active consultants</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #ff6b6b;">${Math.round(totalProjectedTicketHours).toLocaleString()}</div>
+                            <div class="stat-label">Projected Ticket Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #4facfe;">${Math.round(totalTaskHours).toLocaleString()}</div>
+                            <div class="stat-label">Task Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${consultants.length}</div>
+                            <div class="stat-label">Active Consultants</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: ${overAllocatedCount > 0 ? '#ff6b6b' : '#51cf66'}">${overAllocatedCount}</div>
+                            <div class="stat-label">Over-Allocated</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTRACT-BASED Projected Ticket Hours Calculation Breakdown -->
+                <div class="explanation" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-left: 4px solid #22c55e; margin: 1.5rem 0;">
+                    <h4 style="color: #166534;">🎫 How Projected Ticket Hours Are Calculated (Contract-Based)</h4>
+                    <p style="margin: 0.5rem 0; color: #166534;">Ticket hours are allocated using <strong>100% of contracted hours</strong> distributed by Average Hours per Ticket Type × Open Ticket Count.</p>
+
+                    <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <strong style="color: #166534;">Step 1: Get Total Contracted Hours</strong>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                            Total Monthly Contracted Hours: <strong>${(pool.contractedHoursTotal || pool.vipCapacity || 0).toLocaleString()}h</strong><br>
+                            Active VIP Clients: <strong>${pool.activeClientCount || 0}</strong><br>
+                            → <span style="color: #16a34a; font-weight: bold;">Using 100% of contracted hours (no utilization adjustment)</span>
+                        </div>
+                    </div>
+
+                    <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <strong style="color: #166534;">Step 2: Get Average Hours per Ticket Type</strong>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                            Ticket Type Averages Loaded: <strong>${pool.ticketTypeAveragesLoaded || 0} domains</strong><br>
+                            Data Source: Closed tickets from Jan 2025 with billed hours<br>
+                            → <span style="color: #16a34a; font-weight: bold;">Each domain has an average hours per ticket value</span>
+                        </div>
+                    </div>
+
+                    <div style="background: #e0f2fe; padding: 1rem; border-radius: 8px; margin: 1rem 0; border-left: 4px solid #0284c7;">
+                        <strong style="color: #0369a1;">Step 3: Calculate Domain Allocations</strong>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem; color: #0c4a6e;">
+                            <em>For each domain:</em><br>
+                            &nbsp;&nbsp;Weighted Tickets = Open Ticket Count × Avg Hours per Ticket Type<br>
+                            &nbsp;&nbsp;Domain Share = Weighted Tickets ÷ Total Weighted Tickets<br>
+                            &nbsp;&nbsp;Domain Allocated Hours = Contracted Hours × Domain Share<br>
+                            <br>
+                            Active Domains: <strong>${Object.keys(pool.domainPools || {}).length}</strong><br>
+                            Total Allocated Hours: <strong>${(pool.totalProjectedTicketHours || 0).toLocaleString()}h</strong>
+                        </div>
+                    </div>
+
+                    <div style="background: #f0fdf4; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <strong style="color: #166534;">Step 4: Distribute to Consultants by Ticket Count Share</strong>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem; color: #166534;">
+                            Total Open Tickets: <strong>${(pool.totalTickets || totalTicketCount || 0).toLocaleString()}</strong><br>
+                            Consultants with Tickets: <strong>${pool.consultantsWithTickets || consultants.filter(c => c.ticketCount > 0).length}</strong><br>
+                            <br>
+                            <em>For each consultant:</em><br>
+                            Consultant's Hours = Σ (Domain Pool × Consultant's Tickets in Domain ÷ Total Tickets in Domain)
+                        </div>
+                    </div>
+
+                    <div style="background: #dcfce7; padding: 1rem; border-radius: 8px; margin-top: 1rem; border: 2px solid #22c55e;">
+                        <strong style="color: #166534;">💡 Why Contract-Based Allocation?</strong>
+                        <p style="margin: 0.5rem 0 0 0; color: #166534;">
+                            This method uses <strong>100% of contracted hours</strong> and allocates based on actual ticket complexity.
+                            Domains with higher average hours per ticket (more complex work) receive proportionally more capacity.
+                            This provides accurate allocation based on <strong>work complexity × volume</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <h3>📊 Individual Consultant Workloads</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Consultant</th>
+                            <th title="Number of open tickets assigned to this consultant">Ticket Count</th>
+                            <th title="Percentage share of total ticket count">Ticket Share %</th>
+                            <th title="Projected ticket hours = Σ (Domain Pool × Ticket Share in Domain)">Projected Tickets</th>
+                            <th title="Task hours from Mavenlink">Task Hours</th>
+                            <th title="Projected Tickets + Task Hours">Total Hours</th>
+                            <th title="Available capacity after PTO/holidays">Available</th>
+                            <th title="Total Hours ÷ Available">Utilization</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${consultants.map(consultant => {
+                            const isWaitingForAssignment = consultant.isWaitingForAssignment || consultant.consultant === 'Waiting For Assignment';
+                            const ticketCount = consultant.ticketCount || consultant.openTicketCount || 0; // Ticket count
+                            const ticketShare = consultant.ticketShare || 0; // Ticket share percentage
+                            const projectedTicketHours = Math.round(getProjectedTicketHours(consultant) * 100) / 100;
+                            const taskHours = Math.round((consultant.taskHours || 0) * 100) / 100;
+                            const totalHrs = Math.round((projectedTicketHours + taskHours) * 100) / 100;
+                            const available = isWaitingForAssignment ? 0 : (consultant.availableCapacity || 128);
+                            const utilizationPct = isWaitingForAssignment ? 'N/A' : (available > 0 ? Math.round((totalHrs / available) * 100) : 0);
+                            const utilizationColor = isWaitingForAssignment ? '#9ca3af' : (utilizationPct > 100 ? '#ff6b6b' : utilizationPct > 80 ? '#ffd93d' : '#51cf66');
+
+                            // Special row styling for "Waiting For Assignment"
+                            const rowStyle = isWaitingForAssignment ? 'background: linear-gradient(135deg, #fef3c7, #fef9c3); border-left: 4px solid #f59e0b;' : '';
+                            const nameStyle = isWaitingForAssignment ? 'font-weight: bold; color: #92400e; font-style: italic;' : 'font-weight: bold;';
+
+                            return `
+                                <tr style="${rowStyle}">
+                                    <td style="${nameStyle}">${consultant.consultant}${isWaitingForAssignment ? ' ⏳' : ''}</td>
+                                    <td style="color: #9333ea;">${ticketCount}</td>
+                                    <td style="color: #f59e0b; font-weight: bold;">${ticketShare.toFixed ? ticketShare.toFixed(2) : ticketShare}%</td>
+                                    <td style="color: #ff6b6b; font-weight: bold;">${projectedTicketHours}h</td>
+                                    <td style="color: #4facfe; font-weight: bold;">${taskHours}h</td>
+                                    <td style="font-weight: bold; color: #51cf66;">${totalHrs}h</td>
+                                    <td style="color: #c4b5fd;">${available}h</td>
+                                    <td style="color: ${utilizationColor}; font-weight: bold;">${isWaitingForAssignment ? 'N/A' : utilizationPct + '%'}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f3f4f6; font-weight: bold; border-top: 2px solid #dc2626;">
+                            <td>TOTAL</td>
+                            <td style="color: #9333ea;">${totalTicketCount.toLocaleString()}</td>
+                            <td style="color: #f59e0b;">100%</td>
+                            <td style="color: #ff6b6b;">${Math.round(totalProjectedTicketHours).toLocaleString()}h</td>
+                            <td style="color: #4facfe;">${Math.round(totalTaskHours).toLocaleString()}h</td>
+                            <td style="color: #51cf66; font-size: 1.1em;">${Math.round(totalHours).toLocaleString()}h</td>
+                            <td style="color: #c4b5fd;">${Math.round(consultants.reduce((sum, c) => sum + (c.availableCapacity || 128), 0)).toLocaleString()}h</td>
+                            <td style="color: #6b7280;">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <!-- Monthly Utilization Breakdown -->
+                ${utilization.monthlyBreakdown && utilization.monthlyBreakdown.length > 0 ? `
+                <h3 style="margin-top: 2rem;">📅 VIP Client Utilization History (Last ${utilization.monthlyBreakdown.length} Months)</h3>
+                <p style="color: #6b7280; margin-bottom: 1rem;">Historical data used to calculate the ${pool.utilizationRate || 0}% client utilization rate.</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Contracted Hours</th>
+                            <th>Hours Used</th>
+                            <th>Difference</th>
+                            <th>Utilization %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${utilization.monthlyBreakdown.map(m => {
+                            const diff = m.used - m.contracted;
+                            const diffColor = diff >= 0 ? '#ff6b6b' : '#51cf66';
+                            const utilPct = m.contracted > 0 ? ((m.used / m.contracted) * 100).toFixed(2) : 0;
+                            const utilColor = utilPct > 100 ? '#ff6b6b' : utilPct > 80 ? '#ffd93d' : '#51cf66';
+                            return `
+                                <tr>
+                                    <td style="font-weight: bold;">${m.month}</td>
+                                    <td style="color: #3b82f6;">${m.contracted.toFixed(2)}h</td>
+                                    <td style="color: #f59e0b;">${m.used.toFixed(2)}h</td>
+                                    <td style="color: ${diffColor};">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}h</td>
+                                    <td style="color: ${utilColor}; font-weight: bold;">${utilPct}%</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+                ` : ''}
+            `;
+        }
+
+        function populateDomainSection(data) {
+            const section = document.getElementById('domainSection');
+            const domains = data.domainAllocations;
+
+            const totalTickets = domains.reduce((sum, d) => sum + d.ticketCount, 0);
+            const totalAllocatedHours = domains.reduce((sum, d) => sum + d.allocatedHours, 0);
+
+            section.innerHTML = `
+                <div class="section-header">
+                    <h2>🎯 Domain Allocation Analysis</h2>
+                    <button class="export-btn" onclick="exportTable('domainSection', 'Domains')">📥 Export</button>
+                </div>
+
+                <div class="summary-box">
+                    <h3>Domain Distribution: ${totalAllocatedHours.toLocaleString()} Hours</h3>
+                    <p>Allocated across ${domains.length} business domains based on ticket volume</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${totalTickets.toLocaleString()}</div>
+                            <div class="stat-label">Total Open Tickets</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${domains.length}</div>
+                            <div class="stat-label">Active Domains</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${Math.round(totalTickets / domains.length)}</div>
+                            <div class="stat-label">Avg Tickets/Domain</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${Math.round(totalAllocatedHours / domains.length)}</div>
+                            <div class="stat-label">Avg Hours/Domain</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explanation" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-left: 4px solid #22c55e;">
+                    <h4 style="color: #166534;">🎯 How Domain Hours Are Calculated (Contract-Based)</h4>
+                    <ul style="color: #166534;">
+                        <li><strong>Contracted Hours:</strong> 100% of monthly contracted hours from VIP clients</li>
+                        <li><strong>Avg Hours per Ticket Type:</strong> Calculated from closed tickets (Jan 2025+) with billed hours</li>
+                        <li><strong>Weighted Tickets:</strong> Open Ticket Count × Avg Hours per Ticket Type</li>
+                        <li><strong>Domain Allocation:</strong> (Weighted Tickets ÷ Total Weighted Tickets) × Contracted Hours</li>
+                        <li><strong>Active Domains Only:</strong> Only domains with current open tickets receive allocation</li>
+                    </ul>
+                </div>
+
+                <h3>📈 Domain Allocation Breakdown</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Domain</th>
+                            <th>Open Tickets</th>
+                            <th>Avg Hours/Ticket</th>
+                            <th>Allocated Hours</th>
+                            <th>% of Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${domains.map((domain, index) => {
+                            const avgHours = domain.avgHoursPerTicket || 2.0;
+                            const hasHistoricalAvg = domain.hasHistoricalAvg;
+                            const avgStyle = hasHistoricalAvg ? 'color: #22c55e;' : 'color: #9ca3af; font-style: italic;';
+                            const avgLabel = hasHistoricalAvg ? '' : ' (default)';
+
+                            return `
+                                <tr>
+                                    <td style="font-weight: bold;">#${index + 1}</td>
+                                    <td style="font-weight: bold;">${domain.domain}</td>
+                                    <td style="color: #9333ea;">${domain.ticketCount}</td>
+                                    <td style="${avgStyle}">${avgHours.toFixed(2)}h${avgLabel}</td>
+                                    <td style="color: #22c55e; font-weight: bold;">${domain.allocatedHours}h</td>
+                                    <td style="font-weight: bold;">${domain.percentage}%</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function populateSummarySection(data) {
+            const section = document.getElementById('summarySection');
+            const summary = data.summary;
+            const vip = data.vipTrackingData;
+
+            const capacityUtilization = summary.totalAvailableHours > 0 ?
+                Math.round((summary.totalAllocatedHours / summary.totalAvailableHours) * 100) : 0;
+
+            section.innerHTML = `
+                <h2>📈 Overall Capacity Summary</h2>
+
+                <div class="summary-box">
+                    <h3>Capacity Utilization: ${capacityUtilization}%</h3>
+                    <p>Overall resource allocation efficiency for ${summary.targetMonth}</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${summary.totalAvailableHours.toLocaleString()}</div>
+                            <div class="stat-label">Available Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${summary.totalAllocatedHours.toLocaleString()}</div>
+                            <div class="stat-label">Allocated Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${summary.totalTeamMembers}</div>
+                            <div class="stat-label">Team Members</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${Math.round(summary.averageHoursPerTeamMember)}</div>
+                            <div class="stat-label">Avg Hours/Person</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="breakdown-grid">
+                    <div class="breakdown-card">
+                        <h4>💎 VIP Capacity</h4>
+                        <div class="metric">
+                            <span class="metric-label">Total VIP Hours:</span>
+                            <span class="metric-value">${vip.totalAvailableHours}h</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Active Clients:</span>
+                            <span class="metric-value">${vip.clientCount}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Monthly Retainers:</span>
+                            <span class="metric-value">${vip.monthlyHours}h</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Rollover Hours:</span>
+                            <span class="metric-value">${vip.rolloverHours}h</span>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-card">
+                        <h4>📋 Task Workload</h4>
+                        <div class="metric">
+                            <span class="metric-label">Active Tasks:</span>
+                            <span class="metric-value">${data.kantataSummary.activeTasks}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Remaining Hours:</span>
+                            <span class="metric-value">${data.kantataSummary.totalRemainingHours}h</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Hours Logged:</span>
+                            <span class="metric-value">${data.kantataSummary.totalLoggedHours}h</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Active Projects:</span>
+                            <span class="metric-value">${data.kantataSummary.activeProjects}</span>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-card">
+                        <h4>👥 Team Utilization</h4>
+                        <div class="metric">
+                            <span class="metric-label">Active Consultants:</span>
+                            <span class="metric-value">${data.consultantBreakdown.length}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Total Workload:</span>
+                            <span class="metric-value">${data.consultantBreakdown.reduce((sum, c) => sum + c.totalHours, 0)}h</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Over-Allocated:</span>
+                            <span class="metric-value" style="color: ${data.consultantBreakdown.filter(c => c.isOverAllocated).length > 0 ? '#ff6b6b' : '#51cf66'}">${data.consultantBreakdown.filter(c => c.isOverAllocated).length}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Avg Load/Person:</span>
+                            <span class="metric-value">${Math.round(summary.averageHoursPerTeamMember)}h</span>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-card">
+                        <h4>🎯 Domain Distribution</h4>
+                        <div class="metric">
+                            <span class="metric-label">Active Domains:</span>
+                            <span class="metric-value">${data.domainAllocations.length}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Total Tickets:</span>
+                            <span class="metric-value">${data.domainAllocations.reduce((sum, d) => sum + d.ticketCount, 0)}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Top Domain:</span>
+                            <span class="metric-value">${data.domainAllocations[0]?.domain}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Top Domain %:</span>
+                            <span class="metric-value">${data.domainAllocations[0]?.percentage}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explanation">
+                    <h4>🎯 Key Insights</h4>
+                    <ul>
+                        <li><strong>Capacity Status:</strong> ${capacityUtilization < 80 ? 'Under-utilized' : capacityUtilization > 100 ? 'Over-allocated' : 'Well-balanced'} at ${capacityUtilization}% utilization</li>
+                        <li><strong>VIP Coverage:</strong> ${vip.totalAvailableHours} hours from ${vip.clientCount} clients provides stable revenue base</li>
+                        <li><strong>Project Work:</strong> ${data.kantataSummary.totalRemainingHours} hours of project work across ${data.kantataSummary.activeProjects} active projects</li>
+                        <li><strong>Team Health:</strong> ${data.consultantBreakdown.filter(c => c.isOverAllocated).length} of ${data.consultantBreakdown.length} consultants are over-allocated</li>
+                        <li><strong>Domain Focus:</strong> ${data.domainAllocations[0]?.domain} domain requires ${data.domainAllocations[0]?.percentage}% of total capacity</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function populatePtoSection(data) {
+            const section = document.getElementById('ptoSection');
+            const upcomingPTO = data.upcomingPTO || [];
+            const upcomingHolidays = data.upcomingHolidays || [];
+            const consultants = data.consultantBreakdown || [];
+
+            // Group PTO by consultant
+            const ptoByConsultant = {};
+            upcomingPTO.forEach(p => {
+                if (!ptoByConsultant[p.consultant]) {
+                    ptoByConsultant[p.consultant] = [];
+                }
+                ptoByConsultant[p.consultant].push(p);
+            });
+
+            // Calculate totals
+            const totalPtoHours = upcomingPTO.reduce((sum, p) => sum + p.hours, 0);
+            const totalHolidayHours = upcomingHolidays.reduce((sum, h) => sum + h.hours, 0);
+            const consultantsWithPto = Object.keys(ptoByConsultant).length;
+
+            section.innerHTML = `
+                <h2>📅 Upcoming PTO & Holidays</h2>
+                <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                    Time off and company holidays within the ${days}-day time horizon that affect capacity calculations.
+                    These hours are deducted from each consultant's available capacity.
+                </p>
+
+                <div class="breakdown-grid" style="margin-bottom: 2rem;">
+                    <div class="breakdown-card" style="text-align: center;">
+                        <h4 style="color: #3b82f6;">🎉 Company Holidays</h4>
+                        <div style="font-size: 2rem; font-weight: bold; color: #3b82f6;">${totalHolidayHours}h</div>
+                        <div style="color: #6b7280;">${upcomingHolidays.length} holiday${upcomingHolidays.length !== 1 ? 's' : ''}</div>
+                    </div>
+                    <div class="breakdown-card" style="text-align: center;">
+                        <h4 style="color: #10b981;">🏖️ Team PTO</h4>
+                        <div style="font-size: 2rem; font-weight: bold; color: #10b981;">${totalPtoHours}h</div>
+                        <div style="color: #6b7280;">${consultantsWithPto} consultant${consultantsWithPto !== 1 ? 's' : ''} with PTO</div>
+                    </div>
+                    <div class="breakdown-card" style="text-align: center;">
+                        <h4 style="color: #f59e0b;">⏰ Total Unavailable</h4>
+                        <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;">${totalPtoHours + (totalHolidayHours * consultants.filter(c => c.consultant !== 'Waiting For Assignment').length)}h</div>
+                        <div style="color: #6b7280;">PTO + (Holidays × ${consultants.filter(c => c.consultant !== 'Waiting For Assignment').length} consultants)</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Company Holidays -->
+                    <div style="background: rgba(59, 130, 246, 0.05); padding: 1.5rem; border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                        <h3 style="color: #3b82f6; margin-bottom: 1rem; font-size: 1.2rem;">🎉 Company Holidays</h3>
+                        ${upcomingHolidays.length > 0 ? `
+                        <table class="data-table" style="font-size: 0.9em;">
+                            <thead>
+                                <tr>
+                                    <th style="padding: 0.75rem; text-align: left; color: #1d4ed8;">Date</th>
+                                    <th style="padding: 0.75rem; text-align: left; color: #1d4ed8;">Holiday</th>
+                                    <th style="padding: 0.75rem; text-align: right; color: #1d4ed8;">Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${upcomingHolidays.map(h => `
+                                <tr>
+                                    <td style="padding: 0.5rem 0.75rem;">${h.date}</td>
+                                    <td style="padding: 0.5rem 0.75rem; font-weight: 500;">${h.name}</td>
+                                    <td style="padding: 0.5rem 0.75rem; text-align: right; color: #3b82f6; font-weight: bold;">${h.hours}h</td>
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr style="background: rgba(59, 130, 246, 0.1); font-weight: bold;">
+                                    <td colspan="2" style="padding: 0.75rem; text-align: right;">Total:</td>
+                                    <td style="padding: 0.75rem; text-align: right; color: #3b82f6;">${totalHolidayHours}h</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ` : '<p style="color: #6b7280; text-align: center; padding: 2rem;">No holidays in this time horizon</p>'}
+                    </div>
+
+                    <!-- Team PTO by Consultant -->
+                    <div style="background: rgba(16, 185, 129, 0.05); padding: 1.5rem; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <h3 style="color: #10b981; margin-bottom: 1rem; font-size: 1.2rem;">🏖️ Team PTO by Consultant</h3>
+                        ${upcomingPTO.length > 0 ? `
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <table class="data-table" style="font-size: 0.9em;">
+                                <thead style="position: sticky; top: 0; background: white;">
+                                    <tr>
+                                        <th style="padding: 0.75rem; text-align: left; color: #047857;">Date</th>
+                                        <th style="padding: 0.75rem; text-align: left; color: #047857;">Consultant</th>
+                                        <th style="padding: 0.75rem; text-align: right; color: #047857;">Hours</th>
+                                        <th style="padding: 0.75rem; text-align: left; color: #047857;">Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${upcomingPTO.map(p => `
+                                    <tr>
+                                        <td style="padding: 0.5rem 0.75rem;">${p.date}</td>
+                                        <td style="padding: 0.5rem 0.75rem; font-weight: 500;">${p.consultant}</td>
+                                        <td style="padding: 0.5rem 0.75rem; text-align: right; color: #10b981; font-weight: bold;">${p.hours}h</td>
+                                        <td style="padding: 0.5rem 0.75rem; color: #6b7280; font-size: 0.85em;">${p.notes || '-'}</td>
+                                    </tr>
+                                    `).join('')}
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background: rgba(16, 185, 129, 0.1); font-weight: bold;">
+                                        <td style="padding: 0.75rem; text-align: right;">Total:</td>
+                                        <td style="padding: 0.75rem;">${consultantsWithPto} consultant${consultantsWithPto !== 1 ? 's' : ''}</td>
+                                        <td style="padding: 0.75rem; text-align: right; color: #10b981;">${totalPtoHours}h</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        ` : '<p style="color: #6b7280; text-align: center; padding: 2rem;">No PTO scheduled in this time horizon</p>'}
+                    </div>
+                </div>
+
+                <!-- PTO Summary by Consultant -->
+                ${Object.keys(ptoByConsultant).length > 0 ? `
+                <div style="margin-top: 2rem;">
+                    <h3 style="color: #2c3e50; margin-bottom: 1rem;">📊 PTO Summary by Consultant</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Consultant</th>
+                                <th>PTO Days</th>
+                                <th>Total Hours</th>
+                                <th>Dates</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(ptoByConsultant).sort((a, b) =>
+                                b[1].reduce((sum, p) => sum + p.hours, 0) - a[1].reduce((sum, p) => sum + p.hours, 0)
+                            ).map(([consultant, ptoEntries]) => {
+                                const totalHours = ptoEntries.reduce((sum, p) => sum + p.hours, 0);
+                                const dates = ptoEntries.map(p => p.date).sort().join(', ');
+                                return `
+                                <tr>
+                                    <td style="font-weight: bold;">${consultant}</td>
+                                    <td style="color: #f59e0b; font-weight: bold;">${ptoEntries.length}</td>
+                                    <td style="color: #10b981; font-weight: bold;">${totalHours}h</td>
+                                    <td style="color: #6b7280; font-size: 0.9em;">${dates}</td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                ` : ''}
+
+                <div class="explanation" style="margin-top: 1.5rem;">
+                    <h4>💡 How PTO & Holidays Affect Capacity</h4>
+                    <ul>
+                        <li><strong>Company Holidays:</strong> Applied to ALL consultants - each holiday reduces everyone's available capacity by ${upcomingHolidays.length > 0 ? upcomingHolidays[0].hours : 8} hours</li>
+                        <li><strong>PTO:</strong> Applied to individual consultants - only reduces that person's available capacity</li>
+                        <li><strong>Available Capacity Formula:</strong> (Working Days × 8 hours) - PTO Hours - Holiday Hours</li>
+                        <li><strong>Time Horizon:</strong> Only PTO and holidays within the ${days}-day window are included</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.querySelector('.container').innerHTML = `
+                <div class="error-message">
+                    <h2>❌ Error Loading Data</h2>
+                    <p>${message}</p>
+                    <p>Please ensure the capacity planning server is running and try refreshing the page.</p>
+                </div>
+            `;
+        }
+
+        // ============= EXPORT FUNCTIONS =============
+
+        // Generic export to Excel function
+        function exportToExcel(data, filename, sheetName, title = '') {
+            if (!data || data.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+
+            let finalData = data;
+            if (title) {
+                const titleRow = [title, ...new Array(data[0].length - 1).fill('')];
+                finalData = [titleRow, ...data];
+            }
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(finalData);
+
+            const colWidths = data[0].map((header, i) => {
+                let maxLength = String(header).length;
+                data.forEach(row => {
+                    if (row[i] && String(row[i]).length > maxLength) {
+                        maxLength = String(row[i]).length;
+                    }
+                });
+                return { wch: Math.min(maxLength + 2, 50) };
+            });
+            ws['!cols'] = colWidths;
+
+            if (title) {
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: range.e.c } }];
+            }
+
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+        }
+
+        // Export table from any section
+        function exportTable(sectionId, sheetName) {
+            const section = document.getElementById(sectionId);
+            if (!section) {
+                alert('Section not found');
+                return;
+            }
+
+            const table = section.querySelector('table.data-table');
+            if (!table) {
+                alert('No table data available in this section');
+                return;
+            }
+
+            const data = [];
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            data.push(headers);
+
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const rowData = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+                if (rowData.length > 0) data.push(rowData);
+            });
+
+            const month = new Date().toISOString().slice(0, 7);
+            const filename = `Capacity_${sheetName}_${month}.xlsx`;
+            exportToExcel(data, filename, sheetName, `Capacity Validation - ${sheetName}`);
+        }
+    </script>
+</body>
+</html>

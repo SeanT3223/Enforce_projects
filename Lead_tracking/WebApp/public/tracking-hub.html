@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Hub - Lead Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 3rem;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .hub-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .hub-intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            color: white;
+        }
+
+        .hub-intro h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .hub-intro p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .tracking-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        /* Center the last item if it's alone (5th item = odd number) */
+        .section-card:nth-child(5) {
+            grid-column: 1 / -1;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .section-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .prospects-icon {
+            background: linear-gradient(135deg, #dc2626 0%, #2980b9 100%);
+        }
+
+        .upsells-icon {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .section-features i {
+            color: #27ae60;
+            width: 16px;
+        }
+
+        .section-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .action-text {
+            font-weight: 600;
+            color: #dc2626;
+        }
+
+        .action-arrow {
+            font-size: 1.2rem;
+            color: #dc2626;
+            transition: transform 0.3s ease;
+        }
+
+        .section-card:hover .action-arrow {
+            transform: translateX(5px);
+        }
+
+        .quick-stats {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(220, 38, 38, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .tracking-sections {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                min-width: unset;
+            }
+
+            .hub-intro {
+                padding: 1.5rem;
+            }
+
+            .hub-intro h2 {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-clipboard-list"></i> Lead Tracking Hub</h1>
+            <div class="nav-buttons-header">
+                <a href="analytics-hub.html" class="back-btn" style="background: rgba(44, 62, 80, 0.2);">
+                    <i class="fas fa-chart-line"></i>
+                    Analytics Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="hub-container">
+        <div class="hub-intro">
+            <h2>Lead & Data Management Center</h2>
+            <p>Manage all your tracking activities from this central hub. Add new prospects, track upsells, and monitor your lead pipeline with comprehensive tools designed for efficient data management.</p>
+        </div>
+
+        <div class="quick-stats">
+            <h3 class="stats-title">
+                <i class="fas fa-chart-bar"></i> Quick Overview
+            </h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalProspects">---</div>
+                    <div class="stat-label">Prospects</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalUpsells">---</div>
+                    <div class="stat-label">Upsells</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalUpsellLeads">---</div>
+                    <div class="stat-label">Potential Opportunities</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalProjects">---</div>
+                    <div class="stat-label">Projects</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSavedAccounts">---</div>
+                    <div class="stat-label">Saved Accounts</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tracking-sections">
+            <!-- Top Row: Prospects Tracking and Project Pipeline -->
+            <a href="prospects.html" class="section-card">
+                <div class="section-header">
+                    <div class="section-icon prospects-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Prospects Tracking</div>
+                        <div class="section-subtitle">Lead Management</div>
+                    </div>
+                </div>
+                <div class="section-description">
+                    Comprehensive prospect management system for tracking leads provided by Dayforce. Add new prospects, monitor conversion status, and manage your lead pipeline efficiently.
+                </div>
+                <ul class="section-features">
+                    <li><i class="fas fa-check"></i> Add new prospects with full details</li>
+                    <li><i class="fas fa-check"></i> Track Dayforce rep assignments</li>
+                    <li><i class="fas fa-check"></i> Monitor service & package interests</li>
+                    <li><i class="fas fa-check"></i> Update conversion status</li>
+                    <li><i class="fas fa-check"></i> Advanced filtering & search</li>
+                </ul>
+                <div class="section-action">
+                    <span class="action-text">Manage Prospects</span>
+                    <i class="fas fa-arrow-right action-arrow"></i>
+                </div>
+            </a>
+
+            <a href="project-pipeline.html" class="section-card">
+                <div class="section-header">
+                    <div class="section-icon" style="background: linear-gradient(135deg, #dc2626, #991b1b);">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Project Pipeline</div>
+                        <div class="section-subtitle">Project Management</div>
+                    </div>
+                </div>
+                <div class="section-description">
+                    Manage your complete project pipeline from initial customer contact to deal closure. Track decision timelines, package interests, and pipeline status with comprehensive project lifecycle management.
+                </div>
+                <ul class="section-features">
+                    <li><i class="fas fa-check"></i> Track customer projects & contacts</li>
+                    <li><i class="fas fa-check"></i> Monitor pipeline status progression</li>
+                    <li><i class="fas fa-check"></i> Manage decision timelines</li>
+                    <li><i class="fas fa-check"></i> Package interest tracking</li>
+                    <li><i class="fas fa-check"></i> Project notes & documentation</li>
+                </ul>
+                <div class="section-action">
+                    <span class="action-text">Manage Projects</span>
+                    <i class="fas fa-arrow-right action-arrow"></i>
+                </div>
+            </a>
+
+            <!-- Bottom Row: Upsells Tracking and Upsell Leads Tracking -->
+            <a href="upsells.html" class="section-card">
+                <div class="section-header">
+                    <div class="section-icon upsells-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Upsell Tracking (Bottom of Funnel)</div>
+                        <div class="section-subtitle">Revenue Enhancement</div>
+                    </div>
+                </div>
+                <div class="section-description">
+                    Track all upsells provided back to Dayforce including talent modules, co-sell opportunities, and demo activities. Comprehensive recording and analytics for revenue optimization.
+                </div>
+                <ul class="section-features">
+                    <li><i class="fas fa-check"></i> Record new upsell opportunities</li>
+                    <li><i class="fas fa-check"></i> Track lead generation status</li>
+                    <li><i class="fas fa-check"></i> Monitor demo activities</li>
+                    <li><i class="fas fa-check"></i> Co-sell opportunity tracking</li>
+                    <li><i class="fas fa-check"></i> Source attribution & analytics</li>
+                </ul>
+                <div class="section-action">
+                    <span class="action-text">Manage Upsell</span>
+                    <i class="fas fa-arrow-right action-arrow"></i>
+                </div>
+            </a>
+
+            <a href="upsell-leads.html" class="section-card">
+                <div class="section-header">
+                    <div class="section-icon" style="background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Potential Opportunities (Top of Funnel)</div>
+                        <div class="section-subtitle">Potential Opportunities</div>
+                    </div>
+                </div>
+                <div class="section-description">
+                    Track potential upsell leads and opportunities with detailed prospect information, source tracking, talent module assignments, and status monitoring for comprehensive lead management.
+                </div>
+                <ul class="section-features">
+                    <li><i class="fas fa-check"></i> Record potential upsell leads</li>
+                    <li><i class="fas fa-check"></i> Track source attribution</li>
+                    <li><i class="fas fa-check"></i> Monitor talent module assignments</li>
+                    <li><i class="fas fa-check"></i> Update lead status & progress</li>
+                    <li><i class="fas fa-check"></i> Comprehensive analytics & reporting</li>
+                </ul>
+                <div class="section-action">
+                    <span class="action-text">Manage Potential Upsells</span>
+                    <i class="fas fa-arrow-right action-arrow"></i>
+                </div>
+            </a>
+
+            <a href="saved-accounts.html" class="section-card">
+                <div class="section-header">
+                    <div class="section-icon" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Saved Accounts Tracking</div>
+                        <div class="section-subtitle">Customer Retention</div>
+                    </div>
+                </div>
+                <div class="section-description">
+                    Track Dayforce customers that were at risk of leaving but were retained through Enforce activities. Monitor satisfaction improvements, PEPM savings, and footprint expansions resulting from retention efforts.
+                </div>
+                <ul class="section-features">
+                    <li><i class="fas fa-check"></i> Record at-risk customer details</li>
+                    <li><i class="fas fa-check"></i> Track satisfaction before/after scores</li>
+                    <li><i class="fas fa-check"></i> Monitor PEPM savings achieved</li>
+                    <li><i class="fas fa-check"></i> Document retention strategies used</li>
+                    <li><i class="fas fa-check"></i> Track Dayforce footprint increases</li>
+                </ul>
+                <div class="section-action">
+                    <span class="action-text">Manage Saved Accounts</span>
+                    <i class="fas fa-arrow-right action-arrow"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - UPDATED FOR NETWORK ACCESS
+        const API_BASE = window.location.origin;
+
+        // Load quick stats when page loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🏠 Tracking Hub loaded');
+            await loadQuickStats();
+        });
+
+        // Load quick statistics
+        async function loadQuickStats() {
+            try {
+                console.log('🔍 Loading stats from:', API_BASE);
+                
+                // Load prospects stats
+                console.log('📊 Fetching prospects data...');
+                const prospectsResponse = await fetch(API_BASE + '/api/prospects');
+                if (!prospectsResponse.ok) {
+                    throw new Error(`Prospects API failed: ${prospectsResponse.status}`);
+                }
+                const prospects = await prospectsResponse.json();
+                console.log('✅ Prospects loaded:', prospects.length, 'records');
+                
+                const totalProspects = prospects.length;
+                
+                // Load upsells stats
+                console.log('📊 Fetching upsells stats...');
+                const upsellsResponse = await fetch(API_BASE + '/api/upsells/stats');
+                if (!upsellsResponse.ok) {
+                    throw new Error(`Upsells stats API failed: ${upsellsResponse.status}`);
+                }
+                const upsellsStats = await upsellsResponse.json();
+                const totalUpsells = upsellsStats.summary?.total_upsells || 0;
+                console.log('✅ Upsells stats loaded:', totalUpsells);
+                
+                // Load upsell leads stats
+                console.log('📊 Fetching upsell leads stats...');
+                const upsellLeadsResponse = await fetch(API_BASE + '/api/upsell-leads/stats');
+                if (!upsellLeadsResponse.ok) {
+                    throw new Error(`Upsell leads stats API failed: ${upsellLeadsResponse.status}`);
+                }
+                const upsellLeadsStats = await upsellLeadsResponse.json();
+                const totalUpsellLeads = upsellLeadsStats.summary?.total_leads || 0;
+                console.log('✅ Upsell leads stats loaded:', totalUpsellLeads);
+                
+                // Load project pipeline stats
+                console.log('📊 Fetching project pipeline stats...');
+                const projectPipelineResponse = await fetch(API_BASE + '/api/project-pipeline/stats');
+                if (!projectPipelineResponse.ok) {
+                    throw new Error(`Project pipeline stats API failed: ${projectPipelineResponse.status}`);
+                }
+                const projectPipelineStats = await projectPipelineResponse.json();
+                const totalProjects = projectPipelineStats.summary?.total_projects || 0;
+                console.log('✅ Project pipeline stats loaded:', totalProjects);
+                
+                // Load saved accounts stats
+                console.log('📊 Fetching saved accounts stats...');
+                const savedAccountsResponse = await fetch(API_BASE + '/api/saved-accounts/stats');
+                let totalSavedAccounts = 0;
+                if (savedAccountsResponse.ok) {
+                    const savedAccountsStats = await savedAccountsResponse.json();
+                    totalSavedAccounts = savedAccountsStats.summary?.total_accounts || 0;
+                    console.log('✅ Saved accounts stats loaded:', totalSavedAccounts);
+                } else {
+                    console.log('⚠️ Saved accounts stats not available');
+                }
+                
+                // Update display
+                console.log('📈 Updating display with values:', {
+                    totalProspects,
+                    totalUpsells, 
+                    totalUpsellLeads,
+                    totalProjects,
+                    totalSavedAccounts
+                });
+                
+                document.getElementById('totalProspects').textContent = totalProspects;
+                document.getElementById('totalUpsells').textContent = totalUpsells;
+                document.getElementById('totalUpsellLeads').textContent = totalUpsellLeads;
+                document.getElementById('totalProjects').textContent = totalProjects;
+                document.getElementById('totalSavedAccounts').textContent = totalSavedAccounts;
+                
+                console.log('✅ Quick stats loaded and displayed');
+                
+            } catch (error) {
+                console.error('❌ Error loading stats:', error);
+                // Set fallback values
+                document.getElementById('totalProspects').textContent = '--';
+                document.getElementById('totalUpsells').textContent = '--';
+                document.getElementById('totalUpsellLeads').textContent = '--';
+                document.getElementById('totalProjects').textContent = '--';
+                document.getElementById('totalSavedAccounts').textContent = '--';
+            }
+        }
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>

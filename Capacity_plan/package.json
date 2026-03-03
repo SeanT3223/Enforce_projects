@@ -1,0 +1,42 @@
+{
+  "name": "capacity-plan-dashboard",
+  "version": "1.0.0",
+  "description": "Capacity Planning Dashboard - Resource Allocation Analytics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:pm2": "pm2 start ecosystem.config.js",
+    "stop": "pm2 stop capacity-plan-dashboard",
+    "restart": "pm2 restart capacity-plan-dashboard",
+    "reload": "pm2 reload capacity-plan-dashboard",
+    "delete": "pm2 delete capacity-plan-dashboard",
+    "logs": "pm2 logs capacity-plan-dashboard",
+    "status": "pm2 status",
+    "dev": "nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "capacity",
+    "planning",
+    "dashboard",
+    "analytics",
+    "resource",
+    "allocation"
+  ],
+  "author": "Capacity Planning Team",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mysql2": "^3.14.1",
+    "pm2": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Organization by Business Group</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Project Organization Dashboard</h1>
+            <p class="subtitle">Active Kantata Projects by Business Group</p>
+            <div id="total-counter" class="total-counter" style="display: none;">
+                <span class="total-label">Total Projects:</span>
+                <span id="total-count" class="total-count">0</span>
+            </div>
+            <button id="export-btn" class="export-btn" style="display: none;">Export to Excel</button>
+        </header>
+
+        <div id="loading" class="loading">Loading projects...</div>
+        <div id="error" class="error" style="display: none;"></div>
+
+        <!-- Summary Cards -->
+        <div id="summary-container" class="summary-container" style="display: none;"></div>
+
+        <!-- Projects by Business Group -->
+        <div id="projects-container" class="projects-container"></div>
+    </div>
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

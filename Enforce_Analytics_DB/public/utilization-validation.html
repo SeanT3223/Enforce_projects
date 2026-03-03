@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilization Validation - Detailed Breakdown</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 50%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 2rem;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dc2626;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .consultant-name {
+            font-size: 2rem;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .formula-box {
+            background: #fef3c7;
+            border-left: 4px solid #dc2626;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+        }
+
+        .formula-box h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .formula-box p {
+            margin: 0.5rem 0;
+            line-height: 1.6;
+            color: #374151;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            background: white;
+        }
+
+        thead {
+            background: #f3f4f6;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            color: #2c3e50;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            color: #374151;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .weekend-row {
+            background: #f3f4f6;
+        }
+
+        .holiday-row {
+            background: #fef3c7;
+        }
+
+        .percentage-good {
+            color: #6b7280;
+            font-weight: bold;
+        }
+
+        .percentage-ok {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .percentage-bad {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.5rem;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #dc2626;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-billable {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6b7280;
+        }
+
+        .badge-nonbillable {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+        }
+
+        .badge-pto {
+            background: rgba(245, 158, 11, 0.2);
+            color: #2c3e50;
+        }
+
+        .badge-weekend {
+            background: rgba(139, 92, 246, 0.2);
+            color: #9ca3af;
+        }
+
+        .badge-holiday {
+            background: rgba(255, 215, 0, 0.2);
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-button">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+
+    <button id="exportBtn" style="position: fixed; top: 2rem; right: 2rem; background: #059669; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 25px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: all 0.3s ease; z-index: 1000; display: inline-flex; align-items: center; gap: 0.5rem;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#059669'">
+        <i class="fas fa-file-excel"></i> Export to Excel
+    </button>
+
+    <div class="header">
+        <h1><i class="fas fa-chart-pie"></i> Utilization Validation</h1>
+        <div class="consultant-name" id="consultantName">Loading...</div>
+        <div class="subtitle" id="periodSubtitle">Loading...</div>
+    </div>
+
+    <div class="container" id="content">
+        <div class="loading">
+            <i class="fas fa-spinner fa-spin"></i> Loading utilization data...
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const consultant = urlParams.get('consultant');
+        const year = urlParams.get('year');
+        const quarter = urlParams.get('quarter');
+        const month = urlParams.get('month');
+        const startDate = urlParams.get('startDate');
+        const endDate = urlParams.get('endDate');
+
+        // Build period label
+        function getPeriodLabel() {
+            if (startDate && endDate) {
+                return `Week ${startDate} to ${endDate}`;
+            } else if (month) {
+                const monthNames = {
+                    '01': 'January', '02': 'February', '03': 'March', '04': 'April',
+                    '05': 'May', '06': 'June', '07': 'July', '08': 'August',
+                    '09': 'September', '10': 'October', '11': 'November', '12': 'December'
+                };
+                return `${monthNames[month] || month} ${year}`;
+            } else if (quarter) {
+                const quarterNames = {
+                    'Q1': 'Q1 (Jan-Mar)',
+                    'Q2': 'Q2 (Apr-Jun)',
+                    'Q3': 'Q3 (Jul-Sep)',
+                    'Q4': 'Q4 (Oct-Dec)'
+                };
+                return `${quarterNames[quarter] || quarter} ${year}`;
+            }
+            return `Q4 ${year}`; // Default
+        }
+
+        // Build API URL with parameters
+        function buildApiUrl() {
+            let url = `/api/consultant-utilization/details/${encodeURIComponent(consultant)}?year=${year}`;
+            if (startDate && endDate) {
+                url += `&startDate=${startDate}&endDate=${endDate}`;
+            } else if (month) {
+                url += `&month=${month}`;
+            } else if (quarter) {
+                url += `&quarter=${quarter}`;
+            } else {
+                url += `&quarter=Q4`; // Default
+            }
+            return url;
+        }
+
+        // Update header
+        document.getElementById('consultantName').textContent = consultant || 'Unknown';
+        document.getElementById('periodSubtitle').textContent = getPeriodLabel();
+
+        // Fetch data
+        async function loadData() {
+            try {
+                const apiUrl = buildApiUrl();
+                console.log(`Loading utilization details for ${consultant} - ${getPeriodLabel()}`);
+                console.log(`API URL: ${apiUrl}`);
+
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Failed to load data');
+                }
+
+                // Store data globally for export
+                loadedData = data;
+                renderContent(data);
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Error Loading Data</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderContent(data) {
+            const { summary, holidays, ptoEntries, dailyBreakdown } = data;
+
+            const content = `
+                <!-- Summary Stats -->
+                <div class="section">
+                    <h2><i class="fas fa-chart-bar"></i> Summary Metrics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="label">Billable Hours</div>
+                            <div class="value">${summary.totalBillableHours}h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Non-Billable Hours</div>
+                            <div class="value">${summary.totalNonBillableHours}h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">PTO Hours</div>
+                            <div class="value">${summary.totalPTOHours}h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Total Hours</div>
+                            <div class="value">${summary.totalHoursWorked}h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Available Hours</div>
+                            <div class="value">${summary.totalAvailableHours}h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Working Days in Quarter</div>
+                            <div class="value">${summary.workingDays}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Billable %</div>
+                            <div class="value ${getPercentageClass(summary.billablePercentage)}">${summary.billablePercentage}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formula Explanation -->
+                <div class="section">
+                    <h2><i class="fas fa-calculator"></i> Calculation Formula</h2>
+                    <div class="formula-box">
+                        <h3>How Billable Percentage is Calculated:</h3>
+                        <p><strong>Billable % = Total Billable Hours ÷ Total Available Hours × 100</strong></p>
+                        <p style="margin-top: 1rem;"><strong>Available Hours Calculation:</strong></p>
+                        <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                            <li><strong>For each working day:</strong>
+                                <ul style="margin-left: 1.5rem; margin-top: 0.25rem;">
+                                    <li>If consultant logged ANY hours (billable, non-billable, or PTO): Available = 8h - PTO hours</li>
+                                    <li>If consultant logged 0 hours total: Available = 0h (unpaid time off)</li>
+                                </ul>
+                            </li>
+                            <li>Working Days in Quarter = Total weekdays in the quarter (excluding weekends and holidays)</li>
+                            <li>Weekends and holidays always have 0 available hours</li>
+                            <li><strong>Important for contractors:</strong> Days with no time logged = 0 available (accounts for unpaid time off)</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Example Scenarios:</strong></p>
+                        <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                            <li>Worked 21 days, no PTO: Available = (21 × 8) - 0 = 168h</li>
+                            <li>Worked 21 days, 8h PTO: Available = (21 × 8) - 8 = 160h</li>
+                            <li>Worked 20 days (1 day no hours logged), 16h PTO: Available = (20 × 8) - 16 = 144h</li>
+                        </ul>
+                    </div>
+
+                    <div class="formula-box" style="background: rgba(16, 185, 129, 0.1); border-color: #6b7280;">
+                        <h3 style="color: #6b7280;">Your Calculation:</h3>
+                        <p><strong>Available Hours:</strong> (${summary.workingDays} working days × 8) - ${summary.totalPTOHours}h PTO = ${summary.totalAvailableHours}h</p>
+                        <p><strong>Billable %:</strong> ${summary.totalBillableHours}h ÷ ${summary.totalAvailableHours}h × 100 = <strong>${summary.billablePercentage}%</strong></p>
+                    </div>
+                </div>
+
+                ${holidays.length > 0 ? `
+                <!-- Holidays -->
+                <div class="section">
+                    <h2><i class="fas fa-calendar-alt"></i> Company Holidays (${holidays.length})</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Holiday</th>
+                                <th>Hours Off</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${holidays.map(h => {
+                                const [year, month, day] = h.date.split('-');
+                                const date = new Date(year, month - 1, day);
+                                return `
+                                <tr>
+                                    <td>${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</td>
+                                    <td>${h.name}</td>
+                                    <td>${h.hoursOff}h</td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                ` : ''}
+
+                ${ptoEntries && ptoEntries.length > 0 ? `
+                <!-- PTO Time Entries -->
+                <div class="section">
+                    <h2><i class="fas fa-umbrella-beach"></i> PTO Time Entries (${ptoEntries.length} entries, ${summary.totalPTOHours}h total)</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Hours</th>
+                                <th>Project</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ptoEntries.map(pto => {
+                                const [year, month, day] = pto.date.split('-');
+                                const date = new Date(year, month - 1, day);
+                                return `
+                                <tr>
+                                    <td>${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</td>
+                                    <td><span class="badge badge-pto">${pto.hours}h</span></td>
+                                    <td>${pto.project || 'N/A'}</td>
+                                    <td>${pto.notes || '-'}</td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                        <tfoot style="background: #f3f4f6; font-weight: bold;">
+                            <tr>
+                                <td style="text-align: right; padding-right: 1rem;">TOTAL:</td>
+                                <td><span class="badge badge-pto">${summary.totalPTOHours}h</span></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                ` : ''}
+
+                <!-- Daily Breakdown -->
+                <div class="section">
+                    <h2><i class="fas fa-calendar-day"></i> Daily Breakdown (${dailyBreakdown.length} days)</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Billable</th>
+                                <th>Non-Billable</th>
+                                <th>PTO</th>
+                                <th>Total</th>
+                                <th>Available</th>
+                                <th>Daily %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dailyBreakdown.map(day => {
+                                const rowClass = day.isWeekend ? 'weekend-row' : (day.isHoliday ? 'holiday-row' : '');
+                                const dayBadge = day.isWeekend ? '<span class="badge badge-weekend">Weekend</span>' :
+                                                (day.isHoliday ? `<span class="badge badge-holiday">${day.holidayName}</span>` : '');
+
+                                const [year, month, dayNum] = day.date.split('-');
+                                const date = new Date(year, month - 1, dayNum);
+
+                                return `
+                                    <tr class="${rowClass}">
+                                        <td>${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                                        <td>${day.dayOfWeek.substring(0, 3)} ${dayBadge}</td>
+                                        <td><span class="badge badge-billable">${day.billableHours}h</span></td>
+                                        <td><span class="badge badge-nonbillable">${day.nonBillableHours}h</span></td>
+                                        <td><span class="badge badge-pto">${day.ptoHours}h</span></td>
+                                        <td><strong>${day.totalHours}h</strong></td>
+                                        <td><strong>${day.dailyAvailableHours}h</strong></td>
+                                        <td class="${getPercentageClass(day.dailyBillablePercentage)}">${day.dailyBillablePercentage}%</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                        <tfoot style="background: #f3f4f6; font-weight: bold;">
+                            <tr>
+                                <td colspan="2" style="text-align: right; padding-right: 1rem;">TOTALS:</td>
+                                <td><span class="badge badge-billable">${summary.totalBillableHours}h</span></td>
+                                <td><span class="badge badge-nonbillable">${summary.totalNonBillableHours}h</span></td>
+                                <td><span class="badge badge-pto">${summary.totalPTOHours}h</span></td>
+                                <td><strong>${summary.totalHoursWorked}h</strong></td>
+                                <td><strong>${summary.totalAvailableHours}h</strong></td>
+                                <td class="${getPercentageClass(summary.billablePercentage)}">${summary.billablePercentage}%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('content').innerHTML = content;
+        }
+
+        function getPercentageClass(pct) {
+            if (pct >= 80) return 'percentage-good';
+            if (pct >= 60) return 'percentage-ok';
+            return 'percentage-bad';
+        }
+
+        // Store loaded data globally for export
+        let loadedData = null;
+
+        // Load data on page load
+        loadData();
+
+        // ========================================
+        // EXCEL EXPORT FUNCTIONALITY
+        // ========================================
+
+        document.getElementById('exportBtn').addEventListener('click', exportValidationToExcel);
+
+        function exportValidationToExcel() {
+            if (!loadedData) {
+                alert('Please wait for data to load before exporting.');
+                return;
+            }
+
+            try {
+                const { summary, holidays, ptoEntries, dailyBreakdown } = loadedData;
+
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+
+                // Sheet 1: Summary
+                const summaryData = [
+                    ['Utilization Validation Report'],
+                    ['Consultant', consultant],
+                    ['Period', getPeriodLabel()],
+                    [''],
+                    ['SUMMARY METRICS'],
+                    ['Metric', 'Value'],
+                    ['Billable Hours', summary.totalBillableHours],
+                    ['Non-Billable Hours', summary.totalNonBillableHours],
+                    ['PTO Hours', summary.totalPTOHours],
+                    ['Total Hours Worked', summary.totalHoursWorked],
+                    ['Available Hours', summary.totalAvailableHours],
+                    ['Working Days', summary.workingDays],
+                    ['Billable %', summary.billablePercentage + '%']
+                ];
+                const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+                ws1['!cols'] = [{ wch: 20 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+                // Sheet 2: PTO Entries (if any)
+                if (ptoEntries && ptoEntries.length > 0) {
+                    const ptoData = [
+                        ['PTO TIME ENTRIES'],
+                        ['Date', 'Hours', 'Project', 'Notes']
+                    ];
+                    ptoEntries.forEach(pto => {
+                        ptoData.push([pto.date, pto.hours, pto.project || 'N/A', pto.notes || '-']);
+                    });
+                    ptoData.push(['']);
+                    ptoData.push(['TOTAL', summary.totalPTOHours, '', '']);
+
+                    const ws2 = XLSX.utils.aoa_to_sheet(ptoData);
+                    ws2['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 50 }, { wch: 30 }];
+                    XLSX.utils.book_append_sheet(wb, ws2, 'PTO Entries');
+                }
+
+                // Sheet 3: Holidays (if any)
+                if (holidays && holidays.length > 0) {
+                    const holidayData = [
+                        ['COMPANY HOLIDAYS'],
+                        ['Date', 'Holiday', 'Hours Off']
+                    ];
+                    holidays.forEach(h => {
+                        holidayData.push([h.date, h.name, h.hoursOff]);
+                    });
+
+                    const ws3 = XLSX.utils.aoa_to_sheet(holidayData);
+                    ws3['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 10 }];
+                    XLSX.utils.book_append_sheet(wb, ws3, 'Holidays');
+                }
+
+                // Sheet 4: Daily Breakdown
+                const dailyData = [
+                    ['DAILY BREAKDOWN'],
+                    ['Date', 'Day', 'Billable', 'Non-Billable', 'PTO', 'Total', 'Available', 'Daily %', 'Notes']
+                ];
+                dailyBreakdown.forEach(day => {
+                    let notes = '';
+                    if (day.isWeekend) notes = 'Weekend';
+                    else if (day.isHoliday) notes = 'Holiday: ' + day.holidayName;
+
+                    dailyData.push([
+                        day.date,
+                        day.dayOfWeek,
+                        day.billableHours,
+                        day.nonBillableHours,
+                        day.ptoHours,
+                        day.totalHours,
+                        day.dailyAvailableHours,
+                        day.dailyBillablePercentage + '%',
+                        notes
+                    ]);
+                });
+                // Add totals row
+                dailyData.push([
+                    'TOTALS', '',
+                    summary.totalBillableHours,
+                    summary.totalNonBillableHours,
+                    summary.totalPTOHours,
+                    summary.totalHoursWorked,
+                    summary.totalAvailableHours,
+                    summary.billablePercentage + '%',
+                    ''
+                ]);
+
+                const ws4 = XLSX.utils.aoa_to_sheet(dailyData);
+                ws4['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, ws4, 'Daily Breakdown');
+
+                // Generate filename
+                const periodLabel = getPeriodLabel().replace(/[^a-zA-Z0-9]/g, '_');
+                const filename = `Utilization_${consultant.replace(/[^a-zA-Z0-9]/g, '_')}_${periodLabel}.xlsx`;
+
+                // Download
+                XLSX.writeFile(wb, filename);
+
+                console.log(`✅ Exported to ${filename}`);
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting to Excel: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

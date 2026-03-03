@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enforce Hub - WebApp Central</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0b0f;
+            color: #e1e5e9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #0a0b0f 0%, #1a1b23 25%, #2a2b35 50%, #1a1b23 75%, #0a0b0f 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 226, 0.2) 0%, transparent 50%);
+            animation: backgroundPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes backgroundPulse {
+            0% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #00d4ff; }
+            to { box-shadow: 0 0 20px #00d4ff, 0 0 30px #00d4ff; }
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff 0%, #ff6b9d 50%, #c471ed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #8892b0;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .intro-section {
+            text-align: center;
+            margin-bottom: 4rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .intro-section h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #ccd6f6;
+            margin-bottom: 1rem;
+        }
+
+        .intro-section p {
+            font-size: 1.1rem;
+            color: #8892b0;
+            line-height: 1.7;
+        }
+
+        /* App Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        /* App Cards */
+        .app-card {
+            position: relative;
+            background: rgba(17, 25, 40, 0.75);
+            backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.02) 50%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .app-card:hover::before {
+            opacity: 1;
+        }
+
+        .app-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(0, 212, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-right: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            filter: blur(20px);
+            opacity: 0.3;
+        }
+
+        .app-icon i {
+            position: relative;
+            z-index: 1;
+            color: white;
+        }
+
+        .lead-tracking-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .webapp-1-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .webapp-2-icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .database-icon {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .consultant-productivity-icon {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        }
+
+        .capacity-plan-icon {
+            background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+        }
+
+        .opportunity-matrix-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .project-organization-icon {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .otd-project-creator-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .sponsor-meetings-icon {
+            background: linear-gradient(135deg, #ff6a00 0%, #ee0979 100%);
+        }
+
+        .app-info h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #ccd6f6;
+            margin-bottom: 0.3rem;
+        }
+
+        .app-info .app-type {
+            font-size: 0.9rem;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .app-description {
+            color: #8892b0;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        .app-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .app-features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+        }
+
+        .app-features li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #00d4ff;
+            border-radius: 50%;
+            margin-right: 0.8rem;
+            box-shadow: 0 0 6px rgba(0, 212, 255, 0.6);
+        }
+
+        .app-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .launch-text {
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 0.95rem;
+        }
+
+        .launch-arrow {
+            font-size: 1.1rem;
+            color: #00d4ff;
+            transition: transform 0.3s ease;
+        }
+
+        .app-card:hover .launch-arrow {
+            transform: translateX(8px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .app-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .app-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .app-card {
+                padding: 2rem;
+            }
+
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            .intro-section h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .app-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    
+    <header class="header">
+        <h1>ENFORCE HUB</h1>
+        <div class="subtitle">Application Central</div>
+    </header>
+
+    <div class="container">
+        <div class="intro-section">
+            <h2>Navigate Your Digital Ecosystem</h2>
+            <p>Seamlessly access all your web applications from this unified command center. Built for efficiency and designed for the modern workflow.</p>
+        </div>
+
+        <div class="app-grid">
+            <a href="http://YOUR_APP_SERVER_HOST:5004/tracking-hub.html" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon lead-tracking-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Lead Tracking System</h3>
+                        <div class="app-type">CRM Platform</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Advanced customer relationship management platform for tracking prospects, managing pipelines, and analyzing retention metrics with comprehensive reporting capabilities.
+                </div>
+                <ul class="app-features">
+                    <li>Prospect lifecycle management</li>
+                    <li>Upsell opportunity tracking</li>
+                    <li>Project pipeline oversight</li>
+                    <li>Customer retention analytics</li>
+                    <li>Performance dashboards</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Launch Platform</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5003/" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon webapp-1-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Budget Alert System</h3>
+                        <div class="app-type">Project Monitoring</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Project budget monitoring and alerting system that provides early warnings when projects approach or exceed budget thresholds. Track budget utilization and prevent cost overruns.
+                </div>
+                <ul class="app-features">
+                    <li>Real-time budget tracking</li>
+                    <li>Over-budget alerts</li>
+                    <li>Project cost monitoring</li>
+                    <li>Budget utilization analysis</li>
+                    <li>Threshold notifications</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Monitor Budgets</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST/" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon webapp-2-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>VIP Dashboard</h3>
+                        <div class="app-type">Executive Interface</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Executive-level dashboard providing high-level insights, strategic metrics, and premium access to critical business intelligence and performance indicators.
+                </div>
+                <ul class="app-features">
+                    <li>Executive dashboards</li>
+                    <li>Strategic metrics</li>
+                    <li>Premium analytics</li>
+                    <li>Performance insights</li>
+                    <li>VIP reporting</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Enter Portal</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_DB_HOST:2500/index.php?route=/server/databases" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon database-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Database</h3>
+                        <div class="app-type">Data Management</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Professional database management interface for query execution, schema administration, performance optimization, and comprehensive data operations.
+                </div>
+                <ul class="app-features">
+                    <li>Query execution engine</li>
+                    <li>Schema management</li>
+                    <li>Performance optimization</li>
+                    <li>Data import/export</li>
+                    <li>Security administration</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Open Console</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5005" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon consultant-productivity-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Consultant Merit Dashboard</h3>
+                        <div class="app-type">Enforce Analytics DB</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Quarterly tracking of consultant completed items including closed tickets and completed tasks. Comprehensive validation with detailed breakdowns, billable hours, and performance metrics since Oct 1, 2025.
+                </div>
+                <ul class="app-features">
+                    <li>Quarterly items completion tracking</li>
+                    <li>Closed tickets validation</li>
+                    <li>Completed tasks overview</li>
+                    <li>Billable hours breakdown</li>
+                    <li>Detailed validation reports</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">View Dashboard</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5008" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon capacity-plan-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Capacity Plan</h3>
+                        <div class="app-type">Resource Planning</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Strategic capacity planning and resource allocation system for optimizing consultant availability, forecasting demand, and managing project staffing requirements.
+                </div>
+                <ul class="app-features">
+                    <li>Resource availability tracking</li>
+                    <li>Capacity demand forecasting</li>
+                    <li>Project allocation management</li>
+                    <li>Workload distribution analytics</li>
+                    <li>Strategic planning insights</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Open Planner</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5009" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon opportunity-matrix-icon">
+                        <i class="fas fa-th"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Opportunity Matrix Generator</h3>
+                        <div class="app-type">PowerPoint Automation</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Automated PowerPoint generation tool that transforms Excel opportunity data into professional 2x2 quadrant matrices. Upload your data and instantly receive presentation-ready slides.
+                </div>
+                <ul class="app-features">
+                    <li>Excel to PowerPoint conversion</li>
+                    <li>Automatic opportunity categorization</li>
+                    <li>4-quadrant matrix generation</li>
+                    <li>Smart positioning algorithm</li>
+                    <li>Instant download</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Generate Slides</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5006" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon project-organization-icon">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Project Organization</h3>
+                        <div class="app-type">Project Management</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Comprehensive project organization dashboard displaying all active Kantata projects grouped by business unit. Track project progress, budget utilization, and completion status.
+                </div>
+                <ul class="app-features">
+                    <li>Projects by business group</li>
+                    <li>Budget vs. actual tracking</li>
+                    <li>Completion progress bars</li>
+                    <li>Task completion metrics</li>
+                    <li>Timeline percentage tracking</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">View Projects</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5010" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon otd-project-creator-icon">
+                        <i class="fas fa-file-csv"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>OTD Project Creator</h3>
+                        <div class="app-type">Project Automation</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Automated project creation tool that uploads CSV files and creates tasks in Kantata projects. Streamlines bulk task creation and project setup workflows.
+                </div>
+                <ul class="app-features">
+                    <li>CSV file upload</li>
+                    <li>Bulk task creation</li>
+                    <li>Kantata API integration</li>
+                    <li>Data validation & preview</li>
+                    <li>Automated project setup</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">Create Tasks</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+
+            <a href="http://YOUR_APP_SERVER_HOST:5002" class="app-card" target="_blank">
+                <div class="app-header">
+                    <div class="app-icon sponsor-meetings-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>Sponsor Meetings</h3>
+                        <div class="app-type">Project Governance</div>
+                    </div>
+                </div>
+                <div class="app-description">
+                    Comprehensive sponsor meeting dashboard displaying all active Kantata projects grouped by business unit. Track project details, stakeholders, and meeting preparation information.
+                </div>
+                <ul class="app-features">
+                    <li>Projects by business group</li>
+                    <li>Sponsor contact information</li>
+                    <li>Project status overview</li>
+                    <li>Meeting preparation data</li>
+                    <li>Quick reference dashboard</li>
+                </ul>
+                <div class="app-footer">
+                    <span class="launch-text">View Meetings</span>
+                    <i class="fas fa-rocket launch-arrow"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 ENFORCE HUB initialized');
+
+            // Dynamic IP/hostname resolution for Tailscale and local network access
+            // Uses whatever hostname the user is currently accessing from
+            const currentHost = window.location.hostname;
+
+            // Map of original IPs to their port mappings
+            // YOUR_APP_SERVER_HOST = main server (this machine via local IP)
+            // YOUR_DB_HOST = database server (different machine - keep as-is or map to its Tailscale IP)
+            const localServerIP = 'YOUR_APP_SERVER_HOST';
+            const dbServerIP = 'YOUR_DB_HOST';
+
+            // Update all links to use current hostname instead of hardcoded local IP
+            document.querySelectorAll('a.app-card').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href) {
+                    // Replace the local server IP with current hostname
+                    if (href.includes(localServerIP)) {
+                        const newHref = href.replace(localServerIP, currentHost);
+                        link.setAttribute('href', newHref);
+                        console.log(`Updated link: ${href} → ${newHref}`);
+                    }
+                    // For the database server (different machine), you may need to:
+                    // 1. Keep it as-is if it's only accessible locally
+                    // 2. Or set up a Tailscale IP mapping for that server too
+                    // Currently leaving YOUR_DB_HOST unchanged
+                }
+            });
+
+            // Add subtle animations on load
+            const cards = document.querySelectorAll('.app-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(30px)';
+                    card.style.transition = 'all 0.6s ease';
+
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 50);
+                }, index * 100);
+            });
+        });
+
+        // Add subtle parallax effect to background
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth;
+            const mouseY = e.clientY / window.innerHeight;
+            
+            const bg = document.querySelector('.background');
+            bg.style.transform = `translate(${mouseX * 10}px, ${mouseY * 10}px)`;
+        });
+    </script>
+</body>
+</html>

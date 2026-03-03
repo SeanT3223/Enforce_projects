@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upsell Leads Tracking Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Additional styles for upsell leads */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .back-btn, .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover, .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .controls-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .add-lead-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select[multiple] {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            justify-self: center;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-x: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            table-layout: auto;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.4rem;
+            border-bottom: 1px solid #eee;
+            white-space: normal;
+            word-wrap: break-word;
+            word-break: break-word;
+            vertical-align: top;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: white;
+        }
+
+        tbody tr {
+            min-height: 60px; /* Minimum height to accommodate wrapped text */
+        }
+
+        /* Flexible column widths that auto-fit content */
+        th:nth-child(1), td:nth-child(1) { /* ID */
+            min-width: 60px;
+            max-width: 80px;
+            width: auto;
+        }
+
+        th:nth-child(2), td:nth-child(2) { /* Prospect Name */
+            min-width: 150px;
+            max-width: 250px;
+            width: auto;
+        }
+
+        th:nth-child(3), td:nth-child(3) { /* Source */
+            min-width: 120px;
+            max-width: 200px;
+            width: auto;
+        }
+
+        th:nth-child(4), td:nth-child(4) { /* Talent Module */
+            min-width: 120px;
+            max-width: 200px;
+            width: auto;
+        }
+
+        th:nth-child(5), td:nth-child(5) { /* Status */
+            min-width: 100px;
+            max-width: 150px;
+            width: auto;
+        }
+
+        th:nth-child(6), td:nth-child(6) { /* Created */
+            min-width: 120px;
+            max-width: 160px;
+            width: auto;
+        }
+
+        th:nth-child(7), td:nth-child(7) { /* Updated */
+            min-width: 120px;
+            max-width: 160px;
+            width: auto;
+        }
+
+        th:nth-child(8), td:nth-child(8) { /* Actions */
+            min-width: 120px;
+            max-width: 160px;
+            width: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            font-size: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            color: #dc2626;
+        }
+
+        .edit-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .delete-btn {
+            color: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        #loadingIndicator {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .add-lead-form {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            table {
+                min-width: fit-content;
+                font-size: 0.85rem;
+            }
+            
+            th, td {
+                padding: 0.5rem 0.3rem;
+            }
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #dc2626, #991b1b); min-height: 100vh; color: #333;">
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-chart-line"></i> Upsell Leads Tracking</h1>
+            <div class="nav-buttons">
+                <a href="tracking-hub.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Tracking Hub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #dc2626;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-value" id="totalLeads">---</div>
+                <div class="stat-label">Total Upsell Leads</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #27ae60;">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stat-value" id="uniqueProspects">---</div>
+                <div class="stat-label">Unique Prospects</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #f39c12;">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="stat-value" id="uniqueSources">---</div>
+                <div class="stat-label">Unique Sources</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #e74c3c;">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="stat-value" id="uniqueTalentModules">---</div>
+                <div class="stat-label">Talent Modules</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #9b59b6;">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-value" id="leadsWithStatus">---</div>
+                <div class="stat-label">With Status</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #1abc9c;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value" id="leadsWithTalentModule">---</div>
+                <div class="stat-label">With Talent Module</div>
+            </div>
+        </div>
+
+        <!-- Add New Upsell Lead Form -->
+        <div class="controls-section">
+            <h2 class="controls-title">
+                <i class="fas fa-plus-circle"></i> Add New Upsell Lead
+            </h2>
+            <form id="addLeadForm" class="add-lead-form">
+                <div class="form-group">
+                    <label for="prospectName">Prospect Name <span style="color: #e74c3c; font-weight: bold;">*</span></label>
+                    <input type="text" id="prospectName" name="prospectName" required placeholder="Enter prospect company name">
+                </div>
+
+                <div class="form-group">
+                    <label for="source">Source <span style="color: #e74c3c; font-weight: bold;">*</span></label>
+                    <select id="source" name="source" multiple required>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="talentModule">Talent Module</label>
+                    <select id="talentModule" name="talentModule">
+                        <option value="">Select talent module</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <input type="text" id="status" name="status" placeholder="e.g., Active, Pending, Completed">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="add-btn">
+                        <i class="fas fa-plus"></i>
+                        Add Upsell Lead
+                    </button>
+                    <button type="button" class="cancel-btn" onclick="resetLeadForm()" style="display: none;">
+                        <i class="fas fa-times"></i>
+                        Cancel Edit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="successMessage" style="display: none;" class="message success-message"></div>
+        <div id="errorMessage" style="display: none;" class="message error-message"></div>
+
+        <!-- Upsell Leads Table -->
+        <div class="table-container">
+            <h2 class="table-title">
+                <i class="fas fa-table"></i> Upsell Leads Records
+            </h2>
+            <div id="loadingIndicator">Loading upsell leads data...</div>
+            
+            <table id="leadsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Prospect Name</th>
+                        <th>Source</th>
+                        <th>Talent Module</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsTableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            <button id="prevPage" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </button>
+            <select id="pageSelector" style="margin: 0 1rem; padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd; background: white;">
+                <option value="1">Page 1 of 1</option>
+            </select>
+            <button id="nextPage">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let leadsData = [];
+        let filteredLeads = [];
+        let editingId = null;
+        let currentPage = 1;
+        const itemsPerPage = 15;
+
+        // API URL - UPDATED FOR NETWORK ACCESS
+        const API_URL = window.location.origin + '/api/upsell-leads';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Upsell leads dashboard loaded');
+            loadSourceOptions();
+            loadTalentModuleOptions();
+            loadLeadsData();
+            loadStats();
+            
+            // Form submission
+            document.getElementById('addLeadForm').addEventListener('submit', handleFormSubmit);
+            
+            // Pagination event listeners
+            document.getElementById('prevPage').addEventListener('click', () => changePage(-1));
+            document.getElementById('nextPage').addEventListener('click', () => changePage(1));
+            
+            // Page selector dropdown
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.addEventListener('change', (e) => {
+                    const selectedPage = parseInt(e.target.value);
+                    if (selectedPage && selectedPage > 0) {
+                        console.log('📄 Page selector changed to:', selectedPage);
+                        goToPage(selectedPage);
+                    }
+                });
+            }
+        });
+
+        // Load source dropdown options
+        async function loadSourceOptions() {
+            try {
+                console.log('📋 Loading source dropdown options...');
+                
+                const response = await fetch(API_URL + '/regions/names');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const regionNames = await response.json();
+                console.log('✅ Loaded region names:', regionNames.length, 'options');
+                
+                const sourceSelect = document.getElementById('source');
+                if (sourceSelect && regionNames.length > 0) {
+                    // Add region names as options
+                    regionNames.forEach(name => {
+                        const option = document.createElement('option');
+                        option.value = name;
+                        option.textContent = name;
+                        sourceSelect.appendChild(option);
+                    });
+                    
+                    console.log('✅ Source dropdown populated with', regionNames.length, 'options');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading source options:', error);
+            }
+        }
+
+        // Load talent module dropdown options
+        async function loadTalentModuleOptions() {
+            try {
+                console.log('📋 Loading talent module dropdown options...');
+                
+                const response = await fetch(API_URL + '/talent-modules');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const talentModules = await response.json();
+                console.log('✅ Loaded talent modules:', talentModules.length, 'options');
+                
+                const talentModuleSelect = document.getElementById('talentModule');
+                if (talentModuleSelect && talentModules.length > 0) {
+                    // Add talent modules as options (keeping the default empty option)
+                    talentModules.forEach(module => {
+                        const option = document.createElement('option');
+                        option.value = module;
+                        option.textContent = module;
+                        talentModuleSelect.appendChild(option);
+                    });
+                    
+                    console.log('✅ Talent module dropdown populated with', talentModules.length, 'options');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading talent module options:', error);
+            }
+        }
+
+        // Load upsell leads data
+        async function loadLeadsData() {
+            try {
+                showLoading(true);
+                console.log('📊 Fetching upsell leads data...');
+                
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                leadsData = await response.json();
+                filteredLeads = [...leadsData];
+                console.log('✅ Upsell leads data loaded:', leadsData.length, 'records');
+                
+                renderLeadsTable();
+                updatePagination();
+                showLoading(false);
+                
+            } catch (error) {
+                console.error('❌ Error fetching upsell leads:', error);
+                showError('Failed to load upsell leads data: ' + error.message);
+                showLoading(false);
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                console.log('📈 Fetching upsell leads statistics...');
+                
+                const response = await fetch(API_URL + '/stats');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const statsData = await response.json();
+                console.log('✅ Stats loaded:', statsData);
+                
+                updateStatsCards(statsData.summary);
+                
+            } catch (error) {
+                console.error('❌ Error fetching stats:', error);
+                // Don't show error for stats, just log it
+            }
+        }
+
+        // Update statistics cards
+        function updateStatsCards(stats) {
+            document.getElementById('totalLeads').textContent = stats.total_leads || 0;
+            document.getElementById('uniqueProspects').textContent = stats.unique_prospects || 0;
+            document.getElementById('uniqueSources').textContent = stats.unique_sources || 0;
+            document.getElementById('uniqueTalentModules').textContent = stats.unique_talent_modules || 0;
+            document.getElementById('leadsWithStatus').textContent = stats.leads_with_status || 0;
+            document.getElementById('leadsWithTalentModule').textContent = stats.leads_with_talent_module || 0;
+        }
+
+        // Render upsell leads table
+        function renderLeadsTable() {
+            const tableBody = document.getElementById('leadsTableBody');
+            const table = document.getElementById('leadsTable');
+            
+            // Calculate pagination
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredLeads.slice(startIndex, endIndex);
+            
+            if (pageData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #666;">No upsell leads records found</td></tr>';
+            } else {
+                tableBody.innerHTML = pageData.map(lead => `
+                    <tr>
+                        <td>${lead.id}</td>
+                        <td>${lead.Prospect_name || 'N/A'}</td>
+                        <td>${lead.Source || 'N/A'}</td>
+                        <td>${lead.Talent_module || 'N/A'}</td>
+                        <td>${lead.Status ? `<span class="status-badge status-active">${lead.Status}</span>` : '<span class="status-badge status-inactive">No Status</span>'}</td>
+                        <td>${formatDate(lead.created_at)}</td>
+                        <td>${formatDate(lead.updated_at)}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editLead(${lead.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteLead(${lead.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            table.style.display = 'table';
+        }
+
+        // Handle form submission
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            
+            // Handle multiple selected sources
+            const sourceSelect = document.getElementById('source');
+            const selectedSources = Array.from(sourceSelect.selectedOptions).map(option => option.value);
+            const sourceString = selectedSources.join(', ');
+            
+            const data = {
+                Prospect_name: formData.get('prospectName'),
+                Source: sourceString,
+                Talent_module: formData.get('talentModule') || null,
+                Status: formData.get('status') || null
+            };
+            
+            // Validate required fields
+            const requiredFields = ['Prospect_name', 'Source'];
+            const missingFields = requiredFields.filter(field => !data[field] || data[field].trim() === '');
+            
+            if (missingFields.length > 0) {
+                showError('Please fill in all required fields: ' + missingFields.map(f => f.replace('_', ' ')).join(', '));
+                return;
+            }
+            
+            try {
+                const url = editingId ? `${API_URL}/${editingId}` : API_URL;
+                const method = editingId ? 'PUT' : 'POST';
+                
+                console.log(`${method} ${url}`, data);
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Upsell lead saved:', result);
+                
+                showSuccess(editingId ? 'Upsell lead updated successfully!' : 'Upsell lead added successfully!');
+                
+                // Reset form and reload data
+                event.target.reset();
+                editingId = null;
+                document.querySelector('.add-btn').innerHTML = '<i class="fas fa-plus"></i> Add Upsell Lead';
+                
+                // Reload data to show the new/updated lead
+                currentPage = 1;
+                loadLeadsData();
+                loadStats();
+                
+            } catch (error) {
+                console.error('❌ Error saving upsell lead:', error);
+                showError('Failed to save upsell lead: ' + error.message);
+            }
+        }
+
+        // Edit upsell lead
+        function editLead(id) {
+            const lead = leadsData.find(l => l.id === id);
+            if (!lead) {
+                showError('Upsell lead not found');
+                return;
+            }
+            
+            // Fill form with existing data
+            document.getElementById('prospectName').value = lead.Prospect_name || '';
+            
+            // Handle multiple source selection
+            const sourceSelect = document.getElementById('source');
+            const existingSources = lead.Source ? lead.Source.split(', ').map(s => s.trim()) : [];
+            Array.from(sourceSelect.options).forEach(option => {
+                option.selected = existingSources.includes(option.value);
+            });
+            
+            document.getElementById('talentModule').value = lead.Talent_module || '';
+            document.getElementById('status').value = lead.Status || '';
+            
+            editingId = id;
+            document.querySelector('.add-btn').innerHTML = '<i class="fas fa-save"></i> Update Upsell Lead';
+            
+            // Show cancel button when editing
+            const cancelBtn = document.querySelector('.cancel-btn');
+            if (cancelBtn) {
+                cancelBtn.style.display = 'inline-flex';
+            }
+            
+            // Update form header
+            const controlsTitle = document.querySelector('.controls-title');
+            if (controlsTitle) {
+                controlsTitle.innerHTML = '<i class="fas fa-edit"></i> Edit Upsell Lead';
+            }
+            
+            // Scroll to form
+            document.querySelector('.controls-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset lead form
+        function resetLeadForm() {
+            document.getElementById('addLeadForm').reset();
+            editingId = null;
+            document.querySelector('.add-btn').innerHTML = '<i class="fas fa-plus"></i> Add Upsell Lead';
+            
+            // Reset form header if exists
+            const controlsTitle = document.querySelector('.controls-title');
+            if (controlsTitle) {
+                controlsTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Add New Upsell Lead';
+            }
+        }
+
+        // Delete upsell lead
+        async function deleteLead(id) {
+            if (!confirm('Are you sure you want to delete this upsell lead record?')) {
+                return;
+            }
+            
+            try {
+                console.log(`DELETE /api/upsell-leads/${id}`);
+                
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Upsell lead deleted:', result);
+                
+                showSuccess('Upsell lead deleted successfully!');
+                currentPage = 1;
+                loadLeadsData();
+                loadStats();
+                
+            } catch (error) {
+                console.error('❌ Error deleting upsell lead:', error);
+                showError('Failed to delete upsell lead: ' + error.message);
+            }
+        }
+
+        // Go to specific page
+        function goToPage(pageNumber) {
+            const totalPages = Math.ceil(filteredLeads.length / itemsPerPage) || 1;
+            
+            if (pageNumber >= 1 && pageNumber <= totalPages) {
+                currentPage = pageNumber;
+                renderLeadsTable();
+                updatePagination();
+                
+                // Scroll to top of table
+                document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Pagination functions
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderLeadsTable();
+                updatePagination();
+                
+                // Scroll to top of table
+                document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredLeads.length / itemsPerPage) || 1;
+            
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Update page selector dropdown
+            const pageSelector = document.getElementById('pageSelector');
+            if (pageSelector) {
+                pageSelector.innerHTML = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Page ${i} of ${totalPages}`;
+                    if (i === currentPage) {
+                        option.selected = true;
+                    }
+                    pageSelector.appendChild(option);
+                }
+            }
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('successMessage');
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+            setTimeout(() => {
+                successEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 8000);
+        }
+    </script>
+    
+    <script src="js/dropdown-utils.js"></script>
+</body>
+</html>
